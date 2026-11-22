@@ -3,3 +3,4 @@ pypdf
 langchain-text-splitters
 transformers
 ollama
+fonttools

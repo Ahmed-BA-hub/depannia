@@ -48,17 +48,65 @@ Rôles : Ahmed est Lead Data / Retrieval, Achref est Lead Backend / MLOps, et le
 - `fiche_cadrage_projet.md` : fiche de cadrage
 - `matrice_moscow_backlog.md` : backlog MoSCoW
 - `choix_base_vectorielle.md` : choix argumenté de la base vectorielle
-- `docker-compose.yml` : lance la base vectorielle Qdrant
-- `data/raw/` : les notices PDF
+- `docker-compose.yml` : lance Qdrant (base vectorielle) et PostgreSQL (historique des conversations)
+- `.env.example` : modèle des variables d'environnement, à copier en `.env`
+- `requirements.txt` : bibliothèques Python
+- `scripts/ingest.py` : ingestion de tout le corpus dans Qdrant
+- `scripts/search_test.py` : recherche de test (top 5 avec scores cosinus, filtrée par modèle)
+- `data/raw/` : les 13 notices PDF
 
-## Lancer la base vectorielle
+## Lancer le projet
+
+Prérequis : Python 3.12, Docker Desktop, et Ollama avec le modèle bge-m3 (`ollama pull bge-m3`).
+
+1. Récupérer le dépôt et installer l'environnement Python :
+
+```bash
+git clone https://github.com/Ahmed-BA-hub/depannia.git
+cd depannia
+py -3.12 -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+2. Créer le fichier `.env` à partir du modèle, puis y choisir un mot de passe :
+
+```bash
+copy .env.example .env
+```
+
+3. Lancer Qdrant et PostgreSQL :
 
 ```bash
 docker compose up -d
+docker compose ps
 ```
 
-Puis ouvrir le tableau de bord : http://localhost:6333/dashboard
+4. Indexer les notices (à relancer seulement si les notices changent) :
+
+```bash
+python scripts/ingest.py
+```
+
+Résultat attendu : une ligne par notice, puis `832 points stored`. Tableau de bord : http://localhost:6333/dashboard
+
+5. Tester la recherche :
+
+```bash
+python scripts/search_test.py "Mon lave-vaisselle affiche E:02, que faire ?" DFS26020W
+```
+
+Résultat attendu : les 5 passages les plus proches dans la notice DFS26020W, du meilleur score au moins bon.
+
+## Ingestion : corpus et découpage
+
+- **Corpus :** 13 notices, 627 pages, 832 chunks (6 pages sans texte, ce sont des images).
+- **Lecture :** page par page avec pypdf, pour que chaque chunk garde son numéro de page (celui du PDF, utilisé pour la citation).
+- **Découpage :** `RecursiveCharacterTextSplitter`, 512 tokens maximum et 64 tokens de chevauchement, mesurés avec le tokenizer de bge-m3. Un chunk ne dépasse jamais sa page.
+- **Métadonnées (payload) :** `doc_id`, `source`, `page`, `category`, `brand`, `model`, `content`. Le filtre se fait sur `model`, qui est indexé.
+- **Qdrant :** vecteurs de 1024 dimensions, distance cosinus, index HNSW (m = 16, ef_construct = 100).
+- **Avant la séance 3 :** comparaison 256 contre 512 tokens (Recall@5 sur 10 questions de référence).
 
 ## Sécurité
 
-Le fichier `.env` n'est jamais envoyé sur GitHub : il est listé dans `.gitignore`.
+Le fichier `.env` n'est jamais envoyé sur GitHub : il est listé dans `.gitignore`. Seul `.env.example`, avec une fausse valeur, est dans le dépôt.
