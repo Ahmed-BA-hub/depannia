@@ -1,0 +1,3 @@
+# Ruff (linter) settings: the repo root holds our own package "app".
+line-length = 130
+src = ["."]

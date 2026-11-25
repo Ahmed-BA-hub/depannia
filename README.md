@@ -1,27 +1,29 @@
 # DépannIA
 
-Assistant de dépannage pour les conseillers du service après-vente d'électroménager : il cherche dans les notices PDF des appareils et répond en 5 étapes maximum, avec la page de la notice citée.
+Assistant de dépannage pour les conseillers du service après-vente d'électroménager et pour les clients : il cherche dans les notices officielles des appareils (en anglais), trouve la notice du bon appareil où qu'il soit nommé dans la question, et répond en 5 étapes maximum, en anglais, avec la page de la notice citée.
 
 Projet Fédérateur BD-BI-3 · Axe RAG hybride · Équipe : Ahmed et Achref.
 
 ## Vision produit
 
-- **Utilisateur :** le conseiller du service après-vente (persona : Sami), qui répond aux appels des clients.
-- **Problème :** pour chaque appel (« mon lave-vaisselle affiche E:02 »), il doit trouver la notice du bon modèle parmi des centaines de PDF, puis la bonne page : environ 5 à 10 minutes par appel (estimation). Une erreur peut faire déplacer un technicien pour rien.
-- **Solution :** DépannIA cherche dans la notice du bon modèle (recherche hybride : par le sens et par les mots exacts), garde les 5 meilleurs passages et rédige la solution en 5 étapes maximum, chaque étape citant sa page.
-- **Garde-fou :** si la notice ne contient pas la réponse, DépannIA répond « la notice ne permet pas de conclure » au lieu d'inventer.
+- **Utilisateur :** le conseiller du service après-vente d'une enseigne d'électroménager (persona : Sami), qui répond aux appels des clients ; et le client lui-même.
+- **Problème :** pour chaque appel (« my dishwasher shows E02 »), il faut trouver la notice du bon modèle parmi des centaines de PDF, puis la bonne page : environ 5 à 10 minutes par appel (estimation). Une erreur peut faire déplacer un technicien pour rien. Et chaque modèle a ses propres codes : une eau qui ne s'évacue pas s'affiche OE sur le lave-linge LG F4V309WNW, E:18 sur le Bosch WAU28460MY et E:30 / -80 sur le Bosch WGG25402GB.
+- **Solution :** DépannIA repère l'appareil dans la question (n'importe où, sans champ à remplir), cherche dans sa notice (recherche hybride : par le sens et par les mots exacts), garde les 5 meilleurs passages, en fait lire les 3 premiers au modèle et rédige la solution en 5 étapes maximum, chaque étape citant sa page. Sans appareil nommé, il cherche dans toutes les notices et dit quelle valeur vaut pour quel modèle.
+- **Langue :** tout est en anglais : les notices (version officielle disponible pour les 13 modèles), les questions et les réponses. Le reranker du cours, `bge-reranker-base`, ne lit que l'anglais.
+- **Garde-fou :** si la notice ne contient pas la réponse, DépannIA répond « The manuals don't allow me to conclude on this question. » au lieu d'inventer ; pour une marque dont il n'a pas la notice, il le dit.
 - **Objectifs mesurés :** Recall@5 ≥ 80 %, Faithfulness ≥ 0,85, Answer Relevance ≥ 0,80, premier mot affiché en moins de 0,8 s.
 
-## Schéma d'architecture initial
+## Schéma d'architecture
 
 ```mermaid
 flowchart LR
   subgraph P1["1. Préparation, une seule fois"]
-    A["Notices PDF<br>data/raw"] --> B["Découpage en chunks<br>512 tokens, overlap 64"] --> C["Vecteurs bge-m3<br>1024 dimensions"] --> D[("Qdrant")]
+    A["13 notices PDF<br>data/raw"] --> B["Lecture en colonnes, nettoyage<br>chunks de 512 tokens"] --> C["Vecteurs bge-m3<br>1024 dimensions"] --> D[("Qdrant")]
   end
   subgraph P2["2. À chaque question"]
-    Q["Question du conseiller<br>site Next.js"] --> F["API FastAPI"]
-    F --> H["Recherche hybride<br>vecteurs + BM25, fusion RRF"]
+    Q["Question libre<br>site Next.js"] --> F["API FastAPI"]
+    F --> V["Filtre lu dans la question<br>modèle, sinon marque / type"]
+    V --> H["Recherche hybride<br>vecteurs + BM25, fusion RRF"]
     H --> R["Reranker bge-reranker-base<br>20 chunks vers 5"] --> G["Gemma 3 4B via Ollama"] --> S["Réponse en streaming SSE<br>avec les sources"]
     F --> PG[("PostgreSQL<br>historique")]
   end
@@ -34,7 +36,7 @@ flowchart LR
 | :--- | :-: | :--- | :--- |
 | Fiche de cadrage et backlog MoSCoW | 1 | Ahmed | Achref |
 | Notices dans `data/raw/`, `docker-compose.yml` avec Qdrant | 1 → 2 | Ahmed | Achref |
-| Ingestion : découpage, vecteurs, indexation dans Qdrant | 2 | Ahmed | Achref |
+| Ingestion : lecture, découpage, vecteurs, indexation dans Qdrant | 2 | Ahmed | Achref |
 | Recherche hybride, reranker, évaluation Ragas | 3 | Ahmed | Achref |
 | API FastAPI, streaming SSE, historique PostgreSQL | 4 | Achref | Ahmed |
 | Site Next.js : discussion, sources, bouton Stop | 5 | Ahmed et Achref | — |
@@ -45,19 +47,46 @@ Rôles : Ahmed est Lead Data / Retrieval, Achref est Lead Backend / MLOps, et le
 
 ## Contenu du dépôt
 
-- `fiche_cadrage_projet.md` : fiche de cadrage
-- `matrice_moscow_backlog.md` : backlog MoSCoW
-- `choix_base_vectorielle.md` : choix argumenté de la base vectorielle
+- `docs/fiche_cadrage_projet.md` : fiche de cadrage
+- `docs/matrice_moscow_backlog.md` : backlog MoSCoW
+- `docs/choix_base_vectorielle.md` : choix argumenté de la base vectorielle
 - `docker-compose.yml` : lance Qdrant (base vectorielle) et PostgreSQL (historique des conversations)
 - `.env.example` : modèle des variables d'environnement, à copier en `.env`
-- `requirements.txt` : bibliothèques Python
+- `requirements.txt` : bibliothèques Python ; `ruff.toml` : réglages du linter
+- `data/raw/` : les 13 notices PDF (en anglais) ; `data/raw/README.md` : leur catalogue et leurs sources
+- `app/core/appliances.py` : les 13 appareils (fichier, marque, modèle, type), le modèle lu dans une question (`spot_filter`) et la réponse quand il manque (`not_covered`)
+- `app/core/embedding.py` : bge-m3, chargé une fois pour tous les scripts
 - `scripts/ingest.py` : ingestion de tout le corpus dans Qdrant
-- `scripts/search_test.py` : recherche de test (top 5 avec scores cosinus, filtrée par modèle)
-- `data/raw/` : les 13 notices PDF
+- `scripts/search_test.py` : recherche de test (top 5 avec scores cosinus, filtrée sur le modèle nommé dans la question)
+- `scripts/benchmark.py` et `data/benchmark_questions.json` : Recall@5 et MRR pour 256 et 512 tokens → `docs/benchmark_chunking.md`
+- `app/services/rag_engine.py` : le moteur RAG de la séance 3 (dense + BM25, RRF, reranker, réponse de Gemma en streaming)
+- `scripts/rag_hybrid_poc.py` : démo de l'audit 3 (top 5 avant et après reranking, temps de chaque étape, réponse)
+- `scripts/evaluate.py` et `data/benchmark_golden.json` : 15 questions vérifiées + 3 pièges ; le script affiche Recall@5 et MRR, les scores Ragas et la latence de chaque étape face aux objectifs du cours (détail de chaque réponse dans `data/eval_results.json`) ; ces chiffres remplissent `docs/fiche_evaluation_ia.md`
+
+## Gabarits du cours → nos fichiers
+
+Chaque livrable part du gabarit de la séance (dossier `templates/` du cours), adapté à nos notices :
+
+| Gabarit du cours | Notre fichier | Ce qui change, et pourquoi |
+| :--- | :--- | :--- |
+| S1 `fiche_cadrage_projet.md`, `matrice_moscow_backlog.md` | mêmes noms, dans `docs/` | Remplis pour DépannIA ; Kubernetes passe en Should (le syllabus l'impose), Redis en Could (modèle local, pas de coût d'appel) |
+| S2 `docker-compose.yml`, `.env.example` | mêmes noms | Qdrant v1.20 (la v1.9 du gabarit est trop ancienne pour le client Python actuel) ; aucun mot de passe par défaut dans le fichier |
+| S2 `ingest_template.py` | `scripts/ingest.py` | Le gabarit ne lit que .txt, .md et .json : ajout de la lecture des PDF (colonnes, tableaux, en-têtes retirés) ; découpage 512/64 et payload demandés par la consigne ; bge-m3 chargé avec `SentenceTransformer`, comme le gabarit (`encode(..., normalize_embeddings=True)`), en demi-précision ; lots de 64 envoyés en asynchrone |
+| S2 `search_test_template.py` | `scripts/search_test.py` | Top 5 avec filtre sur le modèle, champ du payload (demandé par la consigne), `query_points` (l'ancien `client.search` n'existe plus) |
+| S3 `rag_hybrid_poc.py` | `app/services/rag_engine.py` + `scripts/rag_hybrid_poc.py` | Mêmes étapes et mêmes méthodes (`dense_search`, `sparse_search` avec `rank_bm25`, `reciprocal_rank_fusion`, `rerank`) ; même filtre de champs pour les deux recherches ; réponse de Gemma en streaming ; la version asynchrone pour FastAPI viendra en séance 4 |
+| S3 `fiche_evaluation_ia.md` | `docs/fiche_evaluation_ia.md` | Mêmes 5 sections, remplies avec les chiffres de `scripts/evaluate.py` sur les 15 questions de référence |
+
+Test du reranker sur une paire fixe (étape de la consigne de la séance 3, télécharge aussi le modèle) :
+
+```bash
+.venv\Scripts\python -c "from sentence_transformers import CrossEncoder; m = CrossEncoder('BAAI/bge-reranker-base'); print(m.predict([('My dishwasher shows E02', 'E02: water outage error, check the water supply.'), ('My dishwasher shows E02', 'How to replace the oven lamp.')]))"
+```
+
+Résultat attendu : deux scores entre 0 et 1, nettement plus haut pour la première paire (la bonne réponse).
 
 ## Lancer le projet
 
-Prérequis : Python 3.12, Docker Desktop, et Ollama avec le modèle bge-m3 (`ollama pull bge-m3`).
+Prérequis : Python 3.12, Docker Desktop et Ollama. bge-m3, le modèle de la recherche, se télécharge une fois depuis Hugging Face (2,3 Go, étape 1) ; Ollama sert Gemma 3 et le juge de l'évaluation (étape 7).
 
 1. Récupérer le dépôt et installer l'environnement Python :
 
@@ -65,9 +94,12 @@ Prérequis : Python 3.12, Docker Desktop, et Ollama avec le modèle bge-m3 (`oll
 git clone https://github.com/Ahmed-BA-hub/depannia.git
 cd depannia
 py -3.12 -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
+.venv\Scripts\python -m pip install torch --index-url https://download.pytorch.org/whl/cu128
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('BAAI/bge-m3')"
 ```
+
+La dernière ligne télécharge bge-m3 (2,3 Go, une seule fois).
 
 2. Créer le fichier `.env` à partir du modèle, puis y choisir un mot de passe :
 
@@ -82,31 +114,80 @@ docker compose up -d
 docker compose ps
 ```
 
-4. Indexer les notices (à relancer seulement si les notices changent) :
+4. Indexer les 13 notices (à relancer seulement si les notices changent ; elles se téléchargent à la main, liens dans `data/raw/README.md`) :
 
 ```bash
-python scripts/ingest.py
+.venv\Scripts\python scripts\ingest.py
 ```
 
-Résultat attendu : une ligne par notice, puis `832 points stored`. Tableau de bord : http://localhost:6333/dashboard
+Résultat attendu : une ligne par notice (pages, pages de sommaire ou d'index écartées, chunks), le total, puis le nombre de points rangés dans la collection `depannia`. Tableau de bord : http://localhost:6333/dashboard
 
-5. Tester la recherche :
+5. Tester la recherche, en tapant les questions librement :
 
 ```bash
-python scripts/search_test.py "Mon lave-vaisselle affiche E:02, que faire ?" DFS26020W
+.venv\Scripts\python scripts\search_test.py
+> My Beko BDIN38540 shows E02, what should I do?
 ```
 
-Résultat attendu : les 5 passages les plus proches dans la notice DFS26020W, du meilleur score au moins bon.
+Résultat attendu : la ligne `filter: model BDIN38540`, puis les 5 passages les plus proches dans la notice du BDIN38540, du meilleur score au moins bon. Une ligne vide pour quitter.
+
+6. Comparer 256 et 512 tokens (avant la séance 3) :
+
+```bash
+.venv\Scripts\python scripts\ingest.py 256
+.venv\Scripts\python scripts\benchmark.py
+```
+
+7. Séance 3 : les modèles servis par Ollama (Gemma 3 pour répondre ; le juge et ses embeddings pour l'évaluation) :
+
+```bash
+ollama pull gemma3:4b
+ollama pull qwen2.5:7b
+ollama pull bge-m3
+```
+
+8. Démo du RAG hybride (avant / après reranking), puis évaluation complète :
+
+```bash
+.venv\Scripts\python scripts\rag_hybrid_poc.py
+.venv\Scripts\python scripts\evaluate.py
+```
+
+## Le filtre : le modèle lu dans la question
+
+On tape la question comme on veut. `spot_filter()` (`app/core/appliances.py`) y cherche l'un de nos 13 modèles (`model`), même en minuscules ou avec des espaces (« bdin 38540 » → « bdin38540 ») : la recherche se fait alors dans sa seule notice (champ indexé dans Qdrant, filtre appliqué pendant la recherche HNSW ; BM25 garde la même notice). Codes d'erreur et étapes changent d'un modèle à l'autre : sans modèle reconnu, DépannIA ne devine pas. `not_covered()` répond alors comme le ferait une personne, sans appeler le LLM ni montrer de source : les 5 marques couvertes, les modèles de la marque ou du type nommés, ou l'absence de notice pour cette marque et ce type.
+
+| Question tapée | Ce que fait DépannIA |
+| :--- | :--- |
+| « My Beko BDIN38540 shows E02 » | cherche dans la notice BDIN38540 et répond |
+| « bdin 38540 shows E02 » (minuscules, espace) | idem : notice BDIN38540 |
+| « my Bosch washing machine won't drain » | demande le modèle et liste les 3 lave-linge Bosch qu'il connaît |
+| « my Beko shows E02 » | demande le modèle et liste les 6 notices Beko |
+| « my dishwasher shows E02 » | rappelle les 5 marques couvertes et ses 3 lave-vaisselle, puis demande marque et modèle |
+| « how do I descale? » | rappelle les 5 marques couvertes, puis demande marque et modèle |
+| « my Samsung oven won't heat » | « DépannIA has no Samsung oven manual », puis cite sa seule notice Samsung (le réfrigérateur) |
+| « my Whirlpool washer shows F05 » | rappelle les 5 marques couvertes (pas Whirlpool) et ses 6 lave-linge, puis demande marque et modèle |
+
+La lecture : sans accents ni majuscules, ponctuation ignorée ; marques et types en mots entiers (« washer » n'est pas pris dans « dishwasher »). Une référence mal tapée n'est pas reconnue : DépannIA demande alors le modèle. En séance 4, le modèle de la question restera celui de la conversation (mémoire par session).
+
+## RAG hybride (séance 3)
+
+- **Recherche dense :** la question devient un vecteur bge-m3, calculé dans notre programme (pas d'aller-retour HTTP) ; Qdrant renvoie les 20 chunks les plus proches (cosinus), filtrés sur le modèle nommé dans la question.
+- **Recherche par mots (BM25) :** `BM25Okapi` de `rank_bm25`, comme le gabarit du cours (k1 = 1,5, b = 0,75) ; mots sans accents ; codes recollés (« E:02 » = « E-02 » = « e02 ») ; références et marques laissées au filtre ; 20 chunks, même filtre.
+- **Fusion RRF :** score = 1 / (60 + rang dense) + 1 / (60 + rang BM25) : pas de biais d'échelle entre cosinus et BM25 ; top 20.
+- **Reranker :** `BAAI/bge-reranker-base` (cross-encoder, lit la question et le chunk ensemble), score de 0 à 1 ; top 20 → top 5 ; en demi-précision sur le GPU (moitié moins de mémoire, plusieurs fois plus rapide, même classement).
+- **Réponse :** Gemma 3 4B via Ollama, en streaming, en anglais ; il lit les 3 meilleurs extraits du reranker (moins de mélange entre procédures, premier mot plus rapide) ; température 0 (même question, même réponse) ; 5 étapes maximum (300 tokens au plus), étapes et conditions recopiées comme la notice les écrit, chaque fait cité [1] à [3], consignes de sécurité reprises ; refus sans appeler le modèle si le meilleur score est sous le seuil (0,03 : à mi-chemin, sur l'échelle du reranker, entre la plus forte question piège, 0,009, et la plus faible bonne réponse, 0,091, mesurées par `evaluate.py`), ou si la question ne nomme aucun de nos 13 modèles (voir le filtre ci-dessus). La phrase de refus est toujours seule, jamais ajoutée à une vraie réponse.
+- **Évaluation :** Recall@5 et MRR en dense seul, en hybride et après reranking ; Ragas (Faithfulness, Answer Relevancy, Context Recall) avec un juge local différent du générateur (`qwen2.5:7b`) ; latence de chaque étape ; résultats dans `docs/fiche_evaluation_ia.md`.
 
 ## Ingestion : corpus et découpage
 
-- **Corpus :** 13 notices, 627 pages, 832 chunks (6 pages sans texte, ce sont des images).
-- **Lecture :** page par page avec pypdf, pour que chaque chunk garde son numéro de page (celui du PDF, utilisé pour la citation).
-- **Découpage :** `RecursiveCharacterTextSplitter`, 512 tokens maximum et 64 tokens de chevauchement, mesurés avec le tokenizer de bge-m3. Un chunk ne dépasse jamais sa page.
-- **Métadonnées (payload) :** `doc_id`, `source`, `page`, `category`, `brand`, `model`, `content`. Le filtre se fait sur `model`, qui est indexé.
-- **Qdrant :** vecteurs de 1024 dimensions, distance cosinus, index HNSW (m = 16, ef_construct = 100).
-- **Avant la séance 3 :** comparaison 256 contre 512 tokens (Recall@5 sur 10 questions de référence).
+- **Corpus :** 13 notices officielles en anglais, 5 marques, 4 types d'appareils, 585 pages (catalogue : `data/raw/README.md`). Les chiffres exacts (chunks par taille) sont affichés par `ingest.py` et repris dans `docs/benchmark_chunking.md`.
+- **Lecture :** PyMuPDF, page par page : blocs de texte remis dans l'ordre des colonnes ; en-têtes, pieds de page et numéros de page retirés (un texte répété au bord haut ou bas de 4 pages ou plus de la même notice : « EN / 12 », « English 63 ») ; tableaux à bordures gardés en Markdown ; titres repérés (gras ou plus grand), sauf les mentions comme NOTE ou WARNING ; pages de sommaire et d'index écartées (13 pages).
+- **Nettoyage :** normalisation NFKC (ligatures « ﬁ », espaces insécables et espaces larges), puces dessinées avec des polices d'icônes remplacées par « - », caractères invisibles retirés, mots coupés en fin de ligne recollés s'ils existent ailleurs dans le corpus (2 392 sur 2 500 : « main-|tenance » → « maintenance », mais « after-sales » reste intact).
+- **Découpage :** `RecursiveCharacterTextSplitter`, 512 tokens maximum et 64 tokens de chevauchement (recommandé par la consigne de la séance 2 pour les textes longs avec sous-titres), mesurés avec le tokenizer de bge-m3, en coupant d'abord avant les titres. Chaque page est découpée à part : un chunk ne dépasse jamais sa page, donc son numéro de page est exact pour la citation.
+- **Métadonnées (payload, 12 champs) :** `doc_id`, `chunk_id`, `content` (le texte du chunk), `source` et `sha256` (le fichier et son empreinte), `page` et `section` (pour la citation), `title`, `brand`, `model`, `category` (l'appareil) et `date` (date d'ingestion). Le filtre se fait sur `model`, champ indexé dans Qdrant.
+- **Qdrant :** vecteurs de 1024 dimensions, distance cosinus, index HNSW (m = 16, ef_construct = 100), identifiants stables (uuid5 du `chunk_id`), insertion asynchrone par lots de 64.
 
 ## Sécurité
 
-Le fichier `.env` n'est jamais envoyé sur GitHub : il est listé dans `.gitignore`. Seul `.env.example`, avec une fausse valeur, est dans le dépôt.
+Le fichier `.env` n'est jamais envoyé sur GitHub : il est listé dans `.gitignore`. Seul `.env.example`, avec une fausse valeur, est dans le dépôt. Les notices appartiennent à leurs fabricants : elles servent uniquement à ce projet pédagogique.

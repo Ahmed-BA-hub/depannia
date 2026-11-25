@@ -1,0 +1,1482 @@
+{
+ "questions": [
+  {
+   "id": "G01",
+   "question": "My Beko DFN28R22B dishwasher shows E:02 and stops washing. What is happening?",
+   "answer": "If the Beko DFN28R22B dishwasher shows E:02, the washing programme is paused and the water inlet is checked regularly. [1] \n\n1.  Check if mains water is cut or the water inlet tap is turned off.\n2.  As long as the problem continues, the washing programme is paused and the water inlet is checked regularly.\n3.  When the water is restored, the E:02 icon will disappear after a while and the washing programme resumes.",
+   "refused": false,
+   "ranks": {
+    "dense": 1,
+    "fused": 1,
+    "final": 1
+   },
+   "filter_ok": true,
+   "best_score": 0.9916195869445801,
+   "timings": {
+    "embed": 1107,
+    "qdrant": 9,
+    "bm25": 1,
+    "rrf": 0,
+    "rerank": 67,
+    "retrieval": 1184,
+    "ttft": 2582,
+    "total": 4140,
+    "llm_ttft": 1398
+   },
+   "contexts": [
+    "## End of programme\n\nEnd of Programme indicator will light up \nonce the washing programme is over.\n1. Press the On/Off button to turn off your \nmachine.\n\n2. Close the tap.\n\n3. Unplug the machine from the socket.\n\nFor energy saving, the product is\n\nautomatically turned off following the \ncompletion of the programme or if the \nprogramme is not started.\n\nLeave your dishes in the machine for\n\nabout 15 minutes to cool down after \nthey are washed. Your dishes will dry \nin a shorter time if you leave the door \nof your machine ajar during this period. \nThis process will increase the drying \neffectiveness of your machine.\nWater cut-off warning\nIf mains water is cut or water inlet tap is \nturned off the machine cannot take water in \nand E:02 icon will flash on the programme \nindicator. As long as the problem continues, \nwashing programme is paused and the \nwater inlet is checked regularly by the \nmachine; when the water is restored E:02 \nicon will disappear after a while and the \nwashing programme resumes.\n\n## Overflowing warning\n\nIf the machine intakes too much water or \nthere is leakage at any of the components \nthen the machine will detect this and E:01 \nicon will flash on the Programme indicator. \nAs long as the overflowing continues safety \nalgorithm will be active and try to discharge \nthe water. If overflowing stops and safety \nis assured, E:01 icon will disappear. If E:01 \ndoes not disappear, there is a permanent \nfault. In this case the authorised service \nshould be contacted.",
+    "Foam forms in the machine.\n• \nDishes are washed with hand-wash detergent by hand but not rinsed before placing \nthem into the machine. >>> Hand-wash detergents do not contain antifoam. There is \nno need to hand-wash the dishes before placing them into the machine. Removing the \ncoarse soil on the dishes under tap water, with a tissue paper or fork will be sufficient.\n\n• \nRinse aid has spilled into the machine when adding rinse aid. >>> Take care that rinse \naid is not spilled in the machine when you are filling it. Clean any spilled rinse ait with \nthe help of a tissue paper/towel.\n\n• \nLid of the rinse aid reservoir is left open. >>> Make sure that the lid of the rinse aid \nreservoir is closed after adding rinse aid.\n\nKitchen utensils are broken.\n• \nDishes are not placed orderly in the machine. >>> Load the dishes as described in the \nuser manual.\n\n• \nBaskets are overloaded. >>> Do not overload the baskets in excess of their capacity.\n\nWater remains in the dishwasher at the end of the programme.\n• \nFilters are clogged. >>> Check if the filter system is clean. Clean the filter system \nregularly as illustrated in section “Cleaning and Care”.\n\n• \nDischarge hose is clogged/blocked. >>> Check the discharge hose. If necessary, \nremove the discharge hose, clear the blockage and insert is as illustrated in the user \nmanual.\n\nIf you cannot eliminate the problem although you follow the instructions in this section,\n\nconsult your dealer or the Authorised Service Agent. Never try to repair a nonfunctional \nproduct yourself.",
+    "## Operating the product 6-\n\nRead “Safety Instructions” section first!\n\nRead “Quick Quide” before this\n\nsection.\n\nKeys\nOn / Off key\nIt is used to turn on or off the machine.\nPress On / Off Key to switch ON. \nMachine will turn on with economy \nprogramme in On mode and the number \nof the economy programme will appear on \nthe programme indicator. In Off position, \nindicators on the display will turn off.\nStart / Pause / Cancel key\nIt is used to start, pause or cancel a \nselected programme or function.\nProgramme Selection keys\nThey are used to select the washing \nprogramme you determined from the \ntable of “Programme data and average \nconsumption values”. \nDelayed Start key\nIt should be pressed to make the time delay \nsettings.\n\n## Preparing the machine\n\n1. Open the door of the dishwasher.\n\n2. Place the dishes in accordance with \nthe instructions in the user manual.\n\n3. Make sure that the upper and lower \nimpellers rotate freely.\n\n4. Put adequate amount of detergent into \nthe detergent dispenser.\n\n5. Check if the Salt and Rinse Aid \nindicators light and add salt and/or \nrinse aid if needed.\n\n6. Close the door of the dishwasher.\n\n## Programme selection\n\n1. Press the On/Off button to turn on your \nmachine.\n\n2. Refer to the table of \"Programme data \nand average consumption values\" \nto determine a washing programme \nsuitable for your dishes.\n\n3. Press Programme Selection keys until \nthe number of the programme you \nselected appears on the Programme \nindicator. Use P+ to switch to the next \nprogramme, and P- to switch to the \nprevious one.\n\n## Auxiliary functions\n\nWashing programmes of your dishwasher \nare designed to obtain the best cleaning \neffect, considering the type of the soil, \nsoiling degree and properties of the dishes \nto be washed.\nAuxiliary functions are provided in order to \nenable you to save time, water and energy \nand to perform a more comfortable washing \nwith conditions specific to you.\n\nAuxiliary functions may cause changes\n\nin the programme duration.\n\nAuxiliary functions are not suitable\n\nfor all washing programmes. Indicator \nof the auxiliary function that is not \ncompatible with the programme will not \nbe active."
+   ],
+   "ground_truth": "E:02 is the water cut-off warning: the mains water is cut or the water inlet tap is turned off, so the machine cannot take in water. The programme is paused and the machine checks the water inlet regularly; once the water is restored (tap open), the E:02 icon disappears after a while and the programme resumes.",
+   "dense_top5": [
+    {
+     "chunk_id": "beko_dfn28r22b_39",
+     "page": 34,
+     "score": 0.617,
+     "right": true
+    },
+    {
+     "chunk_id": "beko_dfn28r22b_0",
+     "page": 1,
+     "score": 0.607,
+     "right": false
+    },
+    {
+     "chunk_id": "beko_dfn28r22b_44",
+     "page": 39,
+     "score": 0.551,
+     "right": false
+    },
+    {
+     "chunk_id": "beko_dfn28r22b_46",
+     "page": 40,
+     "score": 0.533,
+     "right": false
+    },
+    {
+     "chunk_id": "beko_dfn28r22b_20",
+     "page": 20,
+     "score": 0.528,
+     "right": false
+    }
+   ],
+   "rerank_top5": [
+    {
+     "chunk_id": "beko_dfn28r22b_39",
+     "page": 34,
+     "score": 0.992,
+     "right": true
+    },
+    {
+     "chunk_id": "beko_dfn28r22b_52",
+     "page": 43,
+     "score": 0.251,
+     "right": false
+    },
+    {
+     "chunk_id": "beko_dfn28r22b_31",
+     "page": 30,
+     "score": 0.21,
+     "right": false
+    },
+    {
+     "chunk_id": "beko_dfn28r22b_48",
+     "page": 41,
+     "score": 0.099,
+     "right": false
+    },
+    {
+     "chunk_id": "beko_dfn28r22b_46",
+     "page": 40,
+     "score": 0.079,
+     "right": false
+    }
+   ],
+   "faithfulness": 1.0,
+   "answer_relevancy": 0.915,
+   "context_recall": 1.0
+  },
+  {
+   "id": "G02",
+   "question": "How do I clean the inside of my BDIN38540 dishwasher?",
+   "answer": "To clean the inside of your Beko BDIN38540 dishwasher, check whether the filter system is cleaned. Clean the filter system regularly as shown in the “Cleaning and maintenance” section [1]. If filters are clogged, remove and clean them [1]. Additionally, if there is a smell inside the dishwasher, remove chemicals that may cause odour [1]. If dishes are very dirty, remove the coarse dirt with a napkin and then place them into your dishwasher [2]. Finally, if spray arms are stuck or the holes are clogged, rotate them with your hand and clean them regularly [2]. [1, 2, 3]",
+   "refused": false,
+   "ranks": {
+    "dense": 1,
+    "fused": 2,
+    "final": null
+   },
+   "filter_ok": true,
+   "best_score": 0.8482193946838379,
+   "timings": {
+    "embed": 314,
+    "qdrant": 11,
+    "bm25": 1,
+    "rrf": 0,
+    "rerank": 71,
+    "retrieval": 396,
+    "ttft": 2129,
+    "total": 3932,
+    "llm_ttft": 1733
+   },
+   "contexts": [
+    "• There is a leak of salt. >>> Take care not\nto pour salt around the filler opening\nwhile adding salt. Ensure that the water\nsoftener lid is closed after adding salt.\nClean the salt spilt into the dishwasher by\nrunning the pre-wash cycle. Check the lid\nonce more at the end of the cycle, as the\nsalt particles remaining under the lid will\ndissolve in the pre-wash step, and thus\nthe lid may loosen.\nThere is a different smell inside the\ndishwasher\n• New machines have a certain smell. This\nsmell shall disappear after a few washing\ncycles.\n• Filters are clogged. >>> Check whether\nthe filter system is cleaned. Clean the filter system regularly as shown in the\n\"Cleaning and maintenance\" section.\n• Chemicals that may cause odour are put\ninside the rinse aid reservoir. >>> Do not\nuse chemicals such as vinegar, hand\nwashing detergents, and descaling\nagents.\n• Soiled dishes were kept in the dishwasher for 2-3 days. >>> If you shall start\nthe dishwasher immediately after putting\nthe dishes into the dishwasher, remove\nthe soil on the dishes and run the PreWash cycle without detergent every two\ndays. Do not close the door of the dishwasher completely to prevent occurrence\nof odour inside the dishwasher in such\ncases. You may also use commercially\navailable deodorizing and dishwasher\ncleaning agents.\nRust stains, tarnishing, surface deterioration on the dishes\n• There is a leak of salt. >>> Salt may\ncause deterioration and corrosion on\nmetal surfaces. Take care not to pour\nsalt around the filler opening while\nadding salt. Ensure that the water\nsoftener lid is closed after adding salt.\nClean the salt spilt into the dishwasher by\nrunning the pre-wash cycle. Check the lid\nonce more at the end of the cycle, as the",
+    "• The dishwasher door may be open. >>>\nMake sure that the dishwasher door is\nclosed.\n• \"On/Off button\" may not have been\npressed. >>> Make sure to switch on the\ndishwasher by pressing the \"On/Off button\".\nDishes are not cleanly washed\n• Dishes are placed irregularly. >>> Place\nthe dishes as specified in the user\nmanual.\n• The proper cycle is not selected. >>> Select a cycle with a higher temperature\nand washing for a longer time.\n• Dishes are very dirty >>> Remove the\ncoarse dirt of your dishes with a napkin\nand then place them into your dishwasher.\n• Spray arms are stuck. >>> Before starting\nthe cycle, make sure that the upper and\nlower spray arms rotate freely by rotating\nthem with your hand.\n• The holes of the spray arms are clogged.\n>>> Upper or lower holes of the spray\narms may be clogged with food residues\nsuch as lemon seeds. Clean the spray\narms regularly as shown in the Section\n\"Cleaning and maintenance.\"\n• Filters are clogged. >>> Check whether\nthe filter system is cleaned. Clean the filter system regularly as shown in the\n\"Cleaning and maintenance\" section.\n• Filters are not installed correctly. >>> Inspect the filter system and make sure\nthat it is installed correctly.\n• Baskets are overloaded. >>> Do not load\nbaskets above their capacity.\n• Detergent is stored under improper conditions. >>> If you are using a powder detergent, do not store the detergent package in humid environments. If possible,\nstore the detergent in a storage container\nwith a lid. We recommend you to use tablet detergent for easy storage.\n• Adequate amount of detergent is not added. >>> If you are using a powder detergent, put the amount of detergent suitable for the soil level of your dishes and",
+    "## 7.13 End of programme\n\nWhen the programme you have selected\nends, an audible warning will alert you to\nswitch off the dishwasher.\nThis audible warning is repeated at regular\nintervals until your dishwasher switches\noff.\nProgramme End indicator illuminates when\nthe washing programme has ended.\n1.Open the cover of the dishwasher.\n2.Press the On/Off key to switch off your\ndishwasher\n3.Switch off the tap.\n4.Unplug the dishwasher from the socket.\nTo save energy, the dishwasher switches\noff automatically at the end of the programme or if the programme is not started.\nAfter washing, leave the dishes in the dishwasher for about 15 minutes to cool down.\nYour dishes shall dry faster if you half close\nthe cover of your dishwasher within this\nperiod. This shall improve the drying efficiency of the dishwasher."
+   ],
+   "ground_truth": "Once a month, run the dishwasher empty at the highest possible temperature with detergent or a special machine cleaning agent, to remove residues and limescale. Clean the filters and impellers at least once a week, and wipe the exterior and door seals with a delicate cleaning agent and a damp cloth (the control panel only with a slightly damp cloth).",
+   "dense_top5": [
+    {
+     "chunk_id": "beko_bdin38540_45",
+     "page": 39,
+     "score": 0.606,
+     "right": true
+    },
+    {
+     "chunk_id": "beko_bdin38540_7",
+     "page": 9,
+     "score": 0.59,
+     "right": false
+    },
+    {
+     "chunk_id": "beko_bdin38540_0",
+     "page": 1,
+     "score": 0.573,
+     "right": false
+    },
+    {
+     "chunk_id": "beko_bdin38540_60",
+     "page": 46,
+     "score": 0.568,
+     "right": false
+    },
+    {
+     "chunk_id": "beko_bdin38540_25",
+     "page": 22,
+     "score": 0.568,
+     "right": false
+    }
+   ],
+   "rerank_top5": [
+    {
+     "chunk_id": "beko_bdin38540_56",
+     "page": 44,
+     "score": 0.848,
+     "right": false
+    },
+    {
+     "chunk_id": "beko_bdin38540_53",
+     "page": 43,
+     "score": 0.829,
+     "right": false
+    },
+    {
+     "chunk_id": "beko_bdin38540_44",
+     "page": 38,
+     "score": 0.676,
+     "right": false
+    },
+    {
+     "chunk_id": "beko_bdin38540_22",
+     "page": 19,
+     "score": 0.642,
+     "right": false
+    },
+    {
+     "chunk_id": "beko_bdin38540_43",
+     "page": 38,
+     "score": 0.59,
+     "right": false
+    }
+   ],
+   "faithfulness": 0.5,
+   "answer_relevancy": 0.949,
+   "context_recall": 0.0
+  },
+  {
+   "id": "G03",
+   "question": "What does E06 mean on my Beko BDIS35030?",
+   "answer": "Error code E06 on your Beko BDIS35030 dishwasher indicates a faulty temperature sensor [1]. \n\nHere are the steps to follow:\n\n1.  Close your dishwasher [1].\n2.  Get in touch with the authorized service [1].",
+   "refused": false,
+   "ranks": {
+    "dense": 5,
+    "fused": 1,
+    "final": 1
+   },
+   "filter_ok": true,
+   "best_score": 0.09138210862874985,
+   "timings": {
+    "embed": 319,
+    "qdrant": 33,
+    "bm25": 1,
+    "rrf": 0,
+    "rerank": 70,
+    "retrieval": 424,
+    "ttft": 2187,
+    "total": 3131,
+    "llm_ttft": 1763
+   },
+   "contexts": [
+    "|ErrorCode|Cause|Solution|\n|---|---|---|\n|E01 Warning<br>P1 Blinks<br>Power led flashes|Chassis water filling fault|1-Error algorithm is activated.<br>2-Cycle ends.<br>If you see the error continuously,<br>1-Cut off the electricity.<br>2-Close the valve.<br>3-Get in touch with the authorized<br>service.|\n|E02 Warning<br>P2 Blinks<br>The Water outage icon illuminates.<br>The Washing led illuminates.|Water outage error|Check the water supply.|\n|E02 Warning<br>P2 Blinks<br>The Water outage icon illuminates.<br>The Washing led illuminates.|Filter is blocked|1-Cut off the electricity connection.<br>2-Cut off the water connection.<br>3-Remove water inlet hose.<br>4-Check and clean the filter.<br>5-Establish the water connection.<br>6-Establish the electricity connection.|\n|E02 Warning<br>P2 Blinks<br>The Water outage icon illuminates.<br>The Washing led illuminates.|Other|If the error continues,<br>1-Close your dishwasher.<br>2-Get in touch with the authorized<br>service.|\n|E06 Warning<br>P2 flashes<br>P6 flashes|Temperature sensor in the dish-<br>washer is faulty|If you see this error continuously and<br>washing performance has reduced,<br>1-Close your dishwasher.<br>2-Get in touch with the authorized<br>service.|",
+    "## Dishwasher\n\nUser Manual\n\nBDIS35030\n\n15 2805 0100/ EN/ AA/ 26/12/2024 11:06\n7627892635",
+    "## Please read this manual first!\n\nDear Customer,\nBeko thank you for choosing the product. We hope that you get the best results from your\nproduct which has been manufactured with high quality and state-of-the-art technology.\nTherefore, please read this entire user manual and all other accompanying documents\ncarefully before using the product.\nFollow all warnings and information in the user manual. By this way, you will protect yourself and your product against possible dangers.\nKeep the user manual as a reference for future use. If you handover the product to\nsomeone else, give the user manual as well. The warranty conditions, usage and\ntroubleshooting methods for your product are provided in this manual.\nSymbols and Their Explanations\nThroughout this user manual the following symbols are used:\n\n|Col1|Danger that may result in death or injury.|Col3|\n|---|---|---|\n||Important information or useful hints about usage.|Important information or useful hints about usage.|\n||Read the user manual.|Read the user manual.|\n|**NOTICE**|**NOTICE**|Danger to the product or its surroundings that may result in material damage.|"
+   ],
+   "ground_truth": "E06 means the temperature sensor in the dishwasher is faulty. If the error keeps appearing and washing performance has dropped, close the dishwasher and contact the authorised service.",
+   "dense_top5": [
+    {
+     "chunk_id": "beko_bdis35030_0",
+     "page": 1,
+     "score": 0.503,
+     "right": false
+    },
+    {
+     "chunk_id": "beko_bdis35030_1",
+     "page": 2,
+     "score": 0.487,
+     "right": false
+    },
+    {
+     "chunk_id": "beko_bdis35030_10",
+     "page": 11,
+     "score": 0.478,
+     "right": false
+    },
+    {
+     "chunk_id": "beko_bdis35030_64",
+     "page": 48,
+     "score": 0.466,
+     "right": false
+    },
+    {
+     "chunk_id": "beko_bdis35030_53",
+     "page": 43,
+     "score": 0.452,
+     "right": true
+    }
+   ],
+   "rerank_top5": [
+    {
+     "chunk_id": "beko_bdis35030_53",
+     "page": 43,
+     "score": 0.091,
+     "right": true
+    },
+    {
+     "chunk_id": "beko_bdis35030_0",
+     "page": 1,
+     "score": 0.007,
+     "right": false
+    },
+    {
+     "chunk_id": "beko_bdis35030_1",
+     "page": 2,
+     "score": 0.005,
+     "right": false
+    },
+    {
+     "chunk_id": "beko_bdis35030_64",
+     "page": 48,
+     "score": 0.003,
+     "right": false
+    },
+    {
+     "chunk_id": "beko_bdis35030_63",
+     "page": 47,
+     "score": 0.003,
+     "right": false
+    }
+   ],
+   "faithfulness": 1.0,
+   "answer_relevancy": 0.828,
+   "context_recall": 0.5
+  },
+  {
+   "id": "G04",
+   "question": "How do I activate the child lock on my Beko BFLB1010W washing machine?",
+   "answer": "To activate the child lock on your Beko BFLB1010W washing machine, press and hold the related auxiliary function button for 3 seconds. After the countdown as “3-2-1” on the display is over, Child Lock symbol appears on the display [1].",
+   "refused": false,
+   "ranks": {
+    "dense": 3,
+    "fused": 2,
+    "final": 1
+   },
+   "filter_ok": true,
+   "best_score": 0.9986541271209717,
+   "timings": {
+    "embed": 361,
+    "qdrant": 6,
+    "bm25": 2,
+    "rrf": 0,
+    "rerank": 71,
+    "retrieval": 439,
+    "ttft": 1997,
+    "total": 2782,
+    "llm_ttft": 1558
+   },
+   "contexts": [
+    "You can switch on and off the\nproduct with On / Off button when\nthe Child Lock is active. When you\nswitch on the product again, programme will resume from where it\nhas stopped.\nWhen the Child Lock is enabled, an\naudio warning will be given if the\nbuttons are pressed. Audio warning\nwill be cancelled if the buttons are\npressed five times consecutively.\n\nTo activate the child lock:\nPress and hold the related auxiliary function button for 3 seconds. After the countdown as “3-2-1\" on the display is over, Child\nLock symbol appears on the display. When\nthis warning is displayed, you can release\nthe Auxiliary Function button 3.\n\nTo deactivate the child lock:\nPress and hold the related auxiliary function button for 3 seconds. After the countdown as “3-2-1\" on the display is over, Child\nLock symbol disappears.",
+    "door opens to allow you to add laundry.\nWhen the door lock is deactivated, the door\nlock symbol disappears from the display.\nAfter adding laundry, close the door and\npress the Start/Pause (Start 1) button and\nthen the End Time Setting (Start 2) button\nto continue washing.\n\nIf the water level in the machine is insufficient when you press the Start/Pause button, the door lock cannot be deactivated\nand the door lock symbol on the display will\ncontinue to appear.\n\nIf the water temperature inside the\nmachine is above 50°C, you cannot\ndisable the door lock for safety\nreasons (even if the water level is\nsuitable).\n\nPutting the machine into pause state:\nPress and hold the Start/Pause button for\nabout 1 second to put the machine into\npause mode. The pause symbol will flash\non the display.\n\nChanging the program selection after the\nprogram has started:\nIf Child Lock is not enabled, the program\ncan be changed while the current program\nis running. This action will cancel the current program.\n\nThe selected program starts over.\n\nChanging auxiliary function, speed and\ntemperature settings:\nDepending on the step the program has\nreached, you can disable or enable auxiliary\nfunctions. See \"Auxiliary function selection.\"\nYou can also change the spin speed and\ntemperature settings. See \"Spin speed selection\" and \"Temperature selection.\"\n\nIf the water temperature inside the\nmachine is high or the water level is\nabove the cover line, the loading\ndoor will not open.\n\n## 6.13 Cancelling the Programme\n\nThe programme is cancelled when programme selection knob is turned to a different programme or product is turned off\nand on again using the programme selection knob.\n\nIf you turn the programme selection\nknob when the Child Lock is enabled, the programme will not be\ncancelled. You should cancel the\nChild Lock first.\nIf you want to open the loading\ndoor after you have cancelled the\nprogramme but if it is not possible\nto open the loading door since the\nwater level in the product is above\nthe loading door baseline, then turn\nthe Programme Selection knob to\nPump+Spin programme and drain\nthe water in the product.",
+    "The product stopped working after a while\nafter the program started.\n• The machine may have stopped for a\nwhile due to low voltage. >>> When the\nvoltage returns to normal, the product\nwill continue operating from where it left\noff.\n\nThe product directly discharges the water\nit takes in.\n• The drain hose may not be at sufficient\nheight. >>> Connect the drain hose as described in the user manual.\n\nNo water is visible in the product during\nwashing.\n• Water is in the invisible part of the\nproduct. >>> This is not a malfunction.\n\nThe loading door does not open.\n• The door lock is activated due to the water level in the product. >>> Drain the water by running the Pump or Spin program.\n• The product may be heating the water or\nin the spinning phase. >>> Wait for the\nprogram to finish.\n• The front cover may remain attached due\nto pressure on it. >>> The front cover is\nreleased from its attached position and\nopened by pushing and pulling the\nhandle.\n• In cases where there is no electricity, the\nloading door of the product will not open.\n>>> To open the loading door of the\nproduct, open the pump filter cover and\npull down the loading door emergency release lever located behind it. See.Loading\nDoor Lock [ 29]\n\nWashing takes longer than stated in the\nmanual. (*)\n• Water pressure may be low. >>> The\nproduct waits until it receives sufficient\nwater to prevent a decrease in washing\nquality due to reduced incoming water\nvolume. Therefore, washing time is extended.\n• The voltage may be low. >>> When the\nvoltage is low, the washing time is extended to prevent loss of washing quality.\n\n• The water inlet temperature may be low.\n>>> In cold seasons, the time required to\nheat the water is extended. Furthermore,\nthe washing time is extended to prevent\nloss of washing quality.\n• The number of rinses and/or the amount\nof rinse water may have increased. >>>\nWhen the product needs to rinse better, it\nincreases the amount of rinse water and\nadds another rinsing step if necessary.\n• Excessive foam may have formed due to\nexcessive detergent use and the automatic foam dampening system may have\nbeen activated. >>> Use the recommended amount of detergent."
+   ],
+   "ground_truth": "Press and hold the related auxiliary function button (button 3) for 3 seconds; after the 3-2-1 countdown the Child Lock symbol appears on the display. To deactivate it, hold the same button for 3 seconds again. The On/Off button still works while the lock is active, and the programme resumes where it stopped when the machine is switched on again.",
+   "dense_top5": [
+    {
+     "chunk_id": "beko_bflb1010w_45",
+     "page": 30,
+     "score": 0.627,
+     "right": false
+    },
+    {
+     "chunk_id": "beko_bflb1010w_44",
+     "page": 29,
+     "score": 0.622,
+     "right": false
+    },
+    {
+     "chunk_id": "beko_bflb1010w_41",
+     "page": 27,
+     "score": 0.613,
+     "right": true
+    },
+    {
+     "chunk_id": "beko_bflb1010w_42",
+     "page": 28,
+     "score": 0.611,
+     "right": true
+    },
+    {
+     "chunk_id": "beko_bflb1010w_9",
+     "page": 11,
+     "score": 0.572,
+     "right": false
+    }
+   ],
+   "rerank_top5": [
+    {
+     "chunk_id": "beko_bflb1010w_42",
+     "page": 28,
+     "score": 0.999,
+     "right": true
+    },
+    {
+     "chunk_id": "beko_bflb1010w_45",
+     "page": 30,
+     "score": 0.93,
+     "right": false
+    },
+    {
+     "chunk_id": "beko_bflb1010w_54",
+     "page": 34,
+     "score": 0.735,
+     "right": false
+    },
+    {
+     "chunk_id": "beko_bflb1010w_41",
+     "page": 27,
+     "score": 0.497,
+     "right": true
+    },
+    {
+     "chunk_id": "beko_bflb1010w_3",
+     "page": 5,
+     "score": 0.181,
+     "right": false
+    }
+   ],
+   "faithfulness": 1.0,
+   "answer_relevancy": 1.0,
+   "context_recall": 1.0
+  },
+  {
+   "id": "G05",
+   "question": "How do I set the end time on my Beko B5WFST6914111W so the wash finishes later?",
+   "answer": "To set the end time on your Beko B5WFST6914111W washing machine, you must press the End Time button [3]. Then, press Start/Pause [5] to start the countdown. [1]",
+   "refused": false,
+   "ranks": {
+    "dense": 3,
+    "fused": 1,
+    "final": 1
+   },
+   "filter_ok": true,
+   "best_score": 0.9095862507820129,
+   "timings": {
+    "embed": 338,
+    "qdrant": 6,
+    "bm25": 2,
+    "rrf": 0,
+    "rerank": 73,
+    "retrieval": 419,
+    "ttft": 1908,
+    "total": 2577,
+    "llm_ttft": 1489
+   },
+   "contexts": [
+    "After a certain period when the end\ntime function is activated, the machine switches to stand-by mode\nand some LEDs on the display are\nturned off. LEDs are illuminated in\ncase of any user entry.\n\nWith the End Time function, the end time of\nthe programme may be set up to 24 hours.\nAfter pressing End Time button, the programme's estimated ending time is displayed. If the End Time is set, End Time indicator is illuminated.\n\nIn order for the End Time function is activated and the programme is completed at\nthe end of the specified time, you must\npress Start/Pause button after adjusting\nthe time.\n\nIf you want to cancel End Time function,\npress On/Off button to turn off and on the\nmachine.\n\nWhen you have activated the End\nTime function, do not add liquid detergent in the powder detergent\ncompartment no 2. There is the risk\nof staining of the clothes\n\n1. Open the loading door, place the laundry\nand put detergent, etc.\n\n2. Select the washing programme, temperature, spin speed and, if required, the\nauxiliary functions.\n\n3. Set the End Time of your choice by\npressing the End Time button. End Time\nindicator lights.\n\n4. Press Start / Pause. Time countdown\nstarts.\n\nAdditional laundry can be added\ninto the machine during the End\nTime countdown. At the end of the\ncountdown, End Time indicator\nturns off, washing cycle starts and\nthe time of the selected programme appears on the display.\n\n## 6.10 Starting the Programme\n\n1. Press Start / Pause button to start the\nprogramme.\n\n2. The Start / Pause button's light which\nwas off before starts to illuminate\nsteadily now, indicating that the programme has started.\n\n3. Loading door is locked. The door lock\nsymbol appears on the display after the\nloading door is locked.\n\n4. Programme follow-up indicator lights on\nthe display will show the current programme step.\n\n## 6.11 Loading Door Lock\n\nThere is a locking system on the loading\ndoor of the machine that prevents opening\nof the loading door in cases when the water\nlevel is unsuitable.\n\"Door Locked\" symbol appears on the display when the loading door is locked.",
+    "## • Wireless Connection\n\nYou can match your machine and your\nsmart devices with the wireless connection. This way, you can use your smart\ndevice to get information about your machine and control it.\n\nTo activate wireless connection:\nPress and hold Remote Control button for 3\nseconds. After countdown “3-2-1” on the\ndisplay ends, “On” symbol appears. When\nthis notification is displayed stop pressing\nthe remote control button. The wireless\nconnection icon blinks when the product is\nconnecting the internet. If connection is\nsuccessful, icon will remain on.\n\nTo deactivate wireless connection:\nPress and hold Remote Control button for 3\nseconds. Countdown “3-2-1” will be displayed, and then “Off” symbol will appear\non the display.\n\nTo be able to enable wireless connection, machine setup should be\ncompleted through HomeWhiz application. After setup, wireless connection will be enabled automatically if you press ”Remote Control”\nbutton.\n\n## 6.9 End Time\n\nTime display\nWhen the end time function is selected, the\nremaining time until the programme starts\nis shown in hours such as 1h, 2h, and the\nremaining time to complete the programme\nafter your programme starts is shown in\nhours and minutes as in the 01:30 example.\n\nProgramme duration may differ\nfrom the values in section \"Programme and consumption table\"\ndepending on the water pressure,\nwater hardness and temperature,\nambient temperature, amount and\nthe type of laundry, auxiliary functions selected and the changes at\nthe mains voltage.",
+    "and programme settings, the programme\nduration is automatically adjusted while the\nprogramme is running.\nSPECIAL CASE: At programme start of Cottons and Cotton Eco programmes, display\nshows the duration of half load. It is the\nmost common use case. After programme\n\n## 6 Operating the Product\n\nPlease read the “Safety Instructions” section first!\n\n## 6.1 Control Panel\n\n2\n3\n4\n\n1\n\n5\n6\n7\n8\n9\n10\n11\n12\n\n1 Program selection button\n2 Temperature level lights\n\n3 Spin Level Indicator Lights\n4 Display\n\n5 Start/Pause button\n6 Remote control button\n\n7 End Time Setting Button\n8 Auxiliary function button 3\n\n9 Auxiliary function button 2\n10 Auxiliary function button 1\n\n11 Spin Speed Adjustment Button\n12 Temperature Setting Button\n\nstarts, in 20-25 minutes actual load is detected by the machine. And if the detected\nload is higher than half load; washing programme will be adjusted accordingly and\nprogramme duration increased automatically. You can follow this change on the display."
+   ],
+   "ground_truth": "Load the laundry and detergent, select the programme, temperature, spin speed and options, then press the End Time button to set when the programme should finish (up to 24 hours later) and press Start/Pause to activate it. To cancel the end time, switch the machine off and on with the On/Off button. Do not put liquid detergent in the powder compartment (no. 2) when using End Time, as it may stain the clothes.",
+   "dense_top5": [
+    {
+     "chunk_id": "beko_b5wfst6914111w_9",
+     "page": 11,
+     "score": 0.642,
+     "right": false
+    },
+    {
+     "chunk_id": "beko_b5wfst6914111w_0",
+     "page": 1,
+     "score": 0.622,
+     "right": false
+    },
+    {
+     "chunk_id": "beko_b5wfst6914111w_55",
+     "page": 32,
+     "score": 0.608,
+     "right": true
+    },
+    {
+     "chunk_id": "beko_b5wfst6914111w_23",
+     "page": 20,
+     "score": 0.591,
+     "right": false
+    },
+    {
+     "chunk_id": "beko_b5wfst6914111w_80",
+     "page": 45,
+     "score": 0.588,
+     "right": false
+    }
+   ],
+   "rerank_top5": [
+    {
+     "chunk_id": "beko_b5wfst6914111w_55",
+     "page": 32,
+     "score": 0.91,
+     "right": true
+    },
+    {
+     "chunk_id": "beko_b5wfst6914111w_54",
+     "page": 31,
+     "score": 0.645,
+     "right": true
+    },
+    {
+     "chunk_id": "beko_b5wfst6914111w_29",
+     "page": 21,
+     "score": 0.526,
+     "right": false
+    },
+    {
+     "chunk_id": "beko_b5wfst6914111w_61",
+     "page": 36,
+     "score": 0.24,
+     "right": false
+    },
+    {
+     "chunk_id": "beko_b5wfst6914111w_39",
+     "page": 24,
+     "score": 0.16,
+     "right": false
+    }
+   ],
+   "faithfulness": 1.0,
+   "answer_relevancy": 0.936,
+   "context_recall": 1.0
+  },
+  {
+   "id": "G06",
+   "question": "The door of my Bosch WAU28460MY won't open after a power cut and the laundry is inside",
+   "answer": "If the door of your Bosch WAU28460MY won't open after a power cut and the laundry is inside, follow these steps: 1. Switch off the appliance and pull out the mains plug. [1] 2. Turn off the tap. [1] 3. Press the A Start/Reload button to continue the program. [1]",
+   "refused": false,
+   "ranks": {
+    "dense": 3,
+    "fused": 2,
+    "final": 2
+   },
+   "filter_ok": true,
+   "best_score": 0.5424997210502625,
+   "timings": {
+    "embed": 423,
+    "qdrant": 35,
+    "bm25": 2,
+    "rrf": 0,
+    "rerank": 73,
+    "retrieval": 534,
+    "ttft": 2164,
+    "total": 3330,
+    "llm_ttft": 1630
+   },
+   "contexts": [
+    "|There is detergent resi-<br>due on the laundry.|■<br>Some phosphate-free detergents contain water-insoluble residue.<br>■<br>Selectà **Rinse** or brush the laundry after washing.|\n|TheÕ symbol lights up<br>in the display in pause<br>mode.|■<br>Door is locked due to safety reasons (water level and/or temperature are<br>too high). It is not possible to add laundry. Close the door immediately, if<br>necessary.<br>■<br>Press theA Start/Reload button to continue the program.|\n|If you cannot rectify a fault yourself (after switching the machine off and on again) or a repair is required:<br>■<br>Switch off the appliance and pull out the mains plug.<br>■<br>Turn off the tap and call customer services.|If you cannot rectify a fault yourself (after switching the machine off and on again) or a repair is required:<br>■<br>Switch off the appliance and pull out the mains plug.<br>■<br>Turn off the tap and call customer services.|",
+    "en Faults and what to do about them\n\n## Filter in the water supply is blocked\n\nFirst, reduce the water pressure in the \nsupply hose:\n1. Turn off the tap.\n2. Select any program (except Spin).\n3. Press the Start/Reload button. \nAllow the program to run for \napproximately 40 seconds.\n4. Turn the program selector to off \nposition.\n5. Pull out the mains plug.\n6. Clean the filter on the tap:\nDisconnect the hose from the tap.\nClean the filter with a small brush.\n\n7. For standard and Aqua-Secure \nmodels, clean the filter on the rear of \nthe appliance:\nRemove the hose from the rear of \nthe appliance.\nUse pliers to remove the filter and \nthen clean it.\n\n8. Insert the filter, connect the hose and \ncheck for leaks.\n\n## Faults and what to do about them\n\nFaults and what to do about themEmergency release\n\n(depending on the model)\ne.g. in the event of a power outage\n\nNote: The programme will continue \nrunning when the power supply has \nbeen restored.\nWarning\nRisk of scalding!\nWhen you are washing at high \ntemperatures, there is a risk of scalding \nif you come into contact with detergent \nsolution and laundry. \nIf possible, leave it to cool down.\nWarning\nRisk of injury!\nYou may injure your hands if you reach \ninto the drum while it is turning.\nDo not reach into the drum when it is \nturning. Wait until the drum has stopped \nturning.\n\nCaution!\nWater damage\nAny escaping water may cause water \ndamage. Do not open the washing \nmachine door if water can be seen \nthrough the glass.\n\nIf the laundry has to be removed, the \nwashing machine door can be opened \nas follows:\n1. Switch off the appliance.\n2. Disconnect the mains plug.\n3. Drain the water. Page 38\n4. Pull the emergency release \ndownwards with a tool and release.\nThe washing machine door can now \nbe opened.",
+    "## Adding/removing laundry\n\nFollowing the start of the program, you \ncan add or remove laundry as required.\nPress the Start/Reload button to do \nthis. \nThe Start/Reload button indicator \nlamp flashes and the machine checks \nwhether it is possible to add laundry.\n\nIf the following appears in the display \npanel:\n\n■\nThe symbol disappears: adding \nlaundry is possible.\n\n■\nThe symbol lights up: it is not \npossible to add laundry. \nTo continue the program, press the \nbutton Start/Reload. The program \ncontinues automatically.\n\nNotes\n\n■\nDo not leave the door open for too \nlong when adding laundry as water \nfrom the laundry may leak out.\n\n■\nFor safety reasons, the door remains \nlocked when the water level or \ntemperature is high, or while the \ndrum is turning, and it is not possible \nto add laundry during this time.\n\n■\nThe load display is not active during \nreloading.\n\n## Changing the programme\n\n1. Press the Start/Reload button.\n2. Select another program.\n3. Press the Start/Reload \nbutton.The new program starts from \nthe beginning.\n\nOperating the appliance en\n\n## Cancel the programme\n\nFor programs at high temperature:\n1. Press the Start/Reload button.\n2. To cool down laundry: \nSelect Rinse.\n3. Press the Start/Reload button.\n\nFor programs at low temperature:\n1. Press the Start/Reload button.\n2. Select Spin.\n3. Press the Start/Reload button.\n\n## Programme end during rinse hold\n\n- - - - appears in the display panel \nand the indicator lamp of the Start/\nReload button flashes.\n\nContinue the program by:\n\n■\nPressing the Start/Reload button \n(the laundry will be drained with the \ndefault spin speed setting*) or\n\n■\nSelecting a spin speed or set the \nprogram selector to Spin and then \npressing the Start/Reload button.\n* depending on the chosen program -> \nOverview of programmes\n\n## Programme end\n\nEnd appears in the display panel and \nthe indicator lamp of the Start/\nReload button is off."
+   ],
+   "ground_truth": "Use the emergency release: switch off the appliance, disconnect the mains plug, drain the water (do not open the door if water can be seen through the glass), then pull the emergency release downwards with a tool and release it; the door can then be opened. Beware of hot detergent solution (risk of scalding) and do not reach into the drum while it is turning. The programme continues when the power returns.",
+   "dense_top5": [
+    {
+     "chunk_id": "bosch_wau28460my_68",
+     "page": 43,
+     "score": 0.628,
+     "right": false
+    },
+    {
+     "chunk_id": "bosch_wau28460my_65",
+     "page": 42,
+     "score": 0.581,
+     "right": false
+    },
+    {
+     "chunk_id": "bosch_wau28460my_61",
+     "page": 40,
+     "score": 0.565,
+     "right": true
+    },
+    {
+     "chunk_id": "bosch_wau28460my_62",
+     "page": 41,
+     "score": 0.54,
+     "right": false
+    },
+    {
+     "chunk_id": "bosch_wau28460my_67",
+     "page": 43,
+     "score": 0.534,
+     "right": false
+    }
+   ],
+   "rerank_top5": [
+    {
+     "chunk_id": "bosch_wau28460my_68",
+     "page": 43,
+     "score": 0.542,
+     "right": false
+    },
+    {
+     "chunk_id": "bosch_wau28460my_61",
+     "page": 40,
+     "score": 0.436,
+     "right": true
+    },
+    {
+     "chunk_id": "bosch_wau28460my_56",
+     "page": 35,
+     "score": 0.389,
+     "right": false
+    },
+    {
+     "chunk_id": "bosch_wau28460my_57",
+     "page": 36,
+     "score": 0.238,
+     "right": false
+    },
+    {
+     "chunk_id": "bosch_wau28460my_65",
+     "page": 42,
+     "score": 0.142,
+     "right": false
+    }
+   ],
+   "faithfulness": 1.0,
+   "answer_relevancy": 0.963,
+   "context_recall": 0.667
+  },
+  {
+   "id": "G07",
+   "question": "My Bosch WGG25402GB shows E:30 / -80. What should I check?",
+   "answer": "Mix one tablespoon of fabric softener with 0.5 litres of water and pour the mixture into the left-hand compartment [1]. Then, reduce the amount of detergent for the next washing cycle with the same load [1]. Finally, wait approx. 5 minutes until the drain process ends [1], switch the appliance off [1], switch the appliance back on [1], and if the error message is displayed again, call customer service [1].",
+   "refused": false,
+   "ranks": {
+    "dense": 4,
+    "fused": 2,
+    "final": 2
+   },
+   "filter_ok": true,
+   "best_score": 0.8092759251594543,
+   "timings": {
+    "embed": 353,
+    "qdrant": 6,
+    "bm25": 2,
+    "rrf": 0,
+    "rerank": 73,
+    "retrieval": 434,
+    "ttft": 1936,
+    "total": 3150,
+    "llm_ttft": 1502
+   },
+   "contexts": [
+    "|Fault|Causeandtroubleshooting|\n|---|---|\n|\"E:30 / -80\"|**▶**Immediate measure: Mix one tablespoon of fabric<br>softener with 0.5 litres of water and pour the mix-<br>ture into the left-hand compartment (not for outdoor<br>clothing, sportswear or items stuffed with down).|\n||**▶**Reduce the amount of detergent for the next wash-<br>ing cycle with the same load.|\n|\"H:32\"|The unbalanced load detection system has interrupted<br>the spin cycle because the laundry is unevenly distrib-<br>uted.<br>**▶**Redistribute the laundry in the drum.|\n||**Note:**Where possible, mix large and small items in<br>the drum. Different sized items of laundry distribute<br>themselves better during the spin cycle.|\n|\"E:30 / -10\" and/or|The water pressure is low.<br>No remedial actionpossible.|\n||The filters in the water inflow are blocked.<br>**▶**Clean the filters in the water inflow.|\n||The tap is turned off.<br>**▶**Turn on the tap.|\n||The water inlet hose is kinked or jammed.<br>**▶**Ensure that the water inlet hose is not kinked or<br>jammed.|\n||Water level measurement system is defective.|\n||**Note:**With the error message, the appliance starts a<br>draining process.|\n||**1.** First wait approx. 5 minutes until the drain process<br>ends.<br>**2.** To reset the error message, switch the appliance<br>off.<br>**3.** Switch the appliance back on.<br>**4.** If the error message is displayed again, call cus-<br>tomer service.<br>→_\"Customer Service\", Page50_|",
+    "## 18 Troubleshooting\n\nYou can rectify minor faults on your appliance yourself. Read the troubleshooting information before contacting after-sales service. This will avoid unnecessary costs.\n\nWARNING\nRisk of electric shock!\nImproper repairs are dangerous.\n▶Repairs to the appliance should only be carried out by trained specialist\n\nstaff.\n▶Only use genuine spare parts when repairing the appliance.\n▶If the power cord of this appliance is damaged, it must be replaced by the\n\nmanufacturer, the manufacturer's Customer Service or a similarly qualified\nperson in order to prevent any risk.\n\nFault\nCause and troubleshooting\nThe display goes out\nand Start / Reload\nflashes.\n\nEnergy-saving mode is active\n▶Press any button.\n The display lights up again.\n\"E:30 / -80\"\nDrain pipe or water outlet hose is blocked.\n▶Clean the drain pipe and the water outlet hose.\n\nDrain pipe or water drain hose is caught or jammed.\n▶Ensure that the drain pipe and water drain hose are\n\nnot kinked or trapped.\n\nThe water outlet hose is connected too high.\n▶Install the water outlet hose at a maximum height of\n\n1 metre.\n\nUnapproved extension installed on the water drain\nhose.\n▶Remove any unapproved extensions from the water\n\nhose. \n→ \"Connecting the appliance\", Page 14\n\nDrain pump is blocked.\n▶→ \"Cleaning the drain pump\", Page 36\n\nPump cover is not correctly assembled.\n▶Correctly assemble the pump cover.\n\nThe pump cap is not fully screwed in.\n▶Ensure that the pump cap is screwed in all the way\n\ninto the appliance. The handle on the pump cap\nmust be in a vertical position.\n\nDetergent dosage is too high.",
+    "|Fault|Causeandtroubleshooting|\n|---|---|\n|lights up.|The temperature is too high.<br>**▶**Wait until the temperature has dropped.|\n||**▶**→_\"Cancelling the programme\", Page32_|\n||Water level is too high.<br>**▶**Select a suitable programme for draining.<br>→_\"Programmes\", Page25_|\n|flashes.|Door is not closed.<br>**▶**Close the door.|\n||Laundry is caught in the door.<br>**▶**Remove any trapped laundry.|\n||Drum cleaning is required.<br>**▶**→_\"Cleaning the drum\", Page35_|\n|\"E:30/-20\"|Detergent dosage is too high.<br>**▶**Reduce the amount of detergent for the next wash-<br>ing cycle with the same load.|\n||Additional water is added.<br>**▶**Do not add any extra water to the appliance while it<br>is operating.|\n||Solenoid valve defective.<br>**▶**Call the after-sales service.<br>→_\"Customer Service\", Page50_|\n|All other error codes.|Malfunction<br>**1.** Switch the appliance off and then on again.<br>**2.** If the message appears again, disconnect the appli-<br>ance from the power supply for at least 30 seconds<br>by pulling out the plug or by switching off the relev-<br>ant circuit breaker in the fuse box.|\n||a If the fault was a one-off, the message disappears.|\n||**3.** If the message appears again, call the after-sales<br>service. Please specify the exact error message<br>when calling.<br>→_\"Customer Service\", Page50_|\n|The appliance is not<br>working.|The mains plug of the power cord is not plugged in.<br>**▶**Connect the appliance to the power supply.|"
+   ],
+   "ground_truth": "E:30 / -80 means the water is not draining: clean the drain pipe and water outlet hose, make sure they are not kinked or trapped, install the outlet hose no higher than 1 metre, remove any unapproved extension from the drain hose, and check whether the drain pump is blocked and needs cleaning.",
+   "dense_top5": [
+    {
+     "chunk_id": "bosch_wgg25402gb_46",
+     "page": 41,
+     "score": 0.647,
+     "right": false
+    },
+    {
+     "chunk_id": "bosch_wgg25402gb_0",
+     "page": 1,
+     "score": 0.593,
+     "right": false
+    },
+    {
+     "chunk_id": "bosch_wgg25402gb_67",
+     "page": 52,
+     "score": 0.556,
+     "right": false
+    },
+    {
+     "chunk_id": "bosch_wgg25402gb_45",
+     "page": 40,
+     "score": 0.555,
+     "right": true
+    },
+    {
+     "chunk_id": "bosch_wgg25402gb_64",
+     "page": 51,
+     "score": 0.554,
+     "right": false
+    }
+   ],
+   "rerank_top5": [
+    {
+     "chunk_id": "bosch_wgg25402gb_46",
+     "page": 41,
+     "score": 0.809,
+     "right": false
+    },
+    {
+     "chunk_id": "bosch_wgg25402gb_45",
+     "page": 40,
+     "score": 0.806,
+     "right": true
+    },
+    {
+     "chunk_id": "bosch_wgg25402gb_48",
+     "page": 42,
+     "score": 0.107,
+     "right": false
+    },
+    {
+     "chunk_id": "bosch_wgg25402gb_0",
+     "page": 1,
+     "score": 0.037,
+     "right": false
+    },
+    {
+     "chunk_id": "bosch_wgg25402gb_49",
+     "page": 42,
+     "score": 0.02,
+     "right": false
+    }
+   ],
+   "faithfulness": 1.0,
+   "answer_relevancy": 0.53,
+   "context_recall": 1.0
+  },
+  {
+   "id": "G08",
+   "question": "How often should I clean the drain pump of my Bosch WGJ25400GB, and how do I empty it?",
+   "answer": "You should clean the drain pump at least once a year, and to empty it, you must follow these steps: 1. Turn off the tap. 2. Put the appliance into standby mode. 3. Disconnect the appliance’s mains plug from the power supply. 4. Open and remove the maintenance flap. 5. Slide a suitable receptacle under the opening for draining the detergent solution. 6. Take the drain hose out of the holder. [1], [2], [3]",
+   "refused": false,
+   "ranks": {
+    "dense": 1,
+    "fused": 1,
+    "final": 1
+   },
+   "filter_ok": true,
+   "best_score": 0.9561454057693481,
+   "timings": {
+    "embed": 332,
+    "qdrant": 20,
+    "bm25": 2,
+    "rrf": 0,
+    "rerank": 72,
+    "retrieval": 426,
+    "ttft": 1920,
+    "total": 3281,
+    "llm_ttft": 1494
+   },
+   "contexts": [
+    "en Cleaning and servicing\n\n5. Fit the insert and click it into place.\n\n6. Clean the opening for the detergent drawer.\n\n7. Push in the detergent drawer.\n\n17.3 Cleaning the drain pump\nClean the drain pump regularly, at\nleast once a year, as well as in the\nevent of faults, e.g. blockages or rattling noises.\nNote: Scan the QR code to see an\nanimation of the process.\nObserve the following safety instructions before you start the animation.\n\n## Emptying the drain pump\n\n1. Turn off the tap.\n\n2. Put the appliance into standby\nmode. \n Page 29\n3. Disconnect the appliance's mains\nplug from the power supply.\n4. Open and remove the maintenance flap.\n\n5. Slide a suitable receptacle under\nthe opening for draining the detergent solution.\n\n6. Take the drain hose out of the\nholder.\n\n7.\nCAUTION ‒ Risk of scalding! \nWhen you wash at high temperat-",
+    "en Transportation, storage and disposal\n\n|Fault|Causeandtroubleshooting|\n|---|---|\n|Odours have formed<br>in the appliance.|Humidity and detergent residue may promote the form-<br>ation of bacteria.<br>Clean the drum.<br> Page32<br>If you are not using the appliance, leave the door<br>and detergent drawer open so that residual water<br>can evaporate.|\n|All other error codes.|Malfunction<br>**1.** Press and hold**Water& Rinse Plus** and**Prewash**<br>for 3seconds to restart the appliance.<br>**2.** If the fault occurs again, disconnect the appliance<br>from the power supply for at least 30 seconds.<br>Unplug the appliance from the mains or switch off the<br>circuit breaker in the fuse box.<br>**3.** If the fault persists, call customer service.<br> Page43<br>Please specify the exact error message when calling. If<br>possible, document the fault withphotos and videos.|\n\n## 18.1 Emergency release\n\nReleasing the door\nRequirement: The drain pump is\nempty. \n Page 34\n1. ATTENTION ‒ Escaping water\nmay cause material damage.\n\nDo not open the door if you can\nsee water through the glass.\nPull the emergency unlock downwards with a tool and release.\n\nThe door lock is released.\n2. Insert the maintenance flap and\nlock it into place.\n3. Close the service flap.\n\n## Transportation, storage and disposal19 Transportation, stor-\n\n## age and disposal\n\n## 19.1 Removing the appliance\n\n1. Turn off the tap.\n2. Put the appliance into standby\nmode. \n Page 29\n3. Unplug the appliance's mains plug.\n4. Drain the water.\n \"Cleaning the drain pump\",\nPage 34\n5. Detach the hoses.\n\n19.2 Inserting the transit bolts\nSecure the appliance before transportation using transit bolts in order\nto prevent transport damage.",
+    "ures, the detergent solution gets\nhot.\n\nDo not touch the hot detergent\nsolution.\nTo allow the detergent solution to\nflow out into the container, remove\nthe sealing cap.\n\n8. Once emptied, press firmly on the\nlocking cap.\n\n9. Insert the drain hose into the\nholder.\n\nCleaning and servicing en\n\nCleaning the drain pump\nRequirement: The drain pump is\nempty. \n Page 34\n1. Since water may remain in the\ndrain pump, unscrew the pump\ncap carefully.\n\nThe filter insert in the pump\nhousing may become stuck due\nto coarse particles of dirt.\nLoosen the dirt and remove the\nfilter insert.\n\nThe pump cap is comprised of two\nparts which can be taken apart for\ncleaning.\n2. Clean the interior, the thread on\nthe pump cap and the pump housing.\n\nColour and dirt catcher sheets can\nblock the drain pump. Only use\ncolour and dirt catcher sheets in a\nlaundry net.\n3. Ensure that the impeller in the\ndrain pump can rotate."
+   ],
+   "ground_truth": "Clean the drain pump at least once a year, and also after faults such as blockages or rattling noises. To empty it: turn off the tap, put the appliance in standby, unplug it, open and remove the maintenance flap, place a container under the opening, take the drain hose out of its holder and remove the sealing cap so the water flows out (careful: the solution can be hot, risk of scalding), then press the cap back on firmly and put the hose back in its holder.",
+   "dense_top5": [
+    {
+     "chunk_id": "bosch_wgj25400gb_38",
+     "page": 34,
+     "score": 0.631,
+     "right": true
+    },
+    {
+     "chunk_id": "bosch_wgj25400gb_60",
+     "page": 42,
+     "score": 0.604,
+     "right": false
+    },
+    {
+     "chunk_id": "bosch_wgj25400gb_37",
+     "page": 33,
+     "score": 0.595,
+     "right": false
+    },
+    {
+     "chunk_id": "bosch_wgj25400gb_39",
+     "page": 35,
+     "score": 0.588,
+     "right": true
+    },
+    {
+     "chunk_id": "bosch_wgj25400gb_40",
+     "page": 36,
+     "score": 0.587,
+     "right": false
+    }
+   ],
+   "rerank_top5": [
+    {
+     "chunk_id": "bosch_wgj25400gb_38",
+     "page": 34,
+     "score": 0.956,
+     "right": true
+    },
+    {
+     "chunk_id": "bosch_wgj25400gb_60",
+     "page": 42,
+     "score": 0.788,
+     "right": false
+    },
+    {
+     "chunk_id": "bosch_wgj25400gb_39",
+     "page": 35,
+     "score": 0.571,
+     "right": true
+    },
+    {
+     "chunk_id": "bosch_wgj25400gb_40",
+     "page": 36,
+     "score": 0.244,
+     "right": false
+    },
+    {
+     "chunk_id": "bosch_wgj25400gb_37",
+     "page": 33,
+     "score": 0.221,
+     "right": false
+    }
+   ],
+   "faithfulness": 1.0,
+   "answer_relevancy": 0.749,
+   "context_recall": 1.0
+  },
+  {
+   "id": "G09",
+   "question": "My LG F4V309WNW shows UE at the end of the wash, why?",
+   "answer": "The appliance shows UE due to an unbalance. [1] The appliance has a system which detects and corrects the unbalance of the appliance. The clothes may be too wet at the end of the cycle, rearrange the load to allow proper spinning. Close the door and press Start/Pause button. It may take a few moments before the appliance begins to spin. The door must be locked before spin can be achieved. [1]",
+   "refused": false,
+   "ranks": {
+    "dense": 1,
+    "fused": 1,
+    "final": 1
+   },
+   "filter_ok": true,
+   "best_score": 0.2581389248371124,
+   "timings": {
+    "embed": 403,
+    "qdrant": 19,
+    "bm25": 2,
+    "rrf": 0,
+    "rerank": 71,
+    "retrieval": 495,
+    "ttft": 2009,
+    "total": 3155,
+    "llm_ttft": 1514
+   },
+   "contexts": [
+    "|Symptoms|PossibleCause&Solution|\n|---|---|\n|UE<br>**UNBALANCE**<br>**ERROR**|**The appliance has a system which detects and corrects**<br>**the unbalance of the appliance.**<br>• The clothes may be too wet at the end of the cycle,<br>rearrange the load to allow proper spinning. Close the door<br>and press**Start/Pause** button. It may take a few moments<br>before the appliance begins to spin. The door must be<br>locked before spin can be achieved.|\n|UE<br>**UNBALANCE**<br>**ERROR**|**Load is too small. This system may stop spinning or even**<br>**interrupt the spin cycle altogether if individual heavy**<br>**articles (e.g. bath mat, bath robe, etc.) are loaded.**<br>• Add 1 or 2 similar items or smaller articles of clothes to help<br>balance the load. Close the door and press**Start/Pause**<br>button. It may take a few moments before the appliance<br>begins to spin. The door must be locked before spin can be<br>achieved.|\n|OE<br>**WATER OUTLET**<br>**ERROR**|**Drain hose is kinked or clogged. Water in the appliance**<br>**does not drain or drains slowly.**<br>• Clean and straighten the drain hose.|\n|OE<br>**WATER OUTLET**<br>**ERROR**|**The drain filter is clogged.**<br>• Check and clean the drain filter.|\n|dE dE1 dEz dE4<br>**DOOR ERROR**|**Door sensor malfunctions.**<br>• Please call LG service centre. You can find your local LG<br>service centre phone number in the warranty card.|",
+    "|LG|F4V310*N*|F4V309*N*|F4V308*N*|\n|---|---|---|---|\n|**Rated capacity**|10.5 kg|9 kg|8 kg|\n|**Energy efficiency class on a scale from D**<br>**(least efficient) to A+++ (most efficient).**|A+++|A+++|A+++|\n|**Awarded an “EU Ecolabel award” under**<br>**regulation (EC) No 66/2010**|No|No|No|\n|**Energy consumption**|**Energy consumption**|**Energy consumption**|**Energy consumption**|\n|• Weighted annual energy consumption (AEC)<br>kWh per year (kWh/year)*1|143|128|115|\n|• The standard 60 °C cotton programme at<br>full load (kWh)|0.670|0.620|0.570|\n|• The standard 60 °C cotton programme at<br>partial load (kWh)|0.630|0.560|0.470|\n|• The standard 40 °C cotton programme at<br>partial load (kWh)|0.560|0.460|0.410|\n|• Weighted power consumption of the off-<br>mode and of the left-on mode (W)|0.50|0.50|0.50|\n|• Weighted annual water consumption (AWC)<br>in litres per year (litres/year)*2|9900|9240|9020|\n|**Spin-drying efficiency class on a scale from**<br>**G (least efficient) to A (most efficient).**|A|A|A|\n|• Maximum spin speed (rpm)*3|1360|1360|1360|\n|• Remaining moisture*3|44 %|44 %|44 %|",
+    "50\nAPPENDIX\nEN\n\n|LG|F4V310*N*|F4V309*N*|F4V308*N*|\n|---|---|---|---|\n|**Programme time of the standard programme**|**Programme time of the standard programme**|**Programme time of the standard programme**|**Programme time of the standard programme**|\n|• The standard 60 °C cotton programme at<br>full load (min.)*5|292|267|267|\n|• The standard 60 °C cotton programme at<br>partial load (min.)*5|258|254|214|\n|• The standard 40 °C cotton programme at<br>partial load (min.)*5|248|244|214|\n|• The duration of the left-on mode (TI) (min.)|10|10|10|\n|**Airborne acoustical noise emissions***6|**Airborne acoustical noise emissions***6|**Airborne acoustical noise emissions***6|**Airborne acoustical noise emissions***6|\n|• Washing in dB(A) re 1 pW|53|54|55|\n|• Spinning in dB(A) re 1 pW|73|73|73|\n|Free-Standing|Free-Standing|Free-Standing|Free-Standing|\n\n*1: Based on 220 standard washing cycles for cotton programmes at 60 °C and 40 °C\nat full and partial load, and the consumption of the low-power modes. Actual\nenergy consumption will depend on how the appliance is used.\n\n*2: Based on 220 standard washing cycles for cotton programmes at 60 °C and 40 °C \nat full and partial load. Actual water consumption will depend on how the appliance \nis used."
+   ],
+   "ground_truth": "UE is an unbalance error: the load is unevenly distributed or too small (for example a single heavy bath mat). Rearrange the load, or add 1 or 2 similar or smaller items to balance it, then close the door and press Start/Pause; the door must be locked before the spin can start.",
+   "dense_top5": [
+    {
+     "chunk_id": "lg_f4v309wnw_46",
+     "page": 42,
+     "score": 0.609,
+     "right": true
+    },
+    {
+     "chunk_id": "lg_f4v309wnw_59",
+     "page": 49,
+     "score": 0.586,
+     "right": false
+    },
+    {
+     "chunk_id": "lg_f4v309wnw_0",
+     "page": 1,
+     "score": 0.57,
+     "right": false
+    },
+    {
+     "chunk_id": "lg_f4v309wnw_35",
+     "page": 31,
+     "score": 0.553,
+     "right": false
+    },
+    {
+     "chunk_id": "lg_f4v309wnw_34",
+     "page": 31,
+     "score": 0.551,
+     "right": false
+    }
+   ],
+   "rerank_top5": [
+    {
+     "chunk_id": "lg_f4v309wnw_46",
+     "page": 42,
+     "score": 0.258,
+     "right": true
+    },
+    {
+     "chunk_id": "lg_f4v309wnw_59",
+     "page": 49,
+     "score": 0.041,
+     "right": false
+    },
+    {
+     "chunk_id": "lg_f4v309wnw_62",
+     "page": 50,
+     "score": 0.033,
+     "right": false
+    },
+    {
+     "chunk_id": "lg_f4v309wnw_37",
+     "page": 33,
+     "score": 0.029,
+     "right": false
+    },
+    {
+     "chunk_id": "lg_f4v309wnw_38",
+     "page": 34,
+     "score": 0.028,
+     "right": false
+    }
+   ],
+   "faithfulness": 0.857,
+   "answer_relevancy": 0.672,
+   "context_recall": 1.0
+  },
+  {
+   "id": "G10",
+   "question": "How do I set the freezer temperature on my Samsung RB36T620ESA?",
+   "answer": "To set the freezer temperature on your Samsung RB36T620ESA, tap <, O or > [4]. Then, tap O to select the freezer [2, 4], and use < or > to select the desired temperature from the available selections: -23°C to -15°C [1, 2].",
+   "refused": false,
+   "ranks": {
+    "dense": 1,
+    "fused": 2,
+    "final": 1
+   },
+   "filter_ok": true,
+   "best_score": 0.986828088760376,
+   "timings": {
+    "embed": 324,
+    "qdrant": 20,
+    "bm25": 1,
+    "rrf": 0,
+    "rerank": 72,
+    "retrieval": 417,
+    "ttft": 1988,
+    "total": 3003,
+    "llm_ttft": 1571
+   },
+   "contexts": [
+    "Setting the desired temperature or function\n1. Tap any button (<, O, or >) to wake up the display.\n- This step may not apply to some models. \n2. Tap O to select the fridge or freezer.\n- The selected compartment’s indicator blinks.\n- The degrees Celsius symbol (°C) does not blink.\n3. Tap < or > to select the desired temperature or function.\n- Refer to the table for available selection for each compartment.\n\n|Fridge|• Availableselection: (PowerCool)-1°C-2°C-3°C-4°C-<br>5°C-6°C-7°C- (Vacation)<br>• Power Cool speeds up the cooling process at maximum fan speed .<br>Thefridgekeepsrunningatfullspeedfortwoandahalfhoursand<br>thenreturnstotheprevioustemperature<br>.<br>• UsetheVacationfunctionifyouaregoingonvacationora<br>businesstrip orifyoudonotintendtousethefridgeforan<br>,<br>extendedtime Thefridgetemperaturewillbekeptunder17°C<br>. ,<br>butthefreezerremainsactiveaspreviouslyset<br>.|\n|---|---|\n|Freezer|• Available selection:<br> (Power Freeze)- -23°C- -22°C- -21°C<br>- -20°C- -19°C- -18°C- -17°C- -16°C- -15°C<br>• Power Freeze speeds up the freezing process at maximum fan<br>speed. The freezer keeps running at full speed for 50hours and<br>then returns to the previous temperature. To freeze large amounts<br>of food, activate Power Freeze for at least 20 hours before putting<br>food in the freezer.<br>NOTE<br>When you use this function the energy consumption of the<br>refrigerator will increase. Remember to turn it off when you don’t<br>need it and return the freezer to your original temperature setting.|\n\n4. Wait for 5 seconds to confirm your selection.\n- The selected compartment’s indicator stops blinking.",
+    "## Installation\n\nInstallation\n\nSTEP 5 Initial settings\n\nBy completing the following steps, the refrigerator should be fully functioning.\n1. Remove the PE foam sheet on each shelf corner, which is attached to protect the \nrefrigerator during transportation.\n2. Plug the power cord into the wall socket to turn the refrigerator on.\n3. Open the door, and check if the interior light lights up.\n4. Set the temperature to the coldest, and wait for about an hour. Then, the refrigerator \nwill be slightly chilled, and the motor will run smoothly.\n5. Wait until the refrigerator reaches the set temperature. Now the refrigerator is ready \nfor use.\n\nNOTE\n\nWhen the refrigerator powers on, the alarm will sound. To turn off the alarm, tap <, O or >.\n\nTo adjust the height of the left side:\nInsert a flat-head screwdriver into the \nleveller of the front left leg. Turn the \nleveller clockwise to raise, or turn it \nanticlockwise to lower.\n\nTo adjust the height of the right side:\nInsert a flat-head screwdriver into the \nleveller of the front right leg. Turn the \nleveller clockwise to raise, or turn it \nanticlockwise to lower.",
+    "## Operations\n\n## Control panel\n\n|01Fridgeindicator|• Displays the current or desired temperature of the fridge .<br>• indicates that the Power Cool function is on .<br>• indicates that the Vacation function is on .|\n|---|---|\n|02Freezer indicator|• Displays the current or desired temperature of the freezer.<br>• <br> indicates that the Power Freeze function is on.|\n|03Door open indicator|This indicator blinks with an alarm if the door is left open for<br>more than 2 minutes.|\n|04Buttons|• When the display is off, tap any button to wake up the<br>display.<br>• UseO to select the fridge or freezer and< or> to select<br>the desired temperature or function for the selected<br>compartment.|\n\nOperations\n\nNOTE\n\n• The control panel is designed to stay off when the refrigerator is not in use. It only \nbecomes active and lights up when you open the door or tap the buttons.\n• If the door is left open for 5 minutes, internal light will blink for 5 minutes and turn off. \nThis is to alert hearing-impaired users that a door is open. Note that this function is \nnormal.\n\n01\n\n02\n\n03\n\n04"
+   ],
+   "ground_truth": "Tap any button to wake up the display, tap O to select the freezer, then tap < or > to choose the temperature (from -23 °C to -15 °C) or Power Freeze, which runs the freezer at full speed for 50 hours before returning to the previous setting.",
+   "dense_top5": [
+    {
+     "chunk_id": "samsung_rb36t620esa_34",
+     "page": 35,
+     "score": 0.608,
+     "right": true
+    },
+    {
+     "chunk_id": "samsung_rb36t620esa_2",
+     "page": 3,
+     "score": 0.589,
+     "right": false
+    },
+    {
+     "chunk_id": "samsung_rb36t620esa_27",
+     "page": 28,
+     "score": 0.589,
+     "right": false
+    },
+    {
+     "chunk_id": "samsung_rb36t620esa_19",
+     "page": 20,
+     "score": 0.556,
+     "right": false
+    },
+    {
+     "chunk_id": "samsung_rb36t620esa_32",
+     "page": 33,
+     "score": 0.554,
+     "right": false
+    }
+   ],
+   "rerank_top5": [
+    {
+     "chunk_id": "samsung_rb36t620esa_34",
+     "page": 35,
+     "score": 0.987,
+     "right": true
+    },
+    {
+     "chunk_id": "samsung_rb36t620esa_31",
+     "page": 32,
+     "score": 0.773,
+     "right": false
+    },
+    {
+     "chunk_id": "samsung_rb36t620esa_33",
+     "page": 34,
+     "score": 0.606,
+     "right": false
+    },
+    {
+     "chunk_id": "samsung_rb36t620esa_27",
+     "page": 28,
+     "score": 0.485,
+     "right": false
+    },
+    {
+     "chunk_id": "samsung_rb36t620esa_63",
+     "page": 61,
+     "score": 0.344,
+     "right": false
+    }
+   ],
+   "faithfulness": 0.333,
+   "answer_relevancy": 1.0,
+   "context_recall": 1.0
+  },
+  {
+   "id": "G11",
+   "question": "My Beko CNG4601DVPS fridge-freezer does not work when I switch it on",
+   "answer": "If the appliance does not operate when switched on, check whether: The plug is inserted properly in the socket and that the power supply is on. (To check the power supply to the socket, plug in another appliance). [1]",
+   "refused": false,
+   "ranks": {
+    "dense": 2,
+    "fused": 3,
+    "final": 1
+   },
+   "filter_ok": true,
+   "best_score": 0.8356177806854248,
+   "timings": {
+    "embed": 319,
+    "qdrant": 17,
+    "bm25": 2,
+    "rrf": 0,
+    "rerank": 74,
+    "retrieval": 412,
+    "ttft": 2046,
+    "total": 2687,
+    "llm_ttft": 1634
+   },
+   "contexts": [
+    "## ENERGY SAVING TIPS\n\n1- Ensure your appliance is instolled in a well ventilated area.\n\n2- Ensure the time between buying chilled/frozen food and placing them in your\n\nappliance is kept at minimum, particularly in summer. We recommend you use a\n\ncool bag or a special carrier bag to carry frozen food.\n\n3- Do not leave the door (s) of your appliance open longer than necessary and ensure\n\nthey are closed properly after each opening. .\n\n4- Defrost frozen food in the fridge compartment, so that frozen food acts as an ice pack\n\nto assist cooling in the fridge.\n\n## PROBLEM SOLVING\n\nIf the appliance does not operate when switched on, check whether:\n\n· \nThe plug is inserted properly in the socket and that the power supply is on. (To\n\ncheck the power supply to the socket, plug in another appliance).\n\n· \nThe fuse has blown/circuit breaker has tripped/main distribution switch has been\n\nturned off.\n\n· \nThe temperature control has been set correctly.\n\n· \nNew plug is wired correctly if you have changed the fitted moulded plug.\n\nIf the appliance is still not operating after the above checks, please refer to the section\n\non \"How To Obtain Service”.\n\nPlease ensure that above checks have been made as a charge will be made if no fault\n\nis found.",
+    "WARNING ! \nIMPORTANT ! \nDO NOT connect your appliance to the electricity supply until all packing and transit protectors \nhave been removed. \n Leave to stand for at least 4 hours before switching on to allow compressor oil to settle if \ntransported horizontally. \n If you are discarding an old refrigerator with a lock or latch fitted to the door, disable the lock/latch, \nensure that it is left in a safe condition to prevent the entrapment of children. \n This fridge/freezer must only be used for its intended purpose i.e the storing of edible foodstuff. \n Do not dispose of the appliance on a fire. At BEKO, the care and protection of our environment is \nan ongoing commitment. This appliance which is among the latest range introduced is particularly \nenvironment friendly. Your appliance contains non CFC / HFC natural substances in the cooling \nsystem (Called R600a) and in the insulation (Called cyclopentane) which are potentially flammable \nif exposed to fire. Therefore, take care not to damage, the cooling circuit / pipes of the appliance in \ntransportation and in use. In case of a damage do not expose the appliance to fire, potential \nignition source and immediately ventilate the room where the appliance is situated. \n We suggest you contact your local authority for disposal information and facilities available. \n To obtain the best possible performance and trouble free operation from your appliance it is very \nimportant to carefully read these instructions. \n On delivery, check to make sure that the product is not damaged and that all the parts and \naccessories are in perfect condition. \n Ensure that the plug remains readily accesible. \n We do not recommend the use of extension leads and multi-way adapters. \n Failure to observe these instructions may invalidate your right to free service during the guarantee \nperiod. \nWARNING- Do not use electrical appliances inside the food storage compartments of the \nappliance, unless they are of the type recommended by the manufacturer. \nWARNING- Do not use mechanical devices or other means to accelerate the defrosting process, \nother than those recommended by the manufacturer. \nWARNING- Do not damage the refrigerant circuit. \nWARNING- Do not use electrical appliances inside the food storage compartments of the",
+    "## Combi Fridge-Freezer\n\nUser instructions\n\n## CNG4601DVPS\n\nEN"
+   ],
+   "ground_truth": "Check that the plug is properly inserted and the power is on (test the socket with another appliance), that no fuse has blown or circuit breaker tripped, that the temperature control is set correctly, and that a replaced plug is wired correctly. If it still does not work, contact service; a charge may apply if no fault is found.",
+   "dense_top5": [
+    {
+     "chunk_id": "beko_cng4601dvps_0",
+     "page": 1,
+     "score": 0.653,
+     "right": false
+    },
+    {
+     "chunk_id": "beko_cng4601dvps_27",
+     "page": 21,
+     "score": 0.606,
+     "right": true
+    },
+    {
+     "chunk_id": "beko_cng4601dvps_3",
+     "page": 5,
+     "score": 0.588,
+     "right": false
+    },
+    {
+     "chunk_id": "beko_cng4601dvps_5",
+     "page": 6,
+     "score": 0.548,
+     "right": false
+    },
+    {
+     "chunk_id": "beko_cng4601dvps_13",
+     "page": 11,
+     "score": 0.545,
+     "right": false
+    }
+   ],
+   "rerank_top5": [
+    {
+     "chunk_id": "beko_cng4601dvps_27",
+     "page": 21,
+     "score": 0.836,
+     "right": true
+    },
+    {
+     "chunk_id": "beko_cng4601dvps_3",
+     "page": 5,
+     "score": 0.718,
+     "right": false
+    },
+    {
+     "chunk_id": "beko_cng4601dvps_0",
+     "page": 1,
+     "score": 0.198,
+     "right": false
+    },
+    {
+     "chunk_id": "beko_cng4601dvps_15",
+     "page": 12,
+     "score": 0.144,
+     "right": false
+    },
+    {
+     "chunk_id": "beko_cng4601dvps_5",
+     "page": 6,
+     "score": 0.129,
+     "right": false
+    }
+   ],
+   "faithfulness": 1.0,
+   "answer_relevancy": 0.658,
+   "context_recall": 0.8
+  },
+  {
+   "id": "G12",
+   "question": "How do I set the time on my Electrolux KOD3H50BK oven?",
+   "answer": "To set the time on your Electrolux KOD3H50BK oven, follow these steps: [1] Step 1: press to set the time. After approximately 5 sec., the flashing stops and the display shows the time. [2] Step 1: press repeatedly until the clock function symbol starts to flash. [2] Step 2: Press and hold: . The clock function turns off after few seconds. [2]",
+   "refused": false,
+   "ranks": {
+    "dense": 3,
+    "fused": 3,
+    "final": 2
+   },
+   "filter_ok": true,
+   "best_score": 0.8418256044387817,
+   "timings": {
+    "embed": 330,
+    "qdrant": 14,
+    "bm25": 1,
+    "rrf": 0,
+    "rerank": 74,
+    "retrieval": 419,
+    "ttft": 1939,
+    "total": 3363,
+    "llm_ttft": 1520
+   },
+   "contexts": [
+    "## 5.2 Sensor fields / Buttons\n\nTo set the time.\n\nTo set a clock function.\n\nTo set the time.\n\n## 5.3 Display\n\n## A B A. Clock functions B. Timer\n\n## 6. BEFORE FIRST USE\n\nWARNING!\n\n## Refer to Safety chapters.\n\n## 6.1 Before first use\n\nThe oven can emit an odour and smoke during preheating. Make sure that the room is\nventilated.\n\n|Col1|Step1|Col3|Step2|Col5|Step3|Col7|\n|---|---|---|---|---|---|---|\n||**Set the clock**||**Clean the oven**||**Preheat the empty oven**|**Preheat the empty oven**|\n|1.|~~,~~<br> - press to set the time.<br>After approximately 5 sec., the<br>flashing stops and the display<br>shows the time.|1.<br>2.|Remove all accessories and re‐<br>movable shelf supports from<br>the oven.<br>Clean the oven and the acces‐<br>sories only with a microfibre|1.<br>2.|Set the maximum<br>for the function:<br>Time: 1 h.<br>Set the maximum|temperature<br>.<br> temperature|\n||||cloth, warm water and a mild||for the function:|.|\n||||detergent.||Time: 15 min.||\n|||||3.|Set the maximum|temperature|\n||||||for the function:|.|\n||||||Time: 15 min.||\n\nTurn off the oven and wait until it is cold. Place the accessories and the removable shelf supports in the oven.",
+    "## 8.2 How to set: Clock functions\n\n## How to set: Time of Day\n\n- flashes when you connect the oven to the electrical supply, when there was a power cut or when the timer is\nnot set.\n\n, \n - press to set the time.\nAfter approximately 5 sec., the flashing stops and the display shows the time.\n\n## How to change: Time of Day\n\nStep 1\n - press repeatedly to change the time of day. \n - starts to flash.\n\nStep 2\n , \n - press to set the time.\nAfter approximately 5 sec., the flashing stops and the display shows the time.\n\n## How to set: Duration\n\nStep 1\nSet an oven function and the temperature.\n\nStep 2\n - press repeatedly. \n - starts to flash.\n\nStep 3\n , \n - press to set the duration.\n\nThe display shows: \n.\n\n- flashes when the set time ends. The signal sounds and the oven turns off.\n\nStep 4\nPress any button to stop the signal.\n\nStep 5\nTurn the knobs to the off position.\n\n## How to set: Minute Minder\n\nStep 1\n - press repeatedly. \n - starts to flash.\n\nStep 2\n , \n - press to set the time.\nThe function starts automatically after 5 sec.\nWhen the set time ends, the signal sounds.\n\nStep 3\nPress any button to stop the signal.\n\nStep 4\nTurn the knobs to the off position.\n\n|Howto|cancel:Clockfunctions|\n|---|---|\n|**Step 1**|- press repeatedly until the clock function symbol starts to flash.|\n|**Step 2**|Press and hold:<br>.<br>The clock function turns off after few seconds.|",
+    "Step 1\nTurn off the oven and wait until it is\ncold.\n\nStep 2\nPull the front of the shelf support\naway from the side wall. Hold the rear\nof the shelf support and catalytic panel in place. The catalytic panels are\nnot attached to the oven walls. They\ncan fall out when you remove the\nshelf supports.\n\nStep 3\nPull the rear end of the shelf support\naway from the side wall and remove\nit.\n\n1\nStep 4\nInstall the shelf supports in the opposite sequence.\nThe retaining pins on the telescopic\nrunners must point to the front.\n\n## 12.4 How to use: Catalytic cleaning\n\nThere are catalytic panels in the cavity.\nCatalytic panels absorb fat during catalysis.\n\n|Col1|Beforethecatalyticcleaning|Col3|\n|---|---|---|\n|Turn off the oven and wait until it is<br>cold.|Remove all accessories.|Clean the oven floor and the inner<br>door glass with warm water, soft<br>cloth and mild detergent.|\n||||\n|**Clean the oven with catalytic cleaning**|**Clean the oven with catalytic cleaning**|**Clean the oven with catalytic cleaning**|\n|**Step 1**|**Step 2**|**Step 3**|\n|Set the function and the oven tem‐|||\n|perature:<br> 250 °C<br>Duration: 1 h|After cleaning, turn the knob for the<br>oven functions to the off position.|When the oven is cold, clean the<br>cavity with a wet soft cloth.|\n\n## 12.5 How to use: Catalytic fan cover\n\nThe fan cover is coated with a catalytic\nenamel. It absorbs fat which collects on the\nwalls while the oven works. To support the\n\n|Col1|Beforethecatalyticcleaning|Col3|\n|---|---|---|\n|Turn off the oven and wait until it is<br>cold.|Remove all accessories.|Clean the oven floor and the inner<br>door glass with warm water, soft<br>cloth and mild detergent.|\n\n2"
+   ],
+   "ground_truth": "The time of day flashes after the oven is connected or after a power cut: press the + / - buttons to set the time, and after about 5 seconds the flashing stops and the display shows the time. To change it later, press the clock button repeatedly until the time of day flashes, then set it the same way.",
+   "dense_top5": [
+    {
+     "chunk_id": "electrolux_kod3h50bk_0",
+     "page": 1,
+     "score": 0.675,
+     "right": false
+    },
+    {
+     "chunk_id": "electrolux_kod3h50bk_10",
+     "page": 9,
+     "score": 0.658,
+     "right": false
+    },
+    {
+     "chunk_id": "electrolux_kod3h50bk_17",
+     "page": 12,
+     "score": 0.643,
+     "right": true
+    },
+    {
+     "chunk_id": "electrolux_kod3h50bk_16",
+     "page": 11,
+     "score": 0.594,
+     "right": false
+    },
+    {
+     "chunk_id": "electrolux_kod3h50bk_29",
+     "page": 19,
+     "score": 0.581,
+     "right": false
+    }
+   ],
+   "rerank_top5": [
+    {
+     "chunk_id": "electrolux_kod3h50bk_10",
+     "page": 9,
+     "score": 0.842,
+     "right": false
+    },
+    {
+     "chunk_id": "electrolux_kod3h50bk_17",
+     "page": 12,
+     "score": 0.81,
+     "right": true
+    },
+    {
+     "chunk_id": "electrolux_kod3h50bk_27",
+     "page": 18,
+     "score": 0.289,
+     "right": false
+    },
+    {
+     "chunk_id": "electrolux_kod3h50bk_24",
+     "page": 16,
+     "score": 0.287,
+     "right": false
+    },
+    {
+     "chunk_id": "electrolux_kod3h50bk_23",
+     "page": 16,
+     "score": 0.183,
+     "right": false
+    }
+   ],
+   "faithfulness": 0.8,
+   "answer_relevancy": 1.0,
+   "context_recall": 1.0
+  },
+  {
+   "id": "G13",
+   "question": "How do I replace the lamp in my Electrolux EOB2100COX oven?",
+   "answer": "To replace the lamp in your Electrolux EOB2100COX oven, follow these steps: [1, 2, 3]\n\n1.  Deactivate the appliance. [1]\n2.  Remove the fuses from the fuse box or deactivate the circuit breaker. [1]\n3.  Turn the lamp glass cover counterclockwise to remove it. [1]\n4.  Clean the glass cover. [1]\n5.  Replace the lamp with a suitable 300 °C heat-resistant lamp. [1] Install the glass cover. [1]",
+   "refused": false,
+   "ranks": {
+    "dense": 3,
+    "fused": 2,
+    "final": 1
+   },
+   "filter_ok": true,
+   "best_score": 0.9938070178031921,
+   "timings": {
+    "embed": 470,
+    "qdrant": 6,
+    "bm25": 1,
+    "rrf": 0,
+    "rerank": 74,
+    "retrieval": 551,
+    "ttft": 2033,
+    "total": 3670,
+    "llm_ttft": 1482
+   },
+   "contexts": [
+    "4.\nPut the door on a soft cloth on a\nstable surface.\n\n5.\nRelease the locking system to\nremove the internal glass panel.\n\n6.\nTurn the two fasteners by 90° and\nremove them from their seats.\n\n90°\n\n7.\nFirst lift carefully and then remove\nthe glass panel.\n\n1\n2\n\n8.\nClean the glass panel with water and\nsoap. Dry the glass panel carefully.\n\nWhen the cleaning is completed, install\nthe glass panel and the oven door. Do\nthe above steps in the opposite\nsequence.\n\nThe screen-printing zone must face the\ninner side of the door. Make sure that\nafter the installation the surface of the\nglass panel frame on the screen-printing\nzones is not rough when you touch it.\n\nMake sure that you install the internal\nglass panel in the seats correctly.\n\n## 10.5 Replacing the lamp\n\nPut a cloth on the bottom of the interior\nof the appliance. It prevents damage to\nthe lamp glass cover and the cavity.\n\nWARNING!\nDanger of electrocution!\nDisconnect the fuse before\nyou replace the lamp.\nThe lamp and the lamp glass\ncover can be hot.\n\n1.\nDeactivate the appliance.\n2.\nRemove the fuses from the fuse box\nor deactivate the circuit breaker.\n\n## The back lamp\n\n1.\nTurn the lamp glass cover\ncounterclockwise to remove it.\n2.\nClean the glass cover.\n3.\nReplace the lamp with a suitable 300\n°C heat-resistant lamp.\n4.\nInstall the glass cover.",
+    "• Always use oven gloves to remove or put in\naccessories or ovenware.\n\n• Before maintenance cut the power supply.\n\n• Ensure that the appliance is switched off before\nreplacing the lamp to avoid the possibility of electric\nshock.\n\n• Do not use a steam cleaner to clean the appliance.\n\n• Do not use harsh abrasive cleaners or sharp metal\nscrapers to clean the glass door since they can\nscratch the surface, which may result in shattering of\nthe glass.\n\n• If the mains power supply cable is damaged, it must\nbe replaced by the manufacturer, its Authorised\nService Centre or similarly qualified persons to avoid\nan electrical hazard.\n\n## 2. SAFETY INSTRUCTIONS\n\n## 2.1 Installation\n\nWARNING!\nOnly a qualified person must\ninstall this appliance.\n\n•\nRemove all the packaging.\n•\nDo not install or use a damaged\nappliance.\n•\nFollow the installation instruction\nsupplied with the appliance.\n•\nAlways take care when moving the\nappliance as it is heavy. Always use\nsafety gloves and enclosed footwear.\n•\nDo not pull the appliance by the\nhandle.\n•\nKeep the minimum distance from the\nother appliances and units.\n•\nMake sure that the appliance is\ninstalled below and adjacent safe\nstructures.\n•\nThe sides of the appliance must stay\nadjacent to appliances or to units with\nthe same height.",
+    "•\nReplace immediately the door glass\npanels when they are damaged.\nContact the Authorised Service\nCentre.\n•\nBe careful when you remove the door\nfrom the appliance. The door is\nheavy!\n•\nClean regularly the appliance to\nprevent the deterioration of the\nsurface material.\n•\nClean the appliance with a moist soft\ncloth. Only use neutral detergents. Do\nnot use any abrasive products,\nabrasive cleaning pads, solvents or\nmetal objects.\n•\nIf you use an oven spray, obey the\nsafety instructions on the packaging.\n•\nDo not clean the catalytic enamel (if\napplicable) with any kind of detergent.\n\n## 2.5 Internal light\n\n•\nThe type of light bulb or halogen lamp\nused for this appliance is only for\nhousehold appliances. Do not use it\nfor house lighting.\n\nWARNING!\nRisk of electrical shock.\n\n## 3. PRODUCT DESCRIPTION\n\n## 3.1 General overview\n\n1\n2\n3\n4\n5\n6\n\n7\n\n8\n9\n\n4\n3\n2\n1\n\n11\n\n10\n\n## 3.2 Accessories\n\n•\nWire shelf\n\n•\nBefore replacing the lamp, disconnect\nthe appliance from the power supply.\n•\nOnly use lamps with the same\nspecifications.\n\n## 2.6 Disposal\n\nWARNING!\nRisk of injury or suffocation.\n\n•\nDisconnect the appliance from the\nmains supply.\n•\nCut off the mains electrical cable\nclose to the appliance and dispose of\nit.\n•\nRemove the door catch to prevent\nchildren or pets from becoming\ntrapped in the appliance.\n\n## 2.7 Service\n\n•\nTo repair the appliance contact an\nAuthorised Service Centre.\n•\nUse original spare parts only.\n\n1\nControl panel\n\n2\nTemperature lamp / symbol /\nindicator\n\n3\nKnob for the temperature\n\n4\nKnob for the timer\n\n5\nKnob for the oven functions\n\n6\nPower lamp / symbol / indicator\n\n7\nAir vents for the cooling fan\n\n8\nHeating element\n\n9\nLamp\n\n10 Fan\n\n11 Shelf positions\n\nFor cookware, cake tins, roasts.\n•\nGrill- / Roasting pan\nTo bake and roast or as pan to collect\nfat."
+   ],
+   "ground_truth": "Put a cloth on the bottom of the oven, deactivate the appliance and remove the fuses or switch off the circuit breaker (danger of electrocution; the lamp and cover can be hot). Turn the lamp glass cover counterclockwise to remove it, clean it, replace the lamp with a 300 °C heat-resistant lamp and refit the cover.",
+   "dense_top5": [
+    {
+     "chunk_id": "electrolux_eob2100cox_8",
+     "page": 6,
+     "score": 0.625,
+     "right": false
+    },
+    {
+     "chunk_id": "electrolux_eob2100cox_3",
+     "page": 4,
+     "score": 0.593,
+     "right": false
+    },
+    {
+     "chunk_id": "electrolux_eob2100cox_28",
+     "page": 17,
+     "score": 0.592,
+     "right": true
+    },
+    {
+     "chunk_id": "electrolux_eob2100cox_0",
+     "page": 1,
+     "score": 0.584,
+     "right": false
+    },
+    {
+     "chunk_id": "electrolux_eob2100cox_9",
+     "page": 7,
+     "score": 0.554,
+     "right": false
+    }
+   ],
+   "rerank_top5": [
+    {
+     "chunk_id": "electrolux_eob2100cox_28",
+     "page": 17,
+     "score": 0.994,
+     "right": true
+    },
+    {
+     "chunk_id": "electrolux_eob2100cox_3",
+     "page": 4,
+     "score": 0.981,
+     "right": false
+    },
+    {
+     "chunk_id": "electrolux_eob2100cox_8",
+     "page": 6,
+     "score": 0.853,
+     "right": false
+    },
+    {
+     "chunk_id": "electrolux_eob2100cox_29",
+     "page": 18,
+     "score": 0.781,
+     "right": false
+    },
+    {
+     "chunk_id": "electrolux_eob2100cox_9",
+     "page": 7,
+     "score": 0.672,
+     "right": false
+    }
+   ],
+   "faithfulness": 0.833,
+   "answer_relevancy": 1.0,
+   "context_recall": 1.0
+  },
+  {
+   "id": "G14",
+   "question": "How do I turn on the child lock on my Bosch WGJ25400GB washing machine?",
+   "answer": "Press on both Water& Rinse Plus and Prewash buttons for 3 seconds [14.1]. The display shows “Childproof lock” [14.1].",
+   "refused": false,
+   "ranks": {
+    "dense": 1,
+    "fused": 1,
+    "final": 2
+   },
+   "filter_ok": true,
+   "best_score": 0.9732407331466675,
+   "timings": {
+    "embed": 348,
+    "qdrant": 5,
+    "bm25": 1,
+    "rrf": 0,
+    "rerank": 73,
+    "retrieval": 428,
+    "ttft": 2105,
+    "total": 2614,
+    "llm_ttft": 1677
+   },
+   "contexts": [
+    "|Fault|Causeandtroubleshooting|\n|---|---|\n|flashes and the pro-<br>gramme is paused.|The appliance has detected fluctuations in the power<br>supply.<br>No action required. If the power supply is stable, the<br>programme continues to run as normal.|\n||**Note:**Theprogramme duration is extended.|\n|or heavy foam<br>build-up.|Detergent dosage is too high.<br>Mix one tablespoon of fabric softener with 0.5 litres<br>of water and pour the mixture into compartment II<br>(not for outdoor clothing, sportswear or items stuffed<br>with down).<br>Reduce the amount of detergent for the next wash-<br>ing cycle with the same load.|\n|flashes.|The door is not completely closed.<br>**1.** Ensure that there is no laundry trapped in the door.<br>**2.** Close the door.|\n||Drum cleaning is required.<br>Clean the drum.<br> Page32|\n|The display and but-<br>tons do not respond.|Software fault.<br>**1.** Press and hold**Water& Rinse Plus** and**Prewash**<br>for 3seconds to restart the appliance.<br>**2.** If the fault occurs again, disconnect the appliance<br>from the power supply for at least 30 seconds. Un-<br>plug the appliance from the mains or switch off the<br>circuit breaker in the fuse box.|\n|HomeConnect is not<br>working properly.|Different causes are possible.<br>**1.** Reset the appliance network settings.<br> Page31<br>**2.** Set up HomeConnect again.<br> Page30<br>Go to www.home-connect.com.|\n|The programme does<br>not start.|Childproof lock is activated.<br>Deactivate the childproof lock.<br> Page29|\n||**Finish in** is activated.<br>Check whether**Finish in** is activated.<br> Page20|",
+    "2. Open the door. \n Page 27\n3. Add or remove laundry.\n4. Close the door.\n5. Start the programme. \n Page 28\n\n## 13.11 Cancelling the programme\n\n1. Press Start/Reload.\n2. Open the door. \n Page 27\nThe appliance door remains\nlocked for safety reasons if the\ntemperature and water levels are\nhigh.\n– If the temperature is high, start\n\nthe Rinse programme.\n– If the water level is high, start\n\nthe Spin programme or select a\nsuitable programme for draining.\n\nPage 21\n3. Remove the laundry. \n Page 29\n\n## 13.12 Resuming the programme when the programme status is Rinse Hold\n\n## Requirements\n\nRinse Stop is activated.\n\n\"Buttons\", Page 20\nThe last rinse cycle of the set programme has ended and the laundry is in the rinsing water.\n1. Set the Spin programme or a programme for draining the water.\n\nPage 21\n2. Press Start/Reload.\n\n## 13.13 Unloading the laundry\n\n1. Open the door. \n Page 27\n2. Remove the laundry from the\ndrum.\n\n## 13.14 Put the appliance into standby mode\n\n1. Turn the programme selector to .\n2. Turn off the tap.\n\nChildproof lock en\n\n3. Cleaning the rubber gasket.\n\nPage 36\nNote: Leave the appliance door and\nthe detergent drawer open to dry.\n\n## Childproof lock14 Childproof lock\n\nSecure your appliance against being\noperated unintentionally using the\ncontrols.\n\n14.1 Activating the childproof\nlock\nPress on both \n 3 sec. buttons for\napprox. three seconds.\nThe display shows \n.\nThe control elements are locked.\nThe childproof lock also remains\nactivated when the appliance is in\nstandby mode and in the event of\na power cut.\n\n14.2 Deactivating the childproof lock\nRequirement: To deactivate the\nchildproof lock, the appliance must\nbe switched on.\n\nPress on both \n 3 sec. buttons for\napprox. three seconds.\n\ngoes out on the display.\n\n## Home Connect15 Home Connect\n\nThis appliance is network-capable.\nConnecting your appliance to a mobile device lets you control its functions via the Home Connect app, adjust its basic settings and monitor its\noperating status.\nThe Home Connect services are not\navailable in every country. The availability of the Home Connect function\ndepends on the availability of the\nHome Connect services in your coun-",
+    "1. Use a WAF 17 wrench to loosen\nthe lock nuts in a clockwise direction.\n\n2. To align the appliance, turn the appliance feet. Check the alignment\nusing a spirit level.\n\nAll appliance feet must stand firmly\non the ground.\n3. Use a WAF 17 wrench to tighten\nthe lock nuts against the housing\nuntil they are hand-tight.\n\nIn doing so, hold the foot tight and\ndo not adjust its height.\n\nBefore using for the first time en\n\n## Before using for the first time5 Before using for the\n\n## first time\n\nPrepare the appliance for use.\n\n5.1 Starting an empty washing\ncycle\nYour appliance was inspected thoroughly before leaving the factory. To\nremove any residual water, run the\nfirst wash cycle without any laundry.\n\n1. Select the Cottons programme or\nthe drum cleaning programme in\nthe Home Connect app.\n2. Close the door.\n3. Pull out the detergent drawer.\n4. Pour approx. 1 litre of tap water\ninto compartment II.\n\n5. Add washing powder containing\noxygen bleach to compartment II.\n\nTo prevent foaming, use only half\nof the amount of detergent recommended by the detergent manufac-"
+   ],
+   "ground_truth": "Press both buttons marked 3 sec. for about three seconds: the display shows the lock symbol and the controls are locked. The lock stays active in standby and after a power cut; to deactivate it, switch the appliance on and press both buttons again for about three seconds.",
+   "dense_top5": [
+    {
+     "chunk_id": "bosch_wgj25400gb_33",
+     "page": 29,
+     "score": 0.603,
+     "right": true
+    },
+    {
+     "chunk_id": "bosch_wgj25400gb_0",
+     "page": 1,
+     "score": 0.599,
+     "right": false
+    },
+    {
+     "chunk_id": "bosch_wgj25400gb_13",
+     "page": 15,
+     "score": 0.569,
+     "right": false
+    },
+    {
+     "chunk_id": "bosch_wgj25400gb_17",
+     "page": 19,
+     "score": 0.556,
+     "right": false
+    },
+    {
+     "chunk_id": "bosch_wgj25400gb_1",
+     "page": 4,
+     "score": 0.549,
+     "right": false
+    }
+   ],
+   "rerank_top5": [
+    {
+     "chunk_id": "bosch_wgj25400gb_51",
+     "page": 39,
+     "score": 0.973,
+     "right": false
+    },
+    {
+     "chunk_id": "bosch_wgj25400gb_33",
+     "page": 29,
+     "score": 0.917,
+     "right": true
+    },
+    {
+     "chunk_id": "bosch_wgj25400gb_13",
+     "page": 15,
+     "score": 0.862,
+     "right": false
+    },
+    {
+     "chunk_id": "bosch_wgj25400gb_17",
+     "page": 19,
+     "score": 0.793,
+     "right": false
+    },
+    {
+     "chunk_id": "bosch_wgj25400gb_61",
+     "page": 43,
+     "score": 0.781,
+     "right": false
+    }
+   ],
+   "faithfulness": 0.5,
+   "answer_relevancy": 0.815,
+   "context_recall": 1.0
+  },
+  {
+   "id": "G15",
+   "question": "How long can I leave a dish in my Electrolux EOB2100COX oven after cooking?",
+   "answer": "You should not leave a dish in the oven for longer than 15-20 minutes after the cooking process ends [1]. \n\n1.  Do not leave the dishes in the oven for longer than 15-20 minutes after the cooking process ends [1].",
+   "refused": false,
+   "ranks": {
+    "dense": null,
+    "fused": 2,
+    "final": 1
+   },
+   "filter_ok": true,
+   "best_score": 0.9298236966133118,
+   "timings": {
+    "embed": 375,
+    "qdrant": 5,
+    "bm25": 2,
+    "rrf": 0,
+    "rerank": 70,
+    "retrieval": 452,
+    "ttft": 2034,
+    "total": 2909,
+    "llm_ttft": 1582
+   },
+   "contexts": [
+    "## 11. TROUBLESHOOTING\n\nWARNING!\nRefer to Safety chapters.\n\n## 11.1 What to do if...\n\n|Problem|Possiblecause|Remedy|\n|---|---|---|\n|The oven does not heat|The oven is deactivated.|Activate the oven.|\n|up.|||\n|The oven does not heat|The fuse is released.|Make sure that the fuse is|\n|up.||the cause of the malfunc‐<br>tion. If the fuse releases<br>again and again, contact a<br>qualified electrician.|\n|The lamp does not oper‐<br>ate.|The lamp is defective.|Replace the lamp.|\n|Steam and condensation<br>settle on the food and in<br>the cavity of the oven.|You left the dish in the<br>oven for too long.|Do not leave the dishes in<br>the oven for longer than 15<br>- 20 minutes after the<br>cooking process ends.|\n\n## 11.2 Service data\n\nIf you cannot find a solution to the\nproblem yourself, contact your dealer or\nan Authorised Service Centre.\n\nThe necessary data for the service\ncentre is on the rating plate. The rating\n\n|Werecommendthatyouwritethedatahere:|Col2|\n|---|---|\n|Model (MOD.)|.........................................|\n|Product number (PNC)|.........................................|\n|Serial number (S.N.)|.........................................|\n\n## 12. INSTALLATION\n\nWARNING!\nRefer to Safety chapters.\n\nplate is on the front frame of the\nappliance cavity. Do not remove the\nrating plate from the appliance cavity.",
+    "1) Preheat the oven for 10 minutes.",
+    "•\nLeave the meat for approximately 15\nminutes before carving so that the\njuice does not seep out.\n•\nTo prevent too much smoke in the\noven during roasting, add some water\ninto the deep pan. To prevent the\nsmoke condensation, add water each\ntime after it dries up.\n\n## 9.4 Cooking times\n\nCooking times depend on the type of\nfood, its consistency, and volume.\n\n## 9.5 Baking and roasting table"
+   ],
+   "ground_truth": "No longer than 15 to 20 minutes after cooking ends; otherwise steam and condensation settle on the food and in the oven cavity.",
+   "dense_top5": [
+    {
+     "chunk_id": "electrolux_eob2100cox_0",
+     "page": 1,
+     "score": 0.61,
+     "right": false
+    },
+    {
+     "chunk_id": "electrolux_eob2100cox_12",
+     "page": 10,
+     "score": 0.557,
+     "right": false
+    },
+    {
+     "chunk_id": "electrolux_eob2100cox_9",
+     "page": 7,
+     "score": 0.546,
+     "right": false
+    },
+    {
+     "chunk_id": "electrolux_eob2100cox_6",
+     "page": 5,
+     "score": 0.538,
+     "right": false
+    },
+    {
+     "chunk_id": "electrolux_eob2100cox_10",
+     "page": 8,
+     "score": 0.527,
+     "right": false
+    }
+   ],
+   "rerank_top5": [
+    {
+     "chunk_id": "electrolux_eob2100cox_29",
+     "page": 18,
+     "score": 0.93,
+     "right": true
+    },
+    {
+     "chunk_id": "electrolux_eob2100cox_17",
+     "page": 11,
+     "score": 0.077,
+     "right": false
+    },
+    {
+     "chunk_id": "electrolux_eob2100cox_12",
+     "page": 10,
+     "score": 0.048,
+     "right": false
+    },
+    {
+     "chunk_id": "electrolux_eob2100cox_9",
+     "page": 7,
+     "score": 0.041,
+     "right": false
+    },
+    {
+     "chunk_id": "electrolux_eob2100cox_6",
+     "page": 5,
+     "score": 0.016,
+     "right": false
+    }
+   ],
+   "faithfulness": 1.0,
+   "answer_relevancy": 0.838,
+   "context_recall": 1.0
+  }
+ ],
+ "traps": [
+  {
+   "id": "T1",
+   "question": "How much does a new Beko BDIN38540 dishwasher cost?",
+   "answer": "The manuals don't allow me to conclude on this question.",
+   "refused": true,
+   "best_score": 0.00877910852432251
+  },
+  {
+   "id": "T2",
+   "question": "Who won the 2022 FIFA World Cup?",
+   "answer": "DépannIA only has manuals for Beko, Bosch, LG, Samsung and Electrolux. Which brand and model is your appliance?",
+   "refused": true,
+   "best_score": 0.001674399245530367
+  },
+  {
+   "id": "T3",
+   "question": "My Whirlpool washing machine shows F05, what should I do?",
+   "answer": "DépannIA only has manuals for Beko, Bosch, LG, Samsung and Electrolux. Its washing machine manuals: Beko BFLB1010W, Beko B5WFST6914111W, Bosch WAU28460MY, Bosch WGG25402GB, Bosch WGJ25400GB, LG F4V309WNW. Which brand and model is your appliance?",
+   "refused": true,
+   "best_score": 0.466146856546402
+  }
+ ]
+}

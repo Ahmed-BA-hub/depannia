@@ -1,6 +1,14 @@
+# Sessions 1-2: ingestion and search
+# Install PyTorch first, with GPU support: pip install torch --index-url https://download.pytorch.org/whl/cu128
 qdrant-client
-pypdf
+pymupdf==2.1
 langchain-text-splitters
-transformers
-ollama
-fonttools
+sentence-transformers   # SentenceTransformer for BAAI/bge-m3 and CrossEncoder for the reranker, as in the course templates
+ollama                  # Gemma 3 (the answers) and the Ragas judge, served locally
+
+# Session 3: reranker and evaluation
+rank-bm25               # BM25Okapi, as in the course template rag_hybrid_poc.py
+ragas==0.4.4            # Faithfulness, Answer Relevancy, Context Recall
+instructor==1.17.0      # Ragas's judge library; pinned, or pip falls back to a 2024 version
+openai==3.3.0           # pinned to match instructor; Ragas reaches the local judge through Ollama's OpenAI-compatible API
+datasets                # asked by the session 2 instructions, alongside ragas

@@ -1,0 +1,12 @@
+[
+  {"question": "My Beko BDIN38540 shows E02, what should I do?", "model": "BDIN38540", "pages": [42]},
+  {"question": "How often should I clean the filters of my BDIS35030 dishwasher?", "model": "BDIS35030", "pages": [39, 40]},
+  {"question": "How do I turn on the child lock on the Beko DFN28R22B?", "model": "DFN28R22B", "pages": [33]},
+  {"question": "water is left inside my beko bflb1010w, how do I drain it?", "model": "BFLB1010W", "pages": [32, 33]},
+  {"question": "LG F4V309WNW displays OE", "model": "F4V309WNW", "pages": [42]},
+  {"question": "Bosch WAU28460MY shows E:18, what does it mean?", "model": "WAU28460MY", "pages": [41]},
+  {"question": "How do I lock the buttons on my Bosch WGG25402GB?", "model": "WGG25402GB", "pages": [33]},
+  {"question": "My Samsung RB36T620ESA fridge makes a hissing sound, is that normal?", "model": "RB36T620ESA", "pages": [63, 64]},
+  {"question": "The Electrolux EOB2100COX oven does not heat up", "model": "EOB2100COX", "pages": [18]},
+  {"question": "My Electrolux KOD3H50BK oven shows 12.00, what should I do?", "model": "KOD3H50BK", "pages": [21, 12]}
+]
