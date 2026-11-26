@@ -1,4 +1,5 @@
-"""DépannIA · the hybrid RAG engine (session 3), following the course template rag_hybrid_poc.py step by step.
+"""DépannIA · the RAG engine (session 3), following the course template rag_hybrid_poc.py step by step,
+and what every script shares: the 13 manuals, the model filter and bge-m3.
 
 question -> model filter -> dense search (Qdrant, bge-m3) + word search (BM25) -> RRF fusion (k = 60)
 -> cross-encoder reranking (20 -> 5) -> Gemma 3 4B (Ollama) answers from the best 3, streamed. Each step is timed.
@@ -11,23 +12,103 @@ from collections import defaultdict
 
 import ollama
 import torch
-from qdrant_client import QdrantClient
+from qdrant_client import QdrantClient, models
 from rank_bm25 import BM25Okapi
-from sentence_transformers import CrossEncoder
+from sentence_transformers import CrossEncoder, SentenceTransformer
 
-from app.core.appliances import APPLIANCES, BRAND_WORDS, not_covered, qdrant_filter, spot_filter
-from app.core.embedding import load_embedder
+# ── The 13 manuals and the model filter (also used by ingest.py and search_test.py) ──────────────────────────
+# File in data/raw/ -> (brand, model, type): ingest.py writes these on every chunk
+APPLIANCES = {
+    "beko_bdin38540.pdf": ("Beko", "BDIN38540", "dishwasher"),
+    "beko_bdis35030.pdf": ("Beko", "BDIS35030", "dishwasher"),
+    "beko_dfn28r22b.pdf": ("Beko", "DFN28R22B", "dishwasher"),
+    "beko_bflb1010w.pdf": ("Beko", "BFLB1010W", "washing machine"),
+    "beko_b5wfst6914111w.pdf": ("Beko", "B5WFST6914111W", "washing machine"),
+    "beko_cng4601dvps.pdf": ("Beko", "CNG4601DVPS", "fridge"),
+    "bosch_wau28460my.pdf": ("Bosch", "WAU28460MY", "washing machine"),
+    "bosch_wgg25402gb.pdf": ("Bosch", "WGG25402GB", "washing machine"),
+    "bosch_wgj25400gb.pdf": ("Bosch", "WGJ25400GB", "washing machine"),
+    "lg_f4v309wnw.pdf": ("LG", "F4V309WNW", "washing machine"),
+    "samsung_rb36t620esa.pdf": ("Samsung", "RB36T620ESA", "fridge"),
+    "electrolux_kod3h50bk.pdf": ("Electrolux", "KOD3H50BK", "oven"),
+    "electrolux_eob2100cox.pdf": ("Electrolux", "EOB2100COX", "oven"),
+}
+BRANDS = ["Beko", "Bosch", "LG", "Samsung", "Electrolux"]
+TYPES = {"dishwasher": ["dishwasher"], "washing machine": ["washing machine", "washer"],  # type -> words people use
+         "fridge": ["fridge", "freezer", "refrigerator"], "oven": ["oven"]}
 
+
+def plain(text):
+    """'Washing-machine, E:18!' -> 'washing machine e 18 ': lower case, no accents, punctuation as spaces."""
+    text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", " ", text)
+
+
+def has(text, names):
+    """Whole words only: 'washer' is not found inside 'dishwasher'."""
+    return any(re.search(rf"\b{re.escape(name)}\b", text) for name in names)
+
+
+def spot_filter(question):
+    """The models of ours the question names, even written 'bdin 38540'; [] if none."""
+    glued = plain(question).replace(" ", "")
+    return [model for _, model, _ in APPLIANCES.values() if model.lower() in glued]
+
+
+def qdrant_filter(found):
+    """Qdrant search limited to the chunks of these models (None = all 13 manuals)."""
+    return models.Filter(must=[models.FieldCondition(key="model", match=models.MatchAny(any=found))]) if found else None
+
+
+def describe(found):
+    return "model " + ", ".join(found) if found else "none, all 13 manuals"
+
+
+def not_covered(question):
+    """None when the question names one of our models; otherwise the reply, which never guesses a model."""
+    if spot_filter(question):
+        return None
+    text = plain(question)
+    brands = [brand for brand in BRANDS if has(text, [brand.lower()])]
+    types = [kind for kind, words in TYPES.items() if has(text, words)]
+    if not brands:
+        reply = "DépannIA only has manuals for Beko, Bosch, LG, Samsung and Electrolux."
+        if types:
+            ours = [f"{b} {m}" for b, m, t in APPLIANCES.values() if t in types]
+            reply += f" Its {' and '.join(types)} manuals: {', '.join(ours)}."
+        return reply + " Which brand and model is your appliance?"
+    named = " / ".join(brands) + (" " + " / ".join(types) if types else "")
+    ours = [f"{b} {m}" + ("" if types else f" ({t})") for b, m, t in APPLIANCES.values()
+            if b in brands and (not types or t in types)]
+    if ours:
+        return f"Which model is your {named}? DépannIA has these manuals: {', '.join(ours)}."
+    theirs = [f"{b} {m} ({t})" for b, m, t in APPLIANCES.values() if b in brands]
+    return f"DépannIA has no {named} manual. Its {' / '.join(brands)} manuals: {', '.join(theirs)}."
+
+
+def load_embedder():
+    """bge-m3 (1,024 numbers per text), half precision when possible, its slow first call already done."""
+    model = SentenceTransformer("BAAI/bge-m3")
+    if torch.cuda.is_available():
+        model.half()  # about twice as fast, same ranking
+        torch.cuda.empty_cache()  # give back the memory of the full-size copy
+    model.encode("warm-up")
+    return model
+
+
+# ── The engine ──────────────────────────────────────────────────────────────────────────────────────────────
 QDRANT_URL = os.getenv("QDRANT_URL", "http://127.0.0.1:6333")  # not "localhost": Windows tries IPv6 first (5 s per call)
 COLLECTION = os.getenv("QDRANT_COLLECTION", "depannia")
 LLM_MODEL = os.getenv("LLM_MODEL", "gemma3:4b")
 CANDIDATES, RRF_K, FINAL_K, LLM_EXCERPTS = 20, 60, 5, 3  # per search, RRF smoothing, kept by the reranker, read by Gemma
+# Tried 2 excerpts: faster first word, but Faithfulness fell from 0.85 to 0.78 (Gemma filled gaps), so Gemma reads 3.
 MIN_SCORE = 0.03  # best reranker score under this: refuse without Gemma (traps scored 0.009 at most, real answers 0.091+)
 OPTIONS = {"temperature": 0, "num_ctx": 4096, "num_predict": 300}  # same answer every run; context size; answer budget
 REFUSAL = "The manuals don't allow me to conclude on this question."
 STOPWORDS = {"a", "an", "the", "my", "i", "is", "are", "to", "of", "in", "for", "and", "or", "it", "do", "does", "how",
              "what", "when", "where", "can", "with", "this", "that", "you", "your", "be"}
-NAMES = {model.lower() for _, model, _ in APPLIANCES.values()} | BRAND_WORDS  # they pick the manual; BM25 ignores them
+# Our model and brand names pick the manual (the filter), so the BM25 word search leaves them out
+NAMES = {model.lower() for _, model, _ in APPLIANCES.values()} | {brand.lower() for brand in BRANDS}
 SYSTEM = """You are DépannIA, an assistant that helps people fix their household appliances using only excerpts from the official manuals.
 Rules:
 1. Use only the numbered excerpts below. Never add outside knowledge.

@@ -54,27 +54,23 @@ Rôles : Ahmed est Lead Data / Retrieval, Achref est Lead Backend / MLOps, et le
 - `.env.example` : modèle des variables d'environnement, à copier en `.env`
 - `requirements.txt` : bibliothèques Python ; `ruff.toml` : réglages du linter
 - `data/raw/` : les 13 notices PDF (en anglais) ; `data/raw/README.md` : leur catalogue et leurs sources
-- `app/core/appliances.py` : les 13 appareils (fichier, marque, modèle, type), le modèle lu dans une question (`spot_filter`) et la réponse quand il manque (`not_covered`)
-- `app/core/embedding.py` : bge-m3, chargé une fois pour tous les scripts
 - `scripts/ingest.py` : ingestion de tout le corpus dans Qdrant
-- `scripts/search_test.py` : recherche de test (top 5 avec scores cosinus, filtrée sur le modèle nommé dans la question)
-- `scripts/benchmark.py` et `data/benchmark_questions.json` : Recall@5 et MRR pour 256 et 512 tokens → `docs/benchmark_chunking.md`
-- `app/services/rag_engine.py` : le moteur RAG de la séance 3 (dense + BM25, RRF, reranker, réponse de Gemma en streaming)
-- `scripts/rag_hybrid_poc.py` : démo de l'audit 3 (top 5 avant et après reranking, temps de chaque étape, réponse)
-- `scripts/evaluate.py` et `data/benchmark_golden.json` : 15 questions vérifiées + 3 pièges ; le script affiche Recall@5 et MRR, les scores Ragas et la latence de chaque étape face aux objectifs du cours (détail de chaque réponse dans `data/eval_results.json`) ; ces chiffres remplissent `docs/fiche_evaluation_ia.md`
+- `scripts/search_test.py` : recherche de test (top 5 avec scores cosinus, filtrée sur le modèle nommé dans la question) ; avec `--benchmark` : Recall@5 et MRR pour 256 et 512 tokens sur `data/benchmark_questions.json` → `docs/benchmark_chunking.md`
+- `scripts/rag_hybrid_poc.py` : démo de l'audit 3 (top 5 avant et après reranking, temps de chaque étape, réponse) ; avec `--evaluate` : sur `data/benchmark_golden.json` (15 questions vérifiées + 3 pièges), Recall@5 et MRR, scores Ragas et latence de chaque étape face aux objectifs du cours (détail de chaque réponse dans `data/eval_results.json`) ; ces chiffres remplissent `docs/fiche_evaluation_ia.md`
+- `app/services/rag_engine.py` : le moteur RAG de la séance 3 (dense + BM25, RRF, reranker, réponse de Gemma en streaming), et ce que partagent les scripts : les 13 appareils (fichier, marque, modèle, type), le modèle lu dans une question (`spot_filter`), la réponse quand il manque (`not_covered`) et le chargement de bge-m3
 
 ## Gabarits du cours → nos fichiers
 
-Chaque livrable part du gabarit de la séance (dossier `templates/` du cours), adapté à nos notices :
+Chaque livrable part du gabarit de la séance (dossier `templates/` du cours), adapté à nos notices. Le code tient en 4 fichiers : les 3 scripts des gabarits et le module `app/services/rag_engine.py` demandé par la consigne de la séance 3.
 
 | Gabarit du cours | Notre fichier | Ce qui change, et pourquoi |
 | :--- | :--- | :--- |
 | S1 `fiche_cadrage_projet.md`, `matrice_moscow_backlog.md` | mêmes noms, dans `docs/` | Remplis pour DépannIA ; Kubernetes passe en Should (le syllabus l'impose), Redis en Could (modèle local, pas de coût d'appel) |
 | S2 `docker-compose.yml`, `.env.example` | mêmes noms | Qdrant v1.20 (la v1.9 du gabarit est trop ancienne pour le client Python actuel) ; aucun mot de passe par défaut dans le fichier |
 | S2 `ingest_template.py` | `scripts/ingest.py` | Le gabarit ne lit que .txt, .md et .json : ajout de la lecture des PDF (colonnes, tableaux, en-têtes retirés) ; découpage 512/64 et payload demandés par la consigne ; bge-m3 chargé avec `SentenceTransformer`, comme le gabarit (`encode(..., normalize_embeddings=True)`), en demi-précision ; lots de 64 envoyés en asynchrone |
-| S2 `search_test_template.py` | `scripts/search_test.py` | Top 5 avec filtre sur le modèle, champ du payload (demandé par la consigne), `query_points` (l'ancien `client.search` n'existe plus) |
-| S3 `rag_hybrid_poc.py` | `app/services/rag_engine.py` + `scripts/rag_hybrid_poc.py` | Mêmes étapes et mêmes méthodes (`dense_search`, `sparse_search` avec `rank_bm25`, `reciprocal_rank_fusion`, `rerank`) ; même filtre de champs pour les deux recherches ; réponse de Gemma en streaming ; la version asynchrone pour FastAPI viendra en séance 4 |
-| S3 `fiche_evaluation_ia.md` | `docs/fiche_evaluation_ia.md` | Mêmes 5 sections, remplies avec les chiffres de `scripts/evaluate.py` sur les 15 questions de référence |
+| S2 `search_test_template.py` | `scripts/search_test.py` | Top 5 avec filtre sur le modèle, champ du payload (demandé par la consigne), `query_points` (l'ancien `client.search` n'existe plus) ; `--benchmark` : le rapport 256 / 512 tokens demandé avant la séance 3 |
+| S3 `rag_hybrid_poc.py` | `app/services/rag_engine.py` + `scripts/rag_hybrid_poc.py` | Mêmes étapes et mêmes méthodes (`dense_search`, `sparse_search` avec `rank_bm25`, `reciprocal_rank_fusion`, `rerank`) ; même filtre de champs pour les deux recherches ; réponse de Gemma en streaming ; `--evaluate` : l'évaluation sur les 15 questions de référence ; la version asynchrone pour FastAPI viendra en séance 4 |
+| S3 `fiche_evaluation_ia.md` | `docs/fiche_evaluation_ia.md` | Mêmes 5 sections, remplies avec les chiffres de `rag_hybrid_poc.py --evaluate` sur les 15 questions de référence |
 
 Test du reranker sur une paire fixe (étape de la consigne de la séance 3, télécharge aussi le modèle) :
 
@@ -135,7 +131,7 @@ Résultat attendu : la ligne `filter: model BDIN38540`, puis les 5 passages les 
 
 ```bash
 .venv\Scripts\python scripts\ingest.py 256
-.venv\Scripts\python scripts\benchmark.py
+.venv\Scripts\python scripts\search_test.py --benchmark
 ```
 
 7. Séance 3 : les modèles servis par Ollama (Gemma 3 pour répondre ; le juge et ses embeddings pour l'évaluation) :
@@ -150,12 +146,12 @@ ollama pull bge-m3
 
 ```bash
 .venv\Scripts\python scripts\rag_hybrid_poc.py
-.venv\Scripts\python scripts\evaluate.py
+.venv\Scripts\python scripts\rag_hybrid_poc.py --evaluate
 ```
 
 ## Le filtre : le modèle lu dans la question
 
-On tape la question comme on veut. `spot_filter()` (`app/core/appliances.py`) y cherche l'un de nos 13 modèles (`model`), même en minuscules ou avec des espaces (« bdin 38540 » → « bdin38540 ») : la recherche se fait alors dans sa seule notice (champ indexé dans Qdrant, filtre appliqué pendant la recherche HNSW ; BM25 garde la même notice). Codes d'erreur et étapes changent d'un modèle à l'autre : sans modèle reconnu, DépannIA ne devine pas. `not_covered()` répond alors comme le ferait une personne, sans appeler le LLM ni montrer de source : les 5 marques couvertes, les modèles de la marque ou du type nommés, ou l'absence de notice pour cette marque et ce type.
+On tape la question comme on veut. `spot_filter()` (`app/services/rag_engine.py`) y cherche l'un de nos 13 modèles (`model`), même en minuscules ou avec des espaces (« bdin 38540 » → « bdin38540 ») : la recherche se fait alors dans sa seule notice (champ indexé dans Qdrant, filtre appliqué pendant la recherche HNSW ; BM25 garde la même notice). Codes d'erreur et étapes changent d'un modèle à l'autre : sans modèle reconnu, DépannIA ne devine pas. `not_covered()` répond alors comme le ferait une personne, sans appeler le LLM ni montrer de source : les 5 marques couvertes, les modèles de la marque ou du type nommés, ou l'absence de notice pour cette marque et ce type.
 
 | Question tapée | Ce que fait DépannIA |
 | :--- | :--- |
@@ -176,7 +172,7 @@ La lecture : sans accents ni majuscules, ponctuation ignorée ; marques et types
 - **Recherche par mots (BM25) :** `BM25Okapi` de `rank_bm25`, comme le gabarit du cours (k1 = 1,5, b = 0,75) ; mots sans accents ; codes recollés (« E:02 » = « E-02 » = « e02 ») ; références et marques laissées au filtre ; 20 chunks, même filtre.
 - **Fusion RRF :** score = 1 / (60 + rang dense) + 1 / (60 + rang BM25) : pas de biais d'échelle entre cosinus et BM25 ; top 20.
 - **Reranker :** `BAAI/bge-reranker-base` (cross-encoder, lit la question et le chunk ensemble), score de 0 à 1 ; top 20 → top 5 ; en demi-précision sur le GPU (moitié moins de mémoire, plusieurs fois plus rapide, même classement).
-- **Réponse :** Gemma 3 4B via Ollama, en streaming, en anglais ; il lit les 3 meilleurs extraits du reranker (moins de mélange entre procédures, premier mot plus rapide) ; température 0 (même question, même réponse) ; 5 étapes maximum (300 tokens au plus), étapes et conditions recopiées comme la notice les écrit, chaque fait cité [1] à [3], consignes de sécurité reprises ; refus sans appeler le modèle si le meilleur score est sous le seuil (0,03 : à mi-chemin, sur l'échelle du reranker, entre la plus forte question piège, 0,009, et la plus faible bonne réponse, 0,091, mesurées par `evaluate.py`), ou si la question ne nomme aucun de nos 13 modèles (voir le filtre ci-dessus). La phrase de refus est toujours seule, jamais ajoutée à une vraie réponse.
+- **Réponse :** Gemma 3 4B via Ollama, en streaming, en anglais ; il lit les 3 meilleurs extraits du reranker (essai à 2 extraits : premier mot plus rapide, mais fidélité Ragas tombée de 0,85 à 0,78, donc 3 retenus) ; température 0 (même question, même réponse) ; 5 étapes maximum (300 tokens au plus), étapes et conditions recopiées comme la notice les écrit, chaque fait cité [1] à [3], consignes de sécurité reprises ; refus sans appeler le modèle si le meilleur score est sous le seuil (0,03 : à mi-chemin, sur l'échelle du reranker, entre la plus forte question piège, 0,009, et la plus faible bonne réponse, 0,091, mesurées par `rag_hybrid_poc.py --evaluate`), ou si la question ne nomme aucun de nos 13 modèles (voir le filtre ci-dessus). La phrase de refus est toujours seule, jamais ajoutée à une vraie réponse.
 - **Évaluation :** Recall@5 et MRR en dense seul, en hybride et après reranking ; Ragas (Faithfulness, Answer Relevancy, Context Recall) avec un juge local différent du générateur (`qwen2.5:7b`) ; latence de chaque étape ; résultats dans `docs/fiche_evaluation_ia.md`.
 
 ## Ingestion : corpus et découpage

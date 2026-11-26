@@ -23,8 +23,7 @@ import pymupdf
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from qdrant_client import AsyncQdrantClient, models
 
-from app.core.appliances import APPLIANCES
-from app.core.embedding import load_embedder
+from app.services.rag_engine import APPLIANCES, load_embedder
 
 CHUNK_SIZE = int(sys.argv[1]) if len(sys.argv) > 1 else 512
 COLLECTION = "depannia" if CHUNK_SIZE == 512 else f"depannia_{CHUNK_SIZE}"

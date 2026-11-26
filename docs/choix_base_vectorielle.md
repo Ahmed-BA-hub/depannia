@@ -24,4 +24,4 @@ Nous retenons **Qdrant** :
 
 Milvus est écarté car il est trop lourd pour notre volume (3 conteneurs). pgvector est écarté à cause du filtrage après la recherche, qui peut rendre moins de résultats que demandé.
 
-La latence de recherche de Qdrant est mesurée en séance 2 sur nos 10 questions de référence (`scripts/benchmark.py`, colonne « Qdrant search » de `docs/benchmark_chunking.md`).
+La latence de recherche de Qdrant est mesurée en séance 2 sur nos 10 questions de référence (`scripts/search_test.py --benchmark`, colonne « Qdrant search » de `docs/benchmark_chunking.md`).

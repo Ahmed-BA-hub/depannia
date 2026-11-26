@@ -1,6 +1,6 @@
 # Données brutes
 
-Les 13 notices d'utilisation officielles (PDF texte, en anglais) indexées par `scripts/ingest.py`. Marque, modèle et type viennent du catalogue `APPLIANCES` de `app/core/appliances.py` (le même sert au filtre lu dans les questions : le modèle nommé désigne sa notice ; sans modèle, DépannIA liste les notices de la marque ou du type nommés). Les notices se téléchargent à la main : liens en bas de page.
+Les 13 notices d'utilisation officielles (PDF texte, en anglais) indexées par `scripts/ingest.py`. Marque, modèle et type viennent du catalogue `APPLIANCES` de `app/services/rag_engine.py` (le même sert au filtre lu dans les questions : le modèle nommé désigne sa notice ; sans modèle, DépannIA liste les notices de la marque ou du type nommés). Les notices se téléchargent à la main : liens en bas de page.
 
 | Fichier | Marque | Modèle | Type | Pages | Source |
 | :--- | :--- | :--- | :--- | :-: | :--- |
