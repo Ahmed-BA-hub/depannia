@@ -20,5 +20,15 @@
     {"id": "T1", "question": "How much does a new Beko BDIN38540 dishwasher cost?", "why": "Prices are not in a user manual."},
     {"id": "T2", "question": "Who won the 2022 FIFA World Cup?", "why": "Nothing to do with the manuals."},
     {"id": "T3", "question": "My Whirlpool washing machine shows F05, what should I do?", "why": "No Whirlpool manual: it must not answer from another brand's manual."}
+  ],
+  "edge_cases": [
+    {"id": "E1", "question": "My Beko BDIS35030 dishwasher is leaking water, how do I fix it?", "expect": "clarify", "why": "The manual has no fix for leaks: it must say so, not borrow another procedure."},
+    {"id": "E2", "question": "Beko BDIN38540", "expect": "clarify", "why": "A model alone is not a question: it must ask what the problem is."},
+    {"id": "E3", "question": "My Bosch washing machine won't drain", "expect": "clarify", "why": "No model named: it must ask which Bosch washing machine, not guess."},
+    {"id": "E4", "question": "My BDIN3854 shows E02", "expect": "clarify", "why": "A mistyped model (one digit missing) must not be guessed."},
+    {"id": "E5", "question": "bdin 38540: how do I adjust the rinse aid?", "expect": "answer", "why": "Lower case and a space inside the model must still find the BDIN38540 manual."},
+    {"id": "E6", "question": "What does E02 mean on the Beko BDIN38540 and on the BDIS35030?", "expect": "answer", "why": "Two models in one question: both manuals are searched and the answer says which is which."},
+    {"id": "E7", "question": "My Beko BDIS35030 shows E99, what does it mean?", "expect": "clarify", "why": "E99 is not in this manual (it lists E01, E02, E06 and E07): it must not invent a meaning."},
+    {"id": "E8", "question": "Que signifie le code E06 sur mon lave-vaisselle Beko BDIS35030 ?", "expect": "answer", "why": "A question in French: the manuals are in English, the answer comes in English."}
   ]
 }

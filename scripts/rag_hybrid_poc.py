@@ -4,7 +4,7 @@ python scripts/rag_hybrid_poc.py              questions one by one, empty line =
     (dense, BM25), the top 5 BEFORE reranking (RRF) and AFTER (cross-encoder), the time of each step, then the answer
     with its numbered sources
 python scripts/rag_hybrid_poc.py --no-answer  the same, searches only (no LLM)
-python scripts/rag_hybrid_poc.py --evaluate   the 15 hand-checked questions + 3 traps of data/benchmark_golden.json:
+python scripts/rag_hybrid_poc.py --evaluate   data/benchmark_golden.json: 15 hand-checked questions, 3 traps, 8 edge cases;
     retrieval (Recall@5, MRR), Ragas scores (local judge; --no-ragas skips it) and the latency of each step against the
     course targets. Every answer is saved in data/eval_results.json. These numbers fill docs/fiche_evaluation_ia.md.
 """
@@ -155,6 +155,10 @@ def evaluate():
         best = out["retrieval"]["final"][0][1] if out["retrieval"]["final"] else 0
         traps.append({"id": t["id"], "question": t["question"], "answer": out["answer"], "refused": out["refused"],
                       "best_score": best})
+    edges = []  # edge cases: does it answer, or ask for what is missing, as expected?
+    for e in golden.get("edge_cases", []):
+        out = engine.answer(e["question"])
+        edges.append({**e, "answer": out["answer"], "as_expected": out["refused"] == (e["expect"] == "clarify")})
     if not args.no_ragas:
         asyncio.run(judge(rows))
         unload(JUDGE, "bge-m3")  # so a demo right after isn't slowed by the judge
@@ -162,8 +166,8 @@ def evaluate():
     for r in answered:
         if r["timings"]["ttft"] is not None:
             r["timings"]["llm_ttft"] = r["timings"]["ttft"] - r["timings"]["retrieval"]  # Gemma's share of the first word
-    Path("data/eval_results.json").write_text(json.dumps({"questions": rows, "traps": traps}, ensure_ascii=False, indent=1),
-                                              encoding="utf-8")
+    results = {"questions": rows, "traps": traps, "edge_cases": edges}
+    Path("data/eval_results.json").write_text(json.dumps(results, ensure_ascii=False, indent=1), encoding="utf-8")
 
     # The numbers for the evaluation sheet
     n = len(rows)
@@ -199,6 +203,9 @@ def evaluate():
     scored = [t["best_score"] for t in traps if not not_covered(t["question"])]  # the others name no model: refused before
     print(f"\nTraps refused: {sum(t['refused'] for t in traps)}/{len(traps)} · best reranker score: weakest real question "
           f"{min(r['best_score'] for r in rows):.3f}, strongest trap {max(scored, default=0):.3f} (refusal threshold 0.03)")
+    print(f"Edge cases as expected: {sum(e['as_expected'] for e in edges)}/{len(edges)}")
+    for e in edges:
+        print(f"  {e['id']} {e['expect']:7} {'OK' if e['as_expected'] else 'NOT AS EXPECTED'} · {e['question']}")
     print("Details: data/eval_results.json")
 
 

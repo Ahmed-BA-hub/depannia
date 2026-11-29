@@ -4,11 +4,13 @@ and what every script shares: the 13 manuals, the model filter and bge-m3.
 question -> model filter -> dense search (Qdrant, bge-m3) + word search (BM25) -> RRF fusion (k = 60)
 -> cross-encoder reranking (20 -> 5) -> Gemma 3 4B (Ollama) answers from the best 3, streamed. Each step is timed.
 """
+import asyncio
 import os
 import re
 import time
 import unicodedata
 from collections import defaultdict
+from collections.abc import AsyncGenerator
 
 import ollama
 import torch
@@ -103,6 +105,9 @@ LLM_MODEL = os.getenv("LLM_MODEL", "gemma3:4b")
 CANDIDATES, RRF_K, FINAL_K, LLM_EXCERPTS = 20, 60, 5, 3  # per search, RRF smoothing, kept by the reranker, read by Gemma
 # Tried 2 excerpts: faster first word, but Faithfulness fell from 0.85 to 0.78 (Gemma filled gaps), so Gemma reads 3.
 MIN_SCORE = 0.03  # best reranker score under this: refuse without Gemma (traps scored 0.009 at most, real answers 0.091+)
+MIN_COVERAGE = 0.2  # share of the question its manual has, rare words weighing more: under it, ask (E1 0.18, golden 0.466+)
+# 0.2, not 0.3: on 45 new wordings of the golden questions, 0.3 wrongly asked 3 times and 0.2 never (both still ask for E1).
+CODE = r"e\d{2,3}"  # an E-code (the error codes of our manuals) once tokens() glued it: "E99" -> e99, "E:02" -> e02
 OPTIONS = {"temperature": 0, "num_ctx": 4096, "num_predict": 300}  # same answer every run; context size; answer budget
 REFUSAL = "The manuals don't allow me to conclude on this question."
 STOPWORDS = {"a", "an", "the", "my", "i", "is", "are", "to", "of", "in", "for", "and", "or", "it", "do", "does", "how",
@@ -215,7 +220,8 @@ class RagEngine:
 
     def stream(self, question):
         """Yields ("retrieval", rankings), ("sources", the excerpts Gemma reads), ("token", text) pieces, ("done", summary).
-        Gemma is not called when no model of ours is named or when the best reranker score is under MIN_SCORE."""
+        Gemma is not called when no model of ours is named, when little of the question or its E-code is in that model's
+        manual (we ask instead), or when the best reranker score is under MIN_SCORE, except for an E-code its manual lists."""
         start = time.perf_counter()
         reply = not_covered(question)  # no model of ours: say what DépannIA has, never guess the model
         found = self.retrieve(question)
@@ -223,7 +229,22 @@ class RagEngine:
         used = [] if reply else found["final"][:LLM_EXCERPTS]
         yield "retrieval", found
         yield "sources", [self.source(n, cid, s) for n, (cid, s) in enumerate(used, start=1)]
-        if reply or not used or used[0][1] < MIN_SCORE:
+        # Our model, but its manual may not cover the question: Gemma would then borrow a neighbouring procedure (the E02
+        # "filter is blocked" steps for a leak), so we ask instead when little of the question, or its E-code, is in it.
+        # "won’t" (a phone's apostrophe) counts as "won't", and one-letter pieces such as its "t" are left out.
+        words = {w for w in tokens(question.replace("’", "'")) if w not in NAMES and len(w) > 1}  # minus our names
+        manual = {w for c in self.chunks if c["model"] in found["filter"] for w in tokens(c["content"])}  # all its words
+        idf = self.bm25.idf  # BM25's weight of each word of the manuals: the rarer, the higher (a word in none: 0)
+        share = sum(idf.get(w, 0) for w in words & manual) / (sum(idf.get(w, 0) for w in words) or 1)  # E1 0.18, E2 0
+        codes = {w for w in words if re.fullmatch(CODE, w)}  # the E-codes asked about
+        if not reply and (share < MIN_COVERAGE or codes - manual):  # codes - manual: an E-code it doesn't list (E7's E99)
+            topics = "; ".join(dict.fromkeys(f"{self.by_id[cid]['section']} (page {self.by_id[cid]['page']})" for cid, _ in used))
+            listed = sorted(w.upper() for w in manual if re.fullmatch(CODE, w))  # the E-codes its manual lists
+            if codes and listed:  # for an E-code, the closest topics are the E-codes its manual lists
+                topics = "the codes " + ", ".join(listed)
+            reply = f"{REFUSAL} Closest topics in the manual of {describe(found['filter'])}: {topics}. Is it one of these?"
+        # An E-code its manual lists is answered even if the reranker scores it low: it reads French badly (E8 scored 0.020)
+        if reply or not used or (used[0][1] < MIN_SCORE and not codes):
             text = reply or REFUSAL
             timings["ttft"] = timings["total"] = ms(start)
             yield "token", text
@@ -242,6 +263,13 @@ class RagEngine:
         timings["ttft"], timings["total"] = first, ms(start)
         refused = re.sub(r"^\W*(?:\d+\W+)?", "", text).startswith(REFUSAL.rstrip("."))  # ignore a leading "1." or "-"
         yield "done", {"answer": text, "refused": refused, "timings": timings, "retrieval": found}
+
+    async def query_rag(self, query: str) -> AsyncGenerator:
+        """The same pieces as stream(), for async code such as the FastAPI server of session 4. Each piece is made in a
+        worker thread, so the slow steps (bge-m3, Qdrant, the reranker, Ollama) never block the event loop."""
+        pieces, end = self.stream(query), object()  # end: what next() returns once stream() has nothing left
+        while (piece := await asyncio.to_thread(next, pieces, end)) is not end:  # the loop serves others meanwhile
+            yield piece
 
     def answer(self, question):
         """The whole answer at once, for scripts and tests."""
