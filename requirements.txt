@@ -12,3 +12,16 @@ ragas==0.4.4            # Faithfulness, Answer Relevancy, Context Recall
 instructor==1.17.0      # Ragas's judge library; pinned, or pip falls back to a 2024 version
 openai==3.3.0           # pinned to match instructor; Ragas reaches the local judge through Ollama's OpenAI-compatible API
 datasets                # asked by the session 2 instructions, alongside ragas
+
+# Session 4: the FastAPI backend (app/), versions tested together
+fastapi==0.165.2
+uvicorn==0.55.0               # the server: uvicorn app.main:app --port 8000
+sse-starlette==3.7.1          # EventSourceResponse: the answer streamed as Server-Sent Events
+sqlalchemy[asyncio]==2.1.9    # SQLAlchemy 2.0-style async ORM; [asyncio] adds greenlet, which async mode needs
+asyncpg==0.32.0               # PostgreSQL driver for asyncio
+python-dotenv==1.2.4          # reads .env (app/core/config.py)
+anyio==4.16.0                 # query_rag's thread calls: a Stop waits for the running step, then closes the engine
+
+# Tests and code quality
+pytest==9.2.0                 # pytest -v (tests/, see pytest.ini)
+ruff==0.17.6                  # ruff check .

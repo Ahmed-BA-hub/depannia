@@ -1,102 +1,25 @@
-"""DépannIA · the RAG engine (session 3), following the course template rag_hybrid_poc.py step by step,
-and what every script shares: the 13 manuals, the model filter and bge-m3.
+"""DépannIA · the RAG engine (session 3), following the course template rag_hybrid_poc.py step by step.
+What every script shares (the 13 manuals, the model filter, bge-m3) is in app/core/appliances.py.
 
 question -> model filter -> dense search (Qdrant, bge-m3) + word search (BM25) -> RRF fusion (k = 60)
 -> cross-encoder reranking (20 -> 5) -> Gemma 3 4B (Ollama) answers from the best 3, streamed. Each step is timed.
 """
-import asyncio
 import os
 import re
 import time
 import unicodedata
 from collections import defaultdict
 from collections.abc import AsyncGenerator
+from contextlib import closing
 
+import anyio
 import ollama
 import torch
-from qdrant_client import QdrantClient, models
+from qdrant_client import QdrantClient
 from rank_bm25 import BM25Okapi
-from sentence_transformers import CrossEncoder, SentenceTransformer
+from sentence_transformers import CrossEncoder
 
-# ── The 13 manuals and the model filter (also used by ingest.py and search_test.py) ──────────────────────────
-# File in data/raw/ -> (brand, model, type): ingest.py writes these on every chunk
-APPLIANCES = {
-    "beko_bdin38540.pdf": ("Beko", "BDIN38540", "dishwasher"),
-    "beko_bdis35030.pdf": ("Beko", "BDIS35030", "dishwasher"),
-    "beko_dfn28r22b.pdf": ("Beko", "DFN28R22B", "dishwasher"),
-    "beko_bflb1010w.pdf": ("Beko", "BFLB1010W", "washing machine"),
-    "beko_b5wfst6914111w.pdf": ("Beko", "B5WFST6914111W", "washing machine"),
-    "beko_cng4601dvps.pdf": ("Beko", "CNG4601DVPS", "fridge"),
-    "bosch_wau28460my.pdf": ("Bosch", "WAU28460MY", "washing machine"),
-    "bosch_wgg25402gb.pdf": ("Bosch", "WGG25402GB", "washing machine"),
-    "bosch_wgj25400gb.pdf": ("Bosch", "WGJ25400GB", "washing machine"),
-    "lg_f4v309wnw.pdf": ("LG", "F4V309WNW", "washing machine"),
-    "samsung_rb36t620esa.pdf": ("Samsung", "RB36T620ESA", "fridge"),
-    "electrolux_kod3h50bk.pdf": ("Electrolux", "KOD3H50BK", "oven"),
-    "electrolux_eob2100cox.pdf": ("Electrolux", "EOB2100COX", "oven"),
-}
-BRANDS = ["Beko", "Bosch", "LG", "Samsung", "Electrolux"]
-TYPES = {"dishwasher": ["dishwasher"], "washing machine": ["washing machine", "washer"],  # type -> words people use
-         "fridge": ["fridge", "freezer", "refrigerator"], "oven": ["oven"]}
-
-
-def plain(text):
-    """'Washing-machine, E:18!' -> 'washing machine e 18 ': lower case, no accents, punctuation as spaces."""
-    text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
-    return re.sub(r"[^a-z0-9]+", " ", text)
-
-
-def has(text, names):
-    """Whole words only: 'washer' is not found inside 'dishwasher'."""
-    return any(re.search(rf"\b{re.escape(name)}\b", text) for name in names)
-
-
-def spot_filter(question):
-    """The models of ours the question names, even written 'bdin 38540'; [] if none."""
-    glued = plain(question).replace(" ", "")
-    return [model for _, model, _ in APPLIANCES.values() if model.lower() in glued]
-
-
-def qdrant_filter(found):
-    """Qdrant search limited to the chunks of these models (None = all 13 manuals)."""
-    return models.Filter(must=[models.FieldCondition(key="model", match=models.MatchAny(any=found))]) if found else None
-
-
-def describe(found):
-    return "model " + ", ".join(found) if found else "none, all 13 manuals"
-
-
-def not_covered(question):
-    """None when the question names one of our models; otherwise the reply, which never guesses a model."""
-    if spot_filter(question):
-        return None
-    text = plain(question)
-    brands = [brand for brand in BRANDS if has(text, [brand.lower()])]
-    types = [kind for kind, words in TYPES.items() if has(text, words)]
-    if not brands:
-        reply = "DépannIA only has manuals for Beko, Bosch, LG, Samsung and Electrolux."
-        if types:
-            ours = [f"{b} {m}" for b, m, t in APPLIANCES.values() if t in types]
-            reply += f" Its {' and '.join(types)} manuals: {', '.join(ours)}."
-        return reply + " Which brand and model is your appliance?"
-    named = " / ".join(brands) + (" " + " / ".join(types) if types else "")
-    ours = [f"{b} {m}" + ("" if types else f" ({t})") for b, m, t in APPLIANCES.values()
-            if b in brands and (not types or t in types)]
-    if ours:
-        return f"Which model is your {named}? DépannIA has these manuals: {', '.join(ours)}."
-    theirs = [f"{b} {m} ({t})" for b, m, t in APPLIANCES.values() if b in brands]
-    return f"DépannIA has no {named} manual. Its {' / '.join(brands)} manuals: {', '.join(theirs)}."
-
-
-def load_embedder():
-    """bge-m3 (1,024 numbers per text), half precision when possible, its slow first call already done."""
-    model = SentenceTransformer("BAAI/bge-m3")
-    if torch.cuda.is_available():
-        model.half()  # about twice as fast, same ranking
-        torch.cuda.empty_cache()  # give back the memory of the full-size copy
-    model.encode("warm-up")
-    return model
-
+from app.core.appliances import APPLIANCES, BRANDS, describe, load_embedder, not_covered, qdrant_filter, spot_filter
 
 # ── The engine ──────────────────────────────────────────────────────────────────────────────────────────────
 QDRANT_URL = os.getenv("QDRANT_URL", "http://127.0.0.1:6333")  # not "localhost": Windows tries IPv6 first (5 s per call)
@@ -206,8 +129,9 @@ class RagEngine:
 
     def source(self, n, chunk_id, score):
         c = self.by_id[chunk_id]
-        return {"n": n, "appliance": f"{c['brand']} {c['model']}", "category": c["category"], "page": c["page"],
-                "section": c["section"], "score": round(score, 3), "file": c["source"], "content": c["content"]}
+        return {"n": n, "chunk_id": c["chunk_id"], "appliance": f"{c['brand']} {c['model']}", "category": c["category"],
+                "page": c["page"], "section": c["section"], "score": round(score, 3), "document_id": c["source"],
+                "content": c["content"]}
 
     def prompt(self, question, final):
         """The excerpts numbered from [1], each with its appliance, page and section, then the question."""
@@ -254,11 +178,13 @@ class RagEngine:
         messages = [{"role": "system", "content": SYSTEM.format(refusal=REFUSAL, cites=cites)},
                     {"role": "user", "content": self.prompt(question, used)}]
         pieces, first = [], None
-        for part in ollama.chat(model=LLM_MODEL, messages=messages, stream=True, keep_alive="1h", options=OPTIONS):
-            if part.message.content:
-                first = first or ms(start)  # TTFT: question -> first word, search included
-                pieces.append(part.message.content)
-                yield "token", part.message.content
+        # closing(): if stream() is closed mid-answer (the client left), Ollama's stream is closed too, so Gemma stops
+        with closing(ollama.chat(model=LLM_MODEL, messages=messages, stream=True, keep_alive="1h", options=OPTIONS)) as parts:
+            for part in parts:
+                if part.message.content:
+                    first = first or ms(start)  # TTFT: question -> first word, search included
+                    pieces.append(part.message.content)
+                    yield "token", part.message.content
         text = "".join(pieces).strip()
         timings["ttft"], timings["total"] = first, ms(start)
         refused = re.sub(r"^\W*(?:\d+\W+)?", "", text).startswith(REFUSAL.rstrip("."))  # ignore a leading "1." or "-"
@@ -268,8 +194,11 @@ class RagEngine:
         """The same pieces as stream(), for async code such as the FastAPI server of session 4. Each piece is made in a
         worker thread, so the slow steps (bge-m3, Qdrant, the reranker, Ollama) never block the event loop."""
         pieces, end = self.stream(query), object()  # end: what next() returns once stream() has nothing left
-        while (piece := await asyncio.to_thread(next, pieces, end)) is not end:  # the loop serves others meanwhile
-            yield piece
+        try:
+            while (piece := await anyio.to_thread.run_sync(next, pieces, end)) is not end:  # the loop serves others meanwhile
+                yield piece
+        finally:  # answer over, or client gone: anyio lets the running next() finish first, so stream() is free to close
+            pieces.close()  # GeneratorExit inside stream(): its closing() closes Ollama's stream, so Gemma stops writing
 
     def answer(self, question):
         """The whole answer at once, for scripts and tests."""

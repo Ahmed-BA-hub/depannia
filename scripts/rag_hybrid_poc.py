@@ -19,7 +19,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # so that "app" can be imported
 
-from app.services.rag_engine import CANDIDATES, LLM_EXCERPTS, LLM_MODEL, RagEngine, describe, not_covered
+from app.core.appliances import describe, not_covered
+from app.services.rag_engine import CANDIDATES, LLM_EXCERPTS, LLM_MODEL, RagEngine
 
 sys.stdout.reconfigure(encoding="utf-8")
 parser = argparse.ArgumentParser(description="Hybrid RAG: audit demo, or evaluation on the golden set")

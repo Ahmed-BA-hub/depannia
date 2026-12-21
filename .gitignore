@@ -4,6 +4,9 @@
 !.env.example
 !.env.local.example
 
+# Le dossier du cours (export Drive) : jamais commité, ses gabarits contiennent des mots de passe d'exemple
+/Projet F*/
+
 # Python
 __pycache__/
 *.py[cod]

@@ -57,11 +57,12 @@ Rôles : Ahmed est Lead Data / Retrieval, Achref est Lead Backend / MLOps, et le
 - `scripts/ingest.py` : ingestion de tout le corpus dans Qdrant
 - `scripts/search_test.py` : recherche de test (top 5 avec scores cosinus, filtrée sur le modèle nommé dans la question) ; avec `--benchmark` : Recall@5 et MRR pour 256 et 512 tokens sur `data/benchmark_questions.json` → `docs/benchmark_chunking.md`
 - `scripts/rag_hybrid_poc.py` : démo de l'audit 3 (top 5 avant et après reranking, temps de chaque étape, réponse) ; avec `--evaluate` : sur `data/benchmark_golden.json` (15 questions vérifiées, 3 pièges et 8 cas limites), Recall@5 et MRR, scores Ragas et latence de chaque étape face aux objectifs du cours (détail de chaque réponse dans `data/eval_results.json`) ; ces chiffres remplissent `docs/fiche_evaluation_ia.md`
-- `app/services/rag_engine.py` : le moteur RAG de la séance 3 (dense + BM25, RRF, reranker, réponse de Gemma en streaming), et ce que partagent les scripts : les 13 appareils (fichier, marque, modèle, type), le modèle lu dans une question (`spot_filter`), la réponse quand il manque (`not_covered`) et le chargement de bge-m3
+- `app/` : le backend de la séance 4 (voir « API backend (séance 4) ») ; `app/services/rag_engine.py` : le moteur RAG de la séance 3 (dense + BM25, RRF, reranker, réponse de Gemma en streaming, et `query_rag`, sa version asynchrone) ; `app/core/appliances.py` : ce que partagent le moteur et les scripts : les 13 appareils (fichier, marque, modèle, type), le modèle lu dans une question (`spot_filter`), la réponse quand il manque (`not_covered`) et le chargement de bge-m3
+- `tests/` et `pytest.ini` : les premiers tests de l'API ; `api_tests.http` : les requêtes de l'API, prêtes à envoyer
 
 ## Gabarits du cours → nos fichiers
 
-Chaque livrable part du gabarit de la séance (dossier `templates/` du cours), adapté à nos notices. Le code tient en 4 fichiers : les 3 scripts des gabarits et le module `app/services/rag_engine.py` demandé par la consigne de la séance 3.
+Chaque livrable part du gabarit de la séance (dossier `templates/` du cours), adapté à nos notices : les 3 scripts des gabarits, le module `app/services/rag_engine.py` demandé par la consigne de la séance 3, puis le backend `app/` de la séance 4.
 
 | Gabarit du cours | Notre fichier | Ce qui change, et pourquoi |
 | :--- | :--- | :--- |
@@ -69,8 +70,9 @@ Chaque livrable part du gabarit de la séance (dossier `templates/` du cours), a
 | S2 `docker-compose.yml`, `.env.example` | mêmes noms | Qdrant v1.20 (la v1.9 du gabarit est trop ancienne pour le client Python actuel) ; aucun mot de passe par défaut dans le fichier |
 | S2 `ingest_template.py` | `scripts/ingest.py` | Le gabarit ne lit que .txt, .md et .json : ajout de la lecture des PDF (colonnes, tableaux, en-têtes retirés) ; découpage 512/64 et payload demandés par la consigne ; bge-m3 chargé avec `SentenceTransformer`, comme le gabarit (`encode(..., normalize_embeddings=True)`), en demi-précision ; lots de 64 envoyés en asynchrone |
 | S2 `search_test_template.py` | `scripts/search_test.py` | Top 5 avec filtre sur le modèle, champ du payload (demandé par la consigne), `query_points` (l'ancien `client.search` n'existe plus) ; `--benchmark` : le rapport 256 / 512 tokens demandé avant la séance 3 |
-| S3 `rag_hybrid_poc.py` | `app/services/rag_engine.py` + `scripts/rag_hybrid_poc.py` | Mêmes étapes et mêmes méthodes (`dense_search`, `sparse_search` avec `rank_bm25`, `reciprocal_rank_fusion`, `rerank`) ; même filtre de champs pour les deux recherches ; réponse de Gemma en streaming ; `--evaluate` : l'évaluation sur les 15 questions de référence ; la version asynchrone pour FastAPI viendra en séance 4 |
+| S3 `rag_hybrid_poc.py` | `app/services/rag_engine.py` + `scripts/rag_hybrid_poc.py` | Mêmes étapes et mêmes méthodes (`dense_search`, `sparse_search` avec `rank_bm25`, `reciprocal_rank_fusion`, `rerank`) ; même filtre de champs pour les deux recherches ; réponse de Gemma en streaming ; `--evaluate` : l'évaluation sur les 15 questions de référence ; `query_rag`, la version asynchrone, sert l'API de la séance 4 |
 | S3 `fiche_evaluation_ia.md` | `docs/fiche_evaluation_ia.md` | Mêmes 5 sections, remplies avec les chiffres de `rag_hybrid_poc.py --evaluate` sur les 15 questions de référence, les 3 pièges et les 8 cas limites |
+| S4 `main.py`, `schemas.py`, `database.py`, `models.py`, `requirements.txt` | `app/main.py` + `app/api/routes.py`, `app/schemas/`, `app/core/config.py` + `app/core/database.py`, `app/models/chat.py`, `requirements.txt` | Le gabarit simule la réponse (`asyncio.sleep`) : ici le vrai moteur, par `query_rag`, dont les étapes lentes tournent dans des threads, donc rien ne bloque la boucle d'événements ; `/health` vérifie vraiment PostgreSQL, Qdrant et le moteur (le gabarit répond `True` en dur) ; aucun mot de passe dans le code (le gabarit en écrit un par défaut) ; les tables importées avant `create_all` (le gabarit n'importe jamais `models.py`, donc ne crée aucune table) ; citation sans limite de 500 caractères (le gabarit refuse un chunk entier) |
 
 Test du reranker sur une paire fixe (étape de la consigne de la séance 3, télécharge aussi le modèle) :
 
@@ -149,9 +151,11 @@ ollama pull bge-m3
 .venv\Scripts\python scripts\rag_hybrid_poc.py --evaluate
 ```
 
+9. Séance 4 : l'API FastAPI, voir « API backend (séance 4) » ci-dessous.
+
 ## Le filtre : le modèle lu dans la question
 
-On tape la question comme on veut. `spot_filter()` (`app/services/rag_engine.py`) y cherche l'un de nos 13 modèles (`model`), même en minuscules ou avec des espaces (« bdin 38540 » → « bdin38540 ») : la recherche se fait alors dans sa seule notice (champ indexé dans Qdrant, filtre appliqué pendant la recherche HNSW ; BM25 garde la même notice). Codes d'erreur et étapes changent d'un modèle à l'autre : sans modèle reconnu, DépannIA ne devine pas. `not_covered()` répond alors comme le ferait une personne, sans appeler le LLM ni montrer de source : les 5 marques couvertes, les modèles de la marque ou du type nommés, ou l'absence de notice pour cette marque et ce type.
+On tape la question comme on veut. `spot_filter()` (`app/core/appliances.py`) y cherche l'un de nos 13 modèles (`model`), même en minuscules ou avec des espaces (« bdin 38540 » → « bdin38540 ») : la recherche se fait alors dans sa seule notice (champ indexé dans Qdrant, filtre appliqué pendant la recherche HNSW ; BM25 garde la même notice). Codes d'erreur et étapes changent d'un modèle à l'autre : sans modèle reconnu, DépannIA ne devine pas. `not_covered()` répond alors comme le ferait une personne, sans appeler le LLM ni montrer de source : les 5 marques couvertes, les modèles de la marque ou du type nommés, ou l'absence de notice pour cette marque et ce type.
 
 | Question tapée | Ce que fait DépannIA |
 | :--- | :--- |
@@ -164,7 +168,7 @@ On tape la question comme on veut. `spot_filter()` (`app/services/rag_engine.py`
 | « my Samsung oven won't heat » | « DépannIA has no Samsung oven manual », puis cite sa seule notice Samsung (le réfrigérateur) |
 | « my Whirlpool washer shows F05 » | rappelle les 5 marques couvertes (pas Whirlpool) et ses 6 lave-linge, puis demande marque et modèle |
 
-La lecture : sans accents ni majuscules, ponctuation ignorée ; marques et types en mots entiers (« washer » n'est pas pris dans « dishwasher »). Une référence mal tapée n'est pas reconnue : DépannIA demande alors le modèle. En séance 4, le modèle de la question restera celui de la conversation (mémoire par session).
+La lecture : sans accents ni majuscules, ponctuation ignorée ; marques et types en mots entiers (« washer » n'est pas pris dans « dishwasher »). Une référence mal tapée n'est pas reconnue : DépannIA demande alors le modèle. La mémoire de conversation (garder le modèle d'une question à l'autre) n'est pas encore faite : en séance 4, `session_id` regroupe seulement les échanges d'une conversation dans PostgreSQL, et chaque question doit nommer son modèle.
 
 ## RAG hybride (séance 3)
 
@@ -174,6 +178,78 @@ La lecture : sans accents ni majuscules, ponctuation ignorée ; marques et types
 - **Reranker :** `BAAI/bge-reranker-base` (cross-encoder, lit la question et le chunk ensemble), score de 0 à 1 ; top 20 → top 5 ; en demi-précision sur le GPU (moitié moins de mémoire, plusieurs fois plus rapide, même classement).
 - **Réponse :** Gemma 3 4B via Ollama, en streaming, en anglais ; il lit les 3 meilleurs extraits du reranker (essai à 2 extraits : premier mot plus rapide, mais fidélité Ragas tombée de 0,85 à 0,78, donc 3 retenus) ; température 0 (même question, même réponse) ; 5 étapes maximum (300 tokens au plus), étapes et conditions recopiées comme la notice les écrit, chaque fait cité [1] à [3], consignes de sécurité reprises ; refus sans appeler le modèle si le meilleur score est sous le seuil (0,03 : à mi-chemin, sur l'échelle du reranker, entre la plus forte question piège, 0,009, et la plus faible bonne réponse, 0,091, mesurées par `rag_hybrid_poc.py --evaluate`), ou si la question ne nomme aucun de nos 13 modèles (voir le filtre ci-dessus). Avant d'appeler le modèle, un contrôle de couverture vérifie que la notice du modèle contient assez des mots de la question (les mots rares, pondérés par l'IDF de BM25, comptent plus) : sous 0,2, ou pour un code E absent de la notice (« E99 »), DépannIA répond par la phrase de refus suivie des sujets les plus proches et de « Is it one of these? », au lieu de laisser le modèle emprunter une procédure voisine (une fuite d'eau recevait les étapes du code E02 « filtre bouché »). Un code E présent dans la notice va toujours au modèle, même si le score du reranker est bas (question en français). La phrase de refus n'est jamais ajoutée à une vraie réponse.
 - **Évaluation :** Recall@5 et MRR en dense seul, en hybride et après reranking ; Ragas (Faithfulness, Answer Relevancy, Context Recall) avec un juge local différent du générateur (`qwen2.5:7b`) ; latence de chaque étape ; résultats dans `docs/fiche_evaluation_ia.md`.
+
+## API backend (séance 4)
+
+`app/` est notre dossier backend (le dossier `backend/` de la fiche de la séance 4), découpé comme le demande la consigne :
+
+- `app/main.py` : l'application FastAPI. Son lifespan, au démarrage, crée les tables si besoin, charge le moteur RAG une seule fois, puis Gemma dans le GPU ; ses gestionnaires d'erreurs renvoient un JSON propre pour 422 et 500 (jamais de trace Python envoyée au client) ; seul le site de la séance 5 (`http://localhost:3000`) peut l'appeler depuis un navigateur (CORS, jamais `*`).
+- `app/api/routes.py` : les routes `GET /health` et `POST /api/v1/chat/stream`.
+- `app/schemas/` : les DTO Pydantic v2 (`QueryRequest`, `CitationDTO`, `StreamChunkDTO`, `HealthResponse`) et leurs contraintes.
+- `app/core/` : `config.py` (réglages lus dans l'environnement, que remplit `.env`), `database.py` (SQLAlchemy 2.0 async avec asyncpg, une session par requête par `Depends`) et `appliances.py` (partagé avec les scripts).
+- `app/models/chat.py` : les tables `chat_sessions` (une conversation) et `chat_messages` (question, réponse, chunks cités et leurs pages, premier token et latence).
+- `app/services/` : `rag_engine.py` (le moteur de la séance 3 et `query_rag`) et `history.py` (enregistre chaque échange terminé).
+
+### Les routes
+
+| Méthode | Route | Entrée | Réponse |
+| :--- | :--- | :--- | :--- |
+| GET | `/health` | — | `HealthResponse` : PostgreSQL (`SELECT 1`), Qdrant (comptage de la collection) et Ollama (qui sert Gemma), vérifiés à chaque appel, et le moteur chargé au démarrage ; 200 si tout répond, 503 sinon |
+| POST | `/api/v1/chat/stream` | `QueryRequest` : `prompt` (3 à 1 000 caractères) et `session_id` (UUID, facultatif : celui d'un événement `status` ou `done`, pour ranger la question avec les précédentes de la même conversation) | flux SSE (`text/event-stream`) d'événements `StreamChunkDTO` ; 422 si l'entrée est invalide |
+| GET | `/docs` | — | Swagger : les routes, les DTO et un exemple de flux |
+
+`QueryRequest` n'a pas d'autre champ : le modèle est lu dans la question (`spot_filter`), qui limite les deux recherches à sa notice. Un champ inconnu (`top_k`, `filters`) ou un `session_id` qui n'est pas un UUID (le « test-123 » de la consigne, le « default-session » du gabarit de la séance 5) reçoit donc un 422 : première question sans `session_id`, puis renvoyer celui que donne l'API. Les routes `/api/v1/chat/sync` et `/api/v1/history` de la diapo 8 ne sont pas faites : la persistance se montre avec psql (ci-dessous).
+
+### Le format des événements SSE
+
+Chaque événement est une ligne `data:` qui contient un `StreamChunkDTO` en JSON, avec seulement les champs de son type :
+
+| `type` | Champs | Quand |
+| :--- | :--- | :--- |
+| `status` | `message`, `session_id` | tout de suite, avant la recherche |
+| `sources` | `citations` : pour chacun des 3 meilleurs extraits du reranker ([1], [2], [3] ; Gemma les lit quand il répond, et ils sont aussi envoyés quand DépannIA refuse ou demande de préciser ; liste vide si la question ne nomme aucun de nos 13 modèles, car DépannIA demande alors le modèle sans montrer de source), `chunk_id`, `document_id`, `appliance`, `page`, `section`, `score` (reranker, de 0 à 1) et `content` (le chunk entier) | après la recherche et le reranking |
+| `token` | `content` : le morceau de réponse suivant | un par morceau, pendant la génération |
+| `done` | `session_id`, `ttft_ms` (premier token), `total_latency_ms` | à la fin ; l'échange vient d'être enregistré dans PostgreSQL (si l'enregistrement échoue, par exemple PostgreSQL arrêté ou tout juste redémarré, l'échec est seulement journalisé) |
+| `error` | `message` | à la place de `done`, si la réponse échoue en cours de route (le code HTTP 200 est déjà parti) |
+
+Exemple réel, raccourci, pour « My Beko DFN28R22B dishwasher shows E:02 and stops washing. What is happening? » :
+
+```text
+data: {"type":"status","message":"Searching the manuals: hybrid search, then reranking...","session_id":"b2f84574-92c0-4c84-9f82-a379167584c8"}
+
+data: {"type":"sources","citations":[{"chunk_id":"beko_dfn28r22b_39","document_id":"beko_dfn28r22b.pdf","appliance":"Beko DFN28R22B","page":34,"section":"End of programme","score":0.992,"content":"## End of programme ..."}, ...]}
+
+data: {"type":"token","content":"If"}
+
+data: {"type":"token","content":" the"}
+
+...
+
+data: {"type":"done","session_id":"b2f84574-92c0-4c84-9f82-a379167584c8","ttft_ms":1260,"total_latency_ms":2884}
+```
+
+Si le client se déconnecte (bouton Stop, Ctrl+C dans curl), le serveur ferme le moteur dès la fin de l'étape en cours : Gemma s'arrête d'écrire et rien n'est enregistré. Une réponse coupée ne se reprend pas (les événements n'ont donc pas d'`id`) : pour réessayer, le client renvoie la question, avec le même `session_id`, et reçoit une nouvelle réponse.
+
+### Lancer et tester l'API
+
+Si un PostgreSQL installé sur Windows occupe déjà le port 5432, ajouter `POSTGRES_PORT=5433` dans `.env` (voir `.env.example`), puis :
+
+```bash
+docker compose up -d
+.venv\Scripts\python -m uvicorn app.main:app --port 8000
+```
+
+Le démarrage prend environ 20 à 30 secondes (les modèles, puis Gemma) ; l'API est prête à la ligne « Application startup complete ». Ensuite, dans un autre terminal PowerShell (`curl.exe`, car `curl` y est un autre outil) :
+
+```powershell
+curl.exe -N -X POST http://127.0.0.1:8000/api/v1/chat/stream -H "Content-Type: application/json" -d '{\"prompt\": \"My Beko DFN28R22B dishwasher shows E:02 and stops washing. What is happening?\"}'
+curl.exe http://127.0.0.1:8000/health
+docker exec depannia-postgres sh -c 'psql -U $POSTGRES_USER -d $POSTGRES_DB -c ''SELECT id, session_id, left(prompt, 40) AS prompt, chunk_ids, pages, ttft_ms, latency_ms FROM chat_messages ORDER BY id DESC LIMIT 5;'''
+.venv\Scripts\python -m pytest -v
+.venv\Scripts\python -m ruff check .
+```
+
+Swagger : http://127.0.0.1:8000/docs. Les mêmes requêtes sont dans `api_tests.http`. Les tests de `tests/test_api.py` remplacent le moteur, la base et Ollama par des doublures : ils tournent en 1 à 2 secondes, sans GPU, Qdrant, PostgreSQL ni Ollama.
 
 ## Ingestion : corpus et découpage
 

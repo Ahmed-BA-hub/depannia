@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # so that "app" ca
 
 from qdrant_client import QdrantClient
 
-from app.services.rag_engine import describe, load_embedder, qdrant_filter, spot_filter
+from app.core.appliances import describe, load_embedder, qdrant_filter, spot_filter
 
 sys.stdout.reconfigure(encoding="utf-8")  # accents never crash the output
 parser = argparse.ArgumentParser(description="Search tests on the manuals")

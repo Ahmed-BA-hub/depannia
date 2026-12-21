@@ -12,7 +12,7 @@ import time
 import unicodedata
 import uuid
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from itertools import takewhile
 from pathlib import Path
 
@@ -23,11 +23,11 @@ import pymupdf
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from qdrant_client import AsyncQdrantClient, models
 
-from app.services.rag_engine import APPLIANCES, load_embedder
+from app.core.appliances import APPLIANCES, load_embedder
 
 CHUNK_SIZE = int(sys.argv[1]) if len(sys.argv) > 1 else 512
 COLLECTION = "depannia" if CHUNK_SIZE == 512 else f"depannia_{CHUNK_SIZE}"
-INGESTED_AT = datetime.now(timezone.utc).isoformat(timespec="seconds")
+INGESTED_AT = datetime.now(UTC).isoformat(timespec="seconds")
 ICON_FONTS = ("symb", "warn", "ding")  # fonts whose letters are drawn icons (Beko "ZIWARNUN", Bosch "BSHSymbPW3")
 NOT_TITLES = {"note", "notes", "notice", "warning", "caution", "danger", "important", "tip", "tips", "information",
               "info", "note/tip", "english"}  # bold labels and language tabs, not section titles
