@@ -1,6 +1,7 @@
 """Settings, read from environment variables. The real values live in .env (git-ignored); .env.example lists them.
 
-The RAG engine (app/services/rag_engine.py) reads its own three: QDRANT_URL, QDRANT_COLLECTION and LLM_MODEL.
+The RAG engine (app/services/rag_engine.py) reads its own four: QDRANT_URL, QDRANT_COLLECTION, RERANKER_URL and
+LLM_MODEL.
 """
 import os
 

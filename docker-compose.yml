@@ -41,9 +41,29 @@ services:
       start_period: 10s
     restart: unless-stopped
 
+  reranker:   # TEI (Hugging Face) serves the cross-encoder on the GPU, so the backend needs no PyTorch
+    image: ghcr.io/huggingface/text-embeddings-inference:89-1.10   # 89: for RTX 40 cards (RTX 30: 86-1.10)
+    container_name: depannia-reranker
+    command: --model-id BAAI/bge-reranker-base --tokenization-workers 4   # default: one per CPU core, 9 GB of RAM instead of 2
+    gpus: all
+    ports:
+      - "8080:80"
+    volumes:
+      - reranker_data:/data   # the model, downloaded at the first start (1.1 GB)
+    networks:
+      - backend-net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 1800s   # the first start waits for the download
+    restart: unless-stopped
+
 networks:
   backend-net:
 
 volumes:
   qdrant_data:
   postgres_data:
+  reranker_data:

@@ -9,6 +9,7 @@ class HealthResponse(BaseModel):
     status: Literal["ok", "degraded"]
     postgresql: bool = Field(description="PostgreSQL answered SELECT 1")
     qdrant: bool = Field(description="Qdrant answered a count on the collection")
-    ollama: bool = Field(description="Ollama, which serves Gemma, answered")
+    reranker: bool = Field(description="The reranker server (TEI) is healthy")
+    ollama: bool = Field(description="Ollama, which serves bge-m3 and Gemma, answered")
     engine: bool = Field(description="The RAG engine was loaded at startup, with its chunks")
     chunks: int = Field(ge=0, description="Chunks the engine loaded (792 for our 13 manuals)")

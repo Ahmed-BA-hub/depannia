@@ -19,7 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # so that "app" can be imported
 
-from app.core.appliances import describe, not_covered
+from app.core.appliances import WARM_UP, describe, not_covered
 from app.services.rag_engine import CANDIDATES, LLM_EXCERPTS, LLM_MODEL, RagEngine
 
 sys.stdout.reconfigure(encoding="utf-8")
@@ -33,7 +33,8 @@ JUDGE = os.getenv("JUDGE_MODEL", "qwen2.5:7b")
 
 
 def unload(*names):
-    """Free Ollama models left by an earlier run: Gemma must load alone, or the timings depend on what ran before."""
+    """Free the big Ollama models left by an earlier run, or the timings depend on what ran before.
+    Never bge-m3: the engine uses it for every question."""
     for name in names:
         try:
             subprocess.run(["ollama", "stop", name], capture_output=True, check=False)  # "not running" is fine
@@ -41,12 +42,13 @@ def unload(*names):
             return
 
 
-unload(JUDGE, "bge-m3", LLM_MODEL)
-print("Loading the chunks, BM25 and the reranker...")
+unload(JUDGE, LLM_MODEL)
+print("Loading the chunks and BM25, warming up bge-m3 and the reranker...")
 engine = RagEngine()
 if not args.no_answer:
-    engine.answer(golden["questions"][0]["question"])  # warm-up, not counted: we time a running system
-print(f"Ready in {engine.load_s} s · {len(engine.chunks)} chunks")
+    engine.answer(WARM_UP)  # not counted: we time a running system. Not a golden question: Gemma would have it in its cache
+    engine.retrieve(WARM_UP)  # loading Gemma pushed bge-m3 out of the GPU: load it back before the first timing
+print(f"Ready: {len(engine.chunks)} chunks")
 
 
 # ── The audit demo ───────────────────────────────────────────────────────────
@@ -162,7 +164,7 @@ def evaluate():
         edges.append({**e, "answer": out["answer"], "as_expected": out["refused"] == (e["expect"] == "clarify")})
     if not args.no_ragas:
         asyncio.run(judge(rows))
-        unload(JUDGE, "bge-m3")  # so a demo right after isn't slowed by the judge
+        unload(JUDGE)  # so a demo right after isn't slowed by the judge
     answered = [r for r in rows if not r["refused"]]
     for r in answered:
         if r["timings"]["ttft"] is not None:
@@ -203,7 +205,7 @@ def evaluate():
 
     scored = [t["best_score"] for t in traps if not not_covered(t["question"])]  # the others name no model: refused before
     print(f"\nTraps refused: {sum(t['refused'] for t in traps)}/{len(traps)} · best reranker score: weakest real question "
-          f"{min(r['best_score'] for r in rows):.3f}, strongest trap {max(scored, default=0):.3f} (refusal threshold 0.03)")
+          f"{min(r['best_score'] for r in rows):.3f}, trap on one of our models {max(scored, default=0):.3f} (threshold 0.03)")
     print(f"Edge cases as expected: {sum(e['as_expected'] for e in edges)}/{len(edges)}")
     for e in edges:
         print(f"  {e['id']} {e['expect']:7} {'OK' if e['as_expected'] else 'NOT AS EXPECTED'} · {e['question']}")

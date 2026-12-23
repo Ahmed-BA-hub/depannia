@@ -8,12 +8,12 @@ from pydantic import BaseModel, ConfigDict, Field
 EXAMPLE = "My Beko DFN28R22B dishwasher shows E:02 and stops washing. What is happening?"
 STREAM_EXAMPLE = (  # what curl -N printed for EXAMPLE, shortened: one StreamChunkDTO per "data:" line
     'data: {"type":"status","message":"Searching the manuals: hybrid search, then reranking...",'
-    '"session_id":"b2f84574-92c0-4c84-9f82-a379167584c8"}\n\n'
+    '"session_id":"27167c9b-2735-4826-beaf-5dca8d34bc6a"}\n\n'
     'data: {"type":"sources","citations":[{"chunk_id":"beko_dfn28r22b_39","document_id":"beko_dfn28r22b.pdf",'
     '"appliance":"Beko DFN28R22B","page":34,"section":"End of programme","score":0.992,"content":"## End of programme ..."}]}\n\n'
     'data: {"type":"token","content":"If"}\n\n'
     'data: {"type":"token","content":" the"}\n\n'
-    'data: {"type":"done","session_id":"b2f84574-92c0-4c84-9f82-a379167584c8","ttft_ms":1260,"total_latency_ms":2884}\n\n'
+    'data: {"type":"done","session_id":"27167c9b-2735-4826-beaf-5dca8d34bc6a","ttft_ms":644,"total_latency_ms":2129}\n\n'
 )
 
 

@@ -1,5 +1,5 @@
 """First API tests (session 4). A fake engine and a fake database replace the real ones, so the tests need no GPU,
-Qdrant, PostgreSQL or Ollama, and run in about a second.  Run:  pytest -v"""
+Qdrant, PostgreSQL or Ollama, and run in about 2 seconds.  Run:  pytest -v"""
 import json
 from unittest.mock import AsyncMock, MagicMock
 
@@ -16,7 +16,8 @@ CITATION = {"chunk_id": "beko_dfn28r22b_39", "document_id": "beko_dfn28r22b.pdf"
 
 class FakeEngine:
     """Answers like RagEngine.query_rag, from fixed pieces."""
-    collection, chunks, qdrant = "depannia", [{}] * 792, MagicMock()  # qdrant.count() simply answers
+    collection, chunks = "depannia", [{}] * 792
+    qdrant, reranker = MagicMock(), MagicMock()  # qdrant.count() and the reranker's /health simply answer
 
     async def query_rag(self, query):
         yield "retrieval", {}  # the rankings, for the scripts: the API ignores them
@@ -52,16 +53,16 @@ def test_empty_prompt_gives_422(client):
 def test_health_answers(client):
     response = client.get("/health")
     assert response.status_code == 200
-    assert response.json() == {"status": "ok", "postgresql": True, "qdrant": True, "ollama": True, "engine": True,
-                               "chunks": 792}
+    assert response.json() == {"status": "ok", "postgresql": True, "qdrant": True, "reranker": True, "ollama": True,
+                               "engine": True, "chunks": 792}
 
 
 def test_health_degraded_when_postgresql_down(client, db):
     db.execute.side_effect = ConnectionRefusedError  # the fake database now fails, like a stopped PostgreSQL
     response = client.get("/health")
     assert response.status_code == 503
-    assert response.json() == {"status": "degraded", "postgresql": False, "qdrant": True, "ollama": True, "engine": True,
-                               "chunks": 792}
+    assert response.json() == {"status": "degraded", "postgresql": False, "qdrant": True, "reranker": True, "ollama": True,
+                               "engine": True, "chunks": 792}
 
 
 def test_stream_sends_status_sources_tokens_done(client, db):

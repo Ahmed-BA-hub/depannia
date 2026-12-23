@@ -3,6 +3,7 @@ What every script shares (the 13 manuals, the model filter, bge-m3) is in app/co
 
 question -> model filter -> dense search (Qdrant, bge-m3) + word search (BM25) -> RRF fusion (k = 60)
 -> cross-encoder reranking (20 -> 5) -> Gemma 3 4B (Ollama) answers from the best 3, streamed. Each step is timed.
+The models run in their own servers, so the backend needs no PyTorch: Ollama (bge-m3, Gemma) and TEI (the reranker).
 """
 import os
 import re
@@ -13,25 +14,27 @@ from collections.abc import AsyncGenerator
 from contextlib import closing
 
 import anyio
+import httpx
 import ollama
-import torch
 from qdrant_client import QdrantClient
 from rank_bm25 import BM25Okapi
-from sentence_transformers import CrossEncoder
 
-from app.core.appliances import APPLIANCES, BRANDS, describe, load_embedder, not_covered, qdrant_filter, spot_filter
+from app.core.appliances import APPLIANCES, BRANDS, WARM_UP, describe, embed_texts, not_covered, qdrant_filter, spot_filter
 
 # ── The engine ──────────────────────────────────────────────────────────────────────────────────────────────
 QDRANT_URL = os.getenv("QDRANT_URL", "http://127.0.0.1:6333")  # not "localhost": Windows tries IPv6 first (5 s per call)
+RERANKER_URL = os.getenv("RERANKER_URL", "http://127.0.0.1:8080")  # TEI serving bge-reranker-base (docker-compose.yml)
 COLLECTION = os.getenv("QDRANT_COLLECTION", "depannia")
 LLM_MODEL = os.getenv("LLM_MODEL", "gemma3:4b")
 CANDIDATES, RRF_K, FINAL_K, LLM_EXCERPTS = 20, 60, 5, 3  # per search, RRF smoothing, kept by the reranker, read by Gemma
 # Tried 2 excerpts: faster first word, but Faithfulness fell from 0.85 to 0.78 (Gemma filled gaps), so Gemma reads 3.
-MIN_SCORE = 0.03  # best reranker score under this: refuse without Gemma (traps scored 0.009 at most, real answers 0.091+)
+MIN_SCORE = 0.03  # best reranker score under this: refuse without Gemma (trap on one of our models 0.009, real answers 0.09+)
 MIN_COVERAGE = 0.2  # share of the question its manual has, rare words weighing more: under it, ask (E1 0.18, golden 0.466+)
 # 0.2, not 0.3: on 45 new wordings of the golden questions, 0.3 wrongly asked 3 times and 0.2 never (both still ask for E1).
 CODE = r"e\d{2,3}"  # an E-code (the error codes of our manuals) once tokens() glued it: "E99" -> e99, "E:02" -> e02
-OPTIONS = {"temperature": 0, "num_ctx": 4096, "num_predict": 300}  # same answer every run; context size; answer budget
+# No random choice of words; context size; answer budget; tokens of the prompt read at a time. This last one is fixed because
+# Ollama would otherwise choose it (1,024 with Gemma alone, 512 next to bge-m3), and another size changes the wording
+OPTIONS = {"temperature": 0, "num_ctx": 4096, "num_predict": 300, "num_batch": 1024}
 REFUSAL = "The manuals don't allow me to conclude on this question."
 STOPWORDS = {"a", "an", "the", "my", "i", "is", "are", "to", "of", "in", "for", "and", "or", "it", "do", "does", "how",
              "what", "when", "where", "can", "with", "this", "that", "you", "your", "be"}
@@ -69,20 +72,15 @@ def timed(timings, step, function, *args):
 
 class RagEngine:
     def __init__(self, collection=COLLECTION):
-        """Load once: every chunk (for BM25 and the citations), the BM25 index, bge-m3 and the cross-encoder."""
+        """Load once: every chunk (for BM25 and the citations), the BM25 index, the Qdrant and reranker clients."""
         start = time.perf_counter()
         self.collection, self.qdrant = collection, QdrantClient(url=QDRANT_URL, timeout=30)
+        self.reranker = httpx.Client(base_url=RERANKER_URL, timeout=30)  # TEI answers over HTTP
         points, _ = self.qdrant.scroll(collection, limit=self.qdrant.count(collection).count or 1, with_payload=True)
         self.chunks = [{"id": str(p.id), **p.payload} for p in points]
         self.by_id = {c["id"]: c for c in self.chunks}
         self.bm25 = BM25Okapi([tokens(c["content"]) for c in self.chunks])
-        self.embedder = load_embedder()
-        self.reranker = CrossEncoder("BAAI/bge-reranker-base", max_length=512)
-        if torch.cuda.is_available():
-            getattr(self.reranker, "model", self.reranker).half()  # half precision: faster, same order
-        self.reranker.predict([("warm-up", "warm-up")])  # the first prediction is slow: done here
-        if torch.cuda.is_available():
-            torch.cuda.empty_cache()  # give back the memory of the full-size copies
+        self.retrieve(WARM_UP)  # loads bge-m3 in Ollama and makes each search step's slow first call now
         self.load_s = round(time.perf_counter() - start, 1)
 
     def retrieve(self, question):
@@ -98,7 +96,7 @@ class RagEngine:
         return {"filter": found, "dense": dense, "bm25": words, "fused": fused, "final": final, "timings": timings}
 
     def embed(self, question):
-        return self.embedder.encode(question, normalize_embeddings=True).tolist()  # same model and settings as the chunks
+        return embed_texts([question])[0]  # the same model as the chunks (scripts/ingest.py)
 
     def dense_search(self, vector, found, limit=CANDIDATES):
         """Qdrant: the 20 chunks closest in meaning (cosine), only in the manuals of the models found."""
@@ -121,11 +119,15 @@ class RagEngine:
         return sorted(fused.items(), key=lambda x: x[1], reverse=True)[:top_n]
 
     def rerank(self, question, candidates, top_k=FINAL_K):
-        """Cross-encoder: reads the question and each candidate together, scores 0-1, keeps the best 5."""
+        """Cross-encoder (bge-reranker-base, served by TEI): reads the question and each candidate together, scores 0-1,
+        keeps the best 5."""
         if not candidates:
             return []
-        scores = self.reranker.predict([(question, self.by_id[chunk_id]["content"]) for chunk_id, _ in candidates])
-        return sorted(zip([chunk_id for chunk_id, _ in candidates], map(float, scores)), key=lambda x: x[1], reverse=True)[:top_k]
+        texts = [self.by_id[chunk_id]["content"] for chunk_id, _ in candidates]
+        response = self.reranker.post("/rerank", json={"query": question, "texts": texts, "truncate": True})  # to 512 tokens
+        response.raise_for_status()
+        best = sorted(response.json(), key=lambda r: (-r["score"], r["index"]))[:top_k]  # equal scores keep the RRF order
+        return [(candidates[r["index"]][0], r["score"]) for r in best]
 
     def source(self, n, chunk_id, score):
         c = self.by_id[chunk_id]

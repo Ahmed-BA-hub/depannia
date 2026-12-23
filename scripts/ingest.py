@@ -22,8 +22,9 @@ os.environ["PYMUPDF_SUGGEST_LAYOUT_ANALYZER"] = "0"  # hide PyMuPDF's advert for
 import pymupdf
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from qdrant_client import AsyncQdrantClient, models
+from transformers import AutoTokenizer
 
-from app.core.appliances import APPLIANCES, load_embedder
+from app.core.appliances import APPLIANCES, embed_texts
 
 CHUNK_SIZE = int(sys.argv[1]) if len(sys.argv) > 1 else 512
 COLLECTION = "depannia" if CHUNK_SIZE == 512 else f"depannia_{CHUNK_SIZE}"
@@ -164,9 +165,9 @@ async def store(chunks, vectors):
 def main():
     start = time.perf_counter()
     VOCAB.update(corpus_words())
-    embedder = load_embedder()
     splitter = RecursiveCharacterTextSplitter.from_huggingface_tokenizer(  # sizes counted with bge-m3's own tokenizer
-        embedder.tokenizer, chunk_size=CHUNK_SIZE, chunk_overlap=CHUNK_SIZE // 8, separators=["\n## ", "\n\n", "\n", " ", ""])
+        AutoTokenizer.from_pretrained("BAAI/bge-m3"), chunk_size=CHUNK_SIZE, chunk_overlap=CHUNK_SIZE // 8,
+        separators=["\n## ", "\n\n", "\n", " ", ""])
     chunks, vectors, pages_read, skipped_total = [], [], 0, 0
     for source in APPLIANCES:
         sha256, pages = read_manual(source)
@@ -175,7 +176,7 @@ def main():
         doc_chunks, skipped = chunk_manual(source, sha256, pages, splitter)
         texts = [c["content"] for c in doc_chunks]
         for i in range(0, len(texts), 64):  # embeddings by batches of 64
-            vectors += embedder.encode(texts[i:i + 64], normalize_embeddings=True).tolist()
+            vectors += embed_texts(texts[i:i + 64])
         chunks, pages_read, skipped_total = chunks + doc_chunks, pages_read + len(pages), skipped_total + skipped
         print(f"{source}: {len(pages)} pages, {skipped} contents/index skipped, {len(doc_chunks)} chunks", flush=True)
     if not chunks:  # wrong folder or no readable PDF: stop before touching Qdrant

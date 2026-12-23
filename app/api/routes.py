@@ -33,11 +33,13 @@ async def is_up(check: Awaitable) -> bool:
 @router.get("/health", response_model=HealthResponse, tags=["health"],
             responses={503: {"model": HealthResponse, "description": "At least one part is down (status degraded)"}})
 async def health(request: Request, response: Response, db: Db) -> HealthResponse:
-    """Checks each part for real at every call: SELECT 1 on PostgreSQL, a count on the Qdrant collection, Ollama (which
-    serves Gemma) answering, and the engine loaded at startup. 503 when one is down, so a Docker healthcheck sees it."""
+    """Checks each part for real at every call: SELECT 1 on PostgreSQL, a count on the Qdrant collection, the reranker's
+    own health check, Ollama (which serves bge-m3 and Gemma) answering, and the engine loaded at startup.
+    503 when one is down, so a Docker healthcheck sees it."""
     rag = request.app.state.engine
     checks = {"postgresql": await is_up(db.execute(text("SELECT 1"))),
               "qdrant": await is_up(asyncio.to_thread(rag.qdrant.count, rag.collection)),  # sync clients: in a thread
+              "reranker": await is_up(asyncio.to_thread(lambda: rag.reranker.get("/health").raise_for_status())),
               "ollama": await is_up(asyncio.to_thread(ollama.ps)),
               "engine": len(rag.chunks) > 0}
     response.status_code = 200 if all(checks.values()) else 503

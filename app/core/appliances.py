@@ -1,12 +1,11 @@
-"""What every DépannIA program shares: the 13 manuals, the model filter read in the question, and bge-m3.
+"""What every DépannIA program shares: the 13 manuals, the model filter read in the question, and bge-m3 (in Ollama).
 Used by app/services/rag_engine.py, scripts/ingest.py, scripts/search_test.py and scripts/rag_hybrid_poc.py.
 """
 import re
 import unicodedata
 
-import torch
+import ollama
 from qdrant_client import models
-from sentence_transformers import SentenceTransformer
 
 # File in data/raw/ -> (brand, model, type): ingest.py writes these on every chunk
 APPLIANCES = {
@@ -77,11 +76,11 @@ def not_covered(question):
     return f"DépannIA has no {named} manual. Its {' / '.join(brands)} manuals: {', '.join(theirs)}."
 
 
-def load_embedder():
-    """bge-m3 (1,024 numbers per text), half precision when possible, its slow first call already done."""
-    model = SentenceTransformer("BAAI/bge-m3")
-    if torch.cuda.is_available():
-        model.half()  # about twice as fast, same ranking
-        torch.cuda.empty_cache()  # give back the memory of the full-size copy
-    model.encode("warm-up")
-    return model
+# Asked at startup, so no user waits for the slow first calls. Like a real question on purpose: it names one of our models,
+# and it is as long (about 25 tokens): after 5 or 14 tokens, the first user's question took 80 ms to encode instead of 30
+WARM_UP = "My Beko BDIN38540 dishwasher does not dry the dishes well. What should I check first?"
+
+
+def embed_texts(texts):
+    """The bge-m3 vector of each text (1,024 numbers, length 1), computed by Ollama, which keeps the model loaded 1 h."""
+    return ollama.embed(model="bge-m3", input=texts, keep_alive="1h").embeddings

@@ -14,23 +14,22 @@ from fastapi.responses import JSONResponse
 from app.api.routes import router
 from app.core.database import Base, db_engine
 from app.models import chat  # noqa: F401 -- explicit: create_all must see our tables (routes.py also imports them)
+from app.services.rag_engine import LLM_MODEL, OPTIONS, RagEngine
 
 logger = logging.getLogger("uvicorn.error")
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Startup: create the tables if missing, load the RAG engine once (models, BM25, Qdrant client), then Gemma.
+    """Startup: create the tables if missing, load Gemma, then the RAG engine once (chunks, BM25, clients, bge-m3).
     Shutdown: close the PostgreSQL connection pool."""
-    from app.services.rag_engine import LLM_MODEL, OPTIONS, RagEngine  # here, so the tests (fake engine) never load torch
-
     async with db_engine.begin() as connection:  # first, so a stopped PostgreSQL stops startup before the models load
         await connection.run_sync(Base.metadata.create_all)
-    app.state.engine = await asyncio.to_thread(RagEngine)  # 10-20 s of model loading in a thread: no blocking call here
-    # A one-token reply loads Gemma into the GPU now (about 10 s), with the engine's context size so Ollama never
-    # reloads it: the first question does not wait for it
+    # A one-token reply loads Gemma into the GPU now, with the engine's options so Ollama never reloads it: the first
+    # question does not wait for it. Gemma goes before bge-m3: loaded after it, Gemma would push it out of the GPU.
     await asyncio.to_thread(ollama.chat, model=LLM_MODEL, messages=[{"role": "user", "content": "Hi"}],
                             options={**OPTIONS, "num_predict": 1}, keep_alive="1h")
+    app.state.engine = await asyncio.to_thread(RagEngine)  # in a thread, like every slow call: the event loop stays free
     logger.info("DépannIA ready: %d chunks, engine loaded in %s s", len(app.state.engine.chunks), app.state.engine.load_s)
     yield
     await db_engine.dispose()

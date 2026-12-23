@@ -2,7 +2,7 @@
 # Start the API first:  uvicorn app.main:app --port 8000
 @base = http://127.0.0.1:8000
 
-### Health: PostgreSQL, Qdrant, Ollama and the RAG engine, each really checked (503 if one is down)
+### Health: PostgreSQL, Qdrant, the reranker, Ollama and the RAG engine, each really checked (503 if one is down)
 GET {{base}}/health
 
 ### Streamed question (Server-Sent Events): status, sources, tokens one by one, then done
