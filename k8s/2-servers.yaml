@@ -1,0 +1,179 @@
+# The three servers the backend needs. Each one: a disk (PVC), a Deployment and a Service.
+# Recreate: the old pod stops before the new one starts, so two servers never write on the same disk.
+
+# ── Qdrant: the chunks and their vectors ──
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: qdrant-data
+  namespace: depannia
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: qdrant
+  namespace: depannia
+spec:
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: qdrant
+  template:
+    metadata:
+      labels:
+        app: qdrant
+    spec:
+      containers:
+        - name: qdrant
+          image: qdrant/qdrant:v1.20.2
+          ports:
+            - containerPort: 6333
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 6333
+          volumeMounts:
+            - name: data
+              mountPath: /qdrant/storage
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: qdrant-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: qdrant
+  namespace: depannia
+spec:
+  selector:
+    app: qdrant
+  ports:
+    - port: 6333
+---
+# ── PostgreSQL: the conversations ──
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-data
+  namespace: depannia
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+  namespace: depannia
+spec:
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          envFrom:
+            - secretRef:
+                name: postgres-secret
+          env:
+            - name: PGDATA   # a subfolder: PostgreSQL refuses a disk that already holds something ("lost+found")
+              value: /var/lib/postgresql/data/pgdata
+          ports:
+            - containerPort: 5432
+          readinessProbe:
+            exec:
+              command: [sh, -c, 'pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"']
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: postgres-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: depannia
+spec:
+  selector:
+    app: postgres
+  ports:
+    - port: 5432
+---
+# ── TEI: the reranker ──
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: reranker-data
+  namespace: depannia
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reranker
+  namespace: depannia
+spec:
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: reranker
+  template:
+    metadata:
+      labels:
+        app: reranker
+    spec:
+      containers:
+        - name: reranker
+          image: ghcr.io/huggingface/text-embeddings-inference:89-1.10
+          args: [--model-id, BAAI/bge-reranker-base, --tokenization-workers, "4"]
+          ports:
+            - containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 80
+          resources:
+            limits:
+              nvidia.com/gpu: 1   # Kubernetes puts this pod on a machine with a free NVIDIA card
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: reranker-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: reranker
+  namespace: depannia
+spec:
+  selector:
+    app: reranker
+  ports:
+    - port: 80

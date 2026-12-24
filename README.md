@@ -10,7 +10,7 @@ Projet Fédérateur BD-BI-3 · Axe RAG hybride · Équipe : Ahmed et Achref.
 
 - **Utilisateur :** le conseiller du service après-vente d'une enseigne d'électroménager (persona : Sami), qui répond aux appels des clients ; et le client lui-même.
 - **Problème :** pour chaque appel (« my dishwasher shows E02 »), il faut trouver la notice du bon modèle parmi des centaines de PDF, puis la bonne page : environ 5 à 10 minutes par appel (estimation). Une erreur peut faire déplacer un technicien pour rien. Et chaque modèle a ses propres codes : une eau qui ne s'évacue pas s'affiche OE sur le lave-linge LG F4V309WNW, E:18 sur le Bosch WAU28460MY et E:30 / -80 sur le Bosch WGG25402GB.
-- **Solution :** DépannIA repère l'appareil dans la question (n'importe où, sans champ à remplir), cherche dans sa notice (recherche hybride : par le sens et par les mots exacts), garde les 5 meilleurs passages, en fait lire les 3 premiers au modèle et rédige la solution en 5 étapes maximum, chaque étape citant sa page. Sans appareil nommé, il cherche dans toutes les notices et dit quelle valeur vaut pour quel modèle.
+- **Solution :** DépannIA repère l'appareil dans la question (n'importe où, sans champ à remplir), cherche dans sa notice (recherche hybride : par le sens et par les mots exacts), garde les 5 meilleurs passages, en fait lire les 3 premiers au modèle et rédige la solution en 5 étapes maximum, chaque étape citant sa page. Sans modèle nommé, il ne devine pas : il demande la marque et le modèle, car les codes changent d'un appareil à l'autre.
 - **Langue :** tout est en anglais : les notices (version officielle disponible pour les 13 modèles), les questions et les réponses. Le reranker du cours, `bge-reranker-base`, ne lit que l'anglais.
 - **Garde-fou :** si la notice ne contient pas la réponse, DépannIA répond « The manuals don't allow me to conclude on this question. » au lieu d'inventer ; pour une marque dont il n'a pas la notice, il le dit.
 - **Objectifs mesurés :** Recall@5 ≥ 80 %, Faithfulness ≥ 0,85, Answer Relevance ≥ 0,80, premier mot affiché en moins de 0,8 s.
@@ -24,7 +24,7 @@ flowchart LR
   end
   subgraph P2["2. À chaque question"]
     Q["Question libre<br>site Next.js"] --> F["API FastAPI"]
-    F --> V["Filtre lu dans la question<br>modèle, sinon marque / type"]
+    F --> V["Modèle lu dans la question<br>(sinon, DépannIA le demande)"]
     V --> H["Recherche hybride<br>vecteurs + BM25, fusion RRF"]
     H --> R["Reranker bge-reranker-base (TEI)<br>20 chunks vers 5"] --> G["Gemma 3 4B (Ollama)"] --> S["Réponse en streaming SSE<br>avec les sources"]
     F --> PG[("PostgreSQL<br>historique")]
@@ -52,7 +52,8 @@ Rôles : Ahmed est Lead Data / Retrieval, Achref est Lead Backend / MLOps, et le
 - `docs/fiche_cadrage_projet.md` : fiche de cadrage
 - `docs/matrice_moscow_backlog.md` : backlog MoSCoW
 - `docs/choix_base_vectorielle.md` : choix argumenté de la base vectorielle
-- `docker-compose.yml` : lance Qdrant (base vectorielle), PostgreSQL (historique des conversations) et le reranker (TEI, sur le GPU)
+- `docker-compose.yml` : pour le développement, lance Qdrant (base vectorielle), PostgreSQL (historique des conversations) et le reranker (TEI, sur le GPU)
+- `docker-compose.prod.yml`, `Dockerfile.backend`, `frontend/Dockerfile.frontend`, `k8s/` : la production, voir « Production (séance 7) »
 - `.env.example` : modèle des variables d'environnement, à copier en `.env`
 - `requirements.txt` : bibliothèques du backend seul (image Docker, et CI, qui y ajoute les outils de test) ; `requirements-dev.txt` : celles des scripts, de l'évaluation, des tests et du linter ; `ruff.toml` : réglages du linter
 - `data/raw/` : les 13 notices PDF (en anglais) ; `data/raw/README.md` : leur catalogue et leurs sources
@@ -65,7 +66,7 @@ Rôles : Ahmed est Lead Data / Retrieval, Achref est Lead Backend / MLOps, et le
 
 ## Gabarits du cours → nos fichiers
 
-Chaque livrable part du gabarit de la séance (dossier `templates/` du cours), adapté à nos notices : les 3 scripts des gabarits, le module `app/services/rag_engine.py` demandé par la consigne de la séance 3, le backend `app/` de la séance 4, le site `frontend/` de la séance 5, puis les tests et la CI de la séance 6.
+Chaque livrable part du gabarit de la séance (dossier `templates/` du cours), adapté à nos notices : les 3 scripts des gabarits, le module `app/services/rag_engine.py` demandé par la consigne de la séance 3, le backend `app/` de la séance 4, le site `frontend/` de la séance 5, les tests et la CI de la séance 6, puis les conteneurs de la séance 7.
 
 | Gabarit du cours | Notre fichier | Ce qui change, et pourquoi |
 | :--- | :--- | :--- |
@@ -78,6 +79,7 @@ Chaque livrable part du gabarit de la séance (dossier `templates/` du cours), a
 | S4 `main.py`, `schemas.py`, `database.py`, `models.py`, `requirements.txt` | `app/main.py` + `app/api/routes.py`, `app/schemas/`, `app/core/config.py` + `app/core/database.py`, `app/models/chat.py`, `requirements.txt` | Le gabarit simule la réponse (`asyncio.sleep`) : ici le vrai moteur, par `query_rag`, dont les étapes lentes tournent dans des threads, donc rien ne bloque la boucle d'événements ; `/health` vérifie vraiment PostgreSQL, Qdrant, le reranker, Ollama et le moteur (le gabarit répond `True` en dur) ; aucun mot de passe dans le code (le gabarit en écrit un par défaut) ; les tables importées avant `create_all` (le gabarit n'importe jamais `models.py`, donc ne crée aucune table) ; citation sans limite de 500 caractères (le gabarit refuse un chunk entier) |
 | S5 `useChatStream.ts`, `ChatWindow.tsx`, `SourceDrawer.tsx`, `AnalyticsDashboard.tsx`, `package.json` | `frontend/hooks/useChatStream.ts`, `frontend/components/`, `frontend/package.json` | Mêmes composants, corrigés : `"use client"` ajouté ; adresse de l'API lue dans `NEXT_PUBLIC_API_URL` (le gabarit appelle le site lui-même) ; plus de `"default-session"` ni de `top_k`, que notre API refuse ; au plus un rendu par rafraîchissement d'écran, et les échanges terminés ne sont pas redessinés (`memo`) ; pastilles dans le texte ; changer d'onglet ne repose plus la question (`openWhenHidden`) ; TTFT et temps total sur la même horloge ; jauge sans vert ni rouge ; sans `react-markdown`, `recharts`, `clsx` ni `tailwind-merge`, inutiles ici |
 | S6 `conftest.py`, `test_rag_pipeline.py`, `test_api_endpoints.py`, `pytest.ini`, `ci.yml` | mêmes noms, dans `tests/`, à la racine et dans `.github/workflows/` | Le gabarit teste une réponse simulée et sa propre copie de la formule RRF ; ici, la vraie API et le vrai moteur, dont seuls les serveurs sont remplacés (Qdrant, TEI, Ollama, PostgreSQL) ; `top_k` refusé (422) au lieu d'être borné, car notre API n'en a pas ; pas de route `/chat/sync`, donc pas de test ; l'ordre exact des événements SSE, pas seulement leur présence ; 80 % de couverture exigés par la CI ; un seul job, pour n'installer les bibliothèques qu'une fois |
+| S7 `Dockerfile.backend`, `Dockerfile.frontend`, `docker-compose.prod.yml`, `k8s-manifests.yaml` | `Dockerfile.backend`, `frontend/Dockerfile.frontend`, `docker-compose.prod.yml`, `k8s/` | Mots de passe lus dans `.env` ou dans un Secret (le gabarit les écrit dans les fichiers) ; reranker ajouté, Ollama joint sur le PC ; seuls le site et l'API publiés, sur `127.0.0.1` ; sonde de santé du site ajoutée ; `NEXT_PUBLIC_API_URL` donnée à la compilation (le gabarit la donne au lancement, trop tard pour Next.js) ; un seul processus uvicorn : deux chargeraient deux fois le moteur, et l'API attend surtout le GPU ; ni compilateur ni `curl` dans l'image ; Kubernetes : tous les Services nommés par l'Ingress existent (il manquait celui du site), Qdrant, PostgreSQL et le reranker ajoutés avec leurs disques, et `livenessProbe` sans `/health`, pour qu'une panne de PostgreSQL ne redémarre pas l'API |
 
 Test du reranker sur une paire fixe (étape de la consigne de la séance 3), dans PowerShell, une fois le conteneur lancé (étape 4 ci-dessous) :
 
@@ -156,6 +158,8 @@ Résultat attendu : la ligne `filter: model BDIN38540`, puis les 5 passages les 
 9. Séance 4 : l'API FastAPI, voir « API backend (séance 4) » ci-dessous.
 
 10. Séance 5 : le site, voir « Site web (séance 5) » ci-dessous.
+
+11. Séance 7 : toute l'application dans des conteneurs, voir « Production (séance 7) » ci-dessous.
 
 ## Le filtre : le modèle lu dans la question
 
@@ -324,6 +328,106 @@ Résultat : 26 tests réussis en 0,19 s, couverture de `app/` 97 % (sorties comp
 - `.github/workflows/ci.yml` : à chaque push et à chaque Pull Request, GitHub relance ces contrôles sur une machine neuve. Pour que `main` n'accepte une fusion que s'ils passent : sur GitHub, Settings → Branches → règle pour `main` → « Require status checks to pass before merging » → « Ruff, Mypy and Pytest ».
 
 Le modèle n'est pas testé ici : sa réponse change d'une formulation à l'autre. Les tests vérifient ce qui est déterministe (le code) ; la qualité des réponses se mesure à part, sur les 15 questions de référence, avec Ragas (`docs/fiche_evaluation_ia.md`).
+
+## Production (séance 7)
+
+Toute l'application tourne dans des conteneurs, sauf Ollama, qui reste sur le PC avec ses modèles :
+
+```mermaid
+flowchart LR
+  B["Navigateur"] -->|"localhost:3000"| F
+  B -->|"localhost:8000, flux SSE"| A
+  subgraph C["docker-compose.prod.yml"]
+    F["frontend<br>Next.js"]
+    A["backend<br>FastAPI et moteur RAG"]
+    A --> Q[("qdrant<br>chunks et vecteurs")]
+    A --> P[("postgres<br>conversations")]
+    A --> R["reranker, GPU<br>TEI, bge-reranker-base"]
+  end
+  A --> O["Ollama sur le PC, GPU<br>Gemma 3 4B et bge-m3"]
+```
+
+### Lancer la production
+
+Ollama ouvert, `.env` rempli et les notices déjà indexées (étapes 1 à 5 de « Lancer le projet ») :
+
+```bash
+docker compose -f docker-compose.prod.yml up --build -d --wait
+docker compose -f docker-compose.prod.yml ps
+```
+
+Résultat attendu : 5 services `Up (healthy)`. Site : http://localhost:3000 ; Swagger : http://localhost:8000/docs. Les volumes sont ceux du développement : les notices restent indexées et les conversations restent enregistrées. Pour revenir au développement (jamais avec `-v`, qui effacerait ces volumes) :
+
+```bash
+docker compose -f docker-compose.prod.yml down
+docker compose up -d --wait
+```
+
+### Les images
+
+| Image | Taille | Contenu |
+| :--- | :-: | :--- |
+| `depannia-backend` (`Dockerfile.backend`) | 345 Mo | Python 3.12 slim, les bibliothèques de `requirements.txt` et `app/` |
+| `depannia-frontend` (`frontend/Dockerfile.frontend`) | 269 Mo | Node 22 alpine et le site compilé (`output: "standalone"`) |
+
+Limite du cours : 350 Mo. Tailles affichées par `docker images`, qui ajoute ici la copie compressée de l'image (Docker Desktop) ; décompressé, le backend fait 249 Mo.
+
+- **Deux étapes (multi-stage) :** la première installe et compile, la seconde ne reçoit que le résultat. `.dockerignore` ne laisse passer que `requirements.txt` et `app/` : jamais `.env`.
+- **Sans root :** les deux tournent avec l'utilisateur 10001, qui ne peut modifier ni le code ni le système du conteneur.
+- **Sondes de santé :** le backend n'est `healthy` que si `/health` répond 200, donc si PostgreSQL, Qdrant, le reranker et Ollama répondent aussi. Le site attend le backend, qui attend les trois autres (`depends_on`, `service_healthy`).
+- **Réseau :** seuls le site et l'API sont publiés, et seulement sur ce PC (`127.0.0.1`). PostgreSQL, Qdrant et le reranker ne sont joignables que par le backend.
+- **Secrets :** le mot de passe vient de `.env`, au lancement ; il n'est ni dans un fichier du dépôt, ni dans une image.
+- **`NEXT_PUBLIC_API_URL` :** écrite dans le JavaScript à la compilation. C'est l'adresse vue du navigateur, donc `http://127.0.0.1:8000`, pas `http://backend:8000`.
+
+### Si un composant tombe
+
+Vérifié en arrêtant chaque partie pendant que l'application tournait :
+
+| Partie arrêtée | `/health` | Ce que voit l'utilisateur |
+| :--- | :-: | :--- |
+| PostgreSQL | 503 | La réponse complète ; l'échange n'est pas enregistré, l'échec est dans le journal de l'API |
+| Qdrant ou le reranker | 503 | « The answer could not be completed. Please try again. », après environ 4 secondes |
+| Ollama | 503 | Le même message, tout de suite |
+| L'API | — | « No connection to the API (…). Is it running? » |
+
+Dès que la partie revient, tout remarche, sans relancer le backend.
+
+**Plusieurs questions à la fois :** Ollama écrit jusqu'à 3 réponses en même temps, les suivantes attendent leur tour. Avec 8 questions envoyées ensemble, la dernière commence après 4,4 secondes et toutes sont finies en 5,8 secondes. La limite est le GPU, pas l'API : ajouter des backends n'accélérerait pas les réponses.
+
+### Kubernetes (option d'excellence)
+
+`k8s/` décrit la même application pour un cluster (écrite et vérifiée, pas déployée) : `1-config.yaml` (namespace, ConfigMap, Secret), `2-servers.yaml` (Qdrant, PostgreSQL et le reranker, chacun avec son disque) et `3-app.yaml` (backend, frontend, autoscaling et Ingress).
+
+- **Secret :** seulement une fausse valeur dans le dépôt ; le vrai mot de passe vient de `.env` (commandes du premier lancement, en tête de `1-config.yaml`).
+- **Autoscaling (HPA) :** 2 backends au moins, pour que l'un puisse tomber ou être mis à jour sans couper le service ; jusqu'à 4 selon le processeur utilisé (seuil : 70 %). Pas davantage : tous attendent le même GPU, la vraie limite.
+- **Sondes :** si PostgreSQL tombe, Kubernetes n'envoie plus de requêtes aux backends (`readinessProbe` sur `/health`), mais ne les redémarre pas (`livenessProbe` sur le port) : ce ne serait pas eux, le problème.
+- **Ingress :** `/api` va au backend, le reste au site ; la mise en tampon de nginx est coupée, sinon les mots arriveraient tous d'un coup.
+
+Vérification, sur un cluster démarré (`--dry-run` ne crée rien) :
+
+```bash
+kubectl apply --dry-run=client -f k8s/
+```
+
+Sur un cluster neuf, Qdrant est vide : ouvrir l'accès avec `kubectl -n depannia port-forward svc/qdrant 6333`, puis lancer une fois `scripts\ingest.py`.
+
+## Checklist de la démonstration
+
+Avant le passage :
+
+- [ ] PC branché, notebooks et autres applications qui se servent du GPU fermés (Gemma, bge-m3 et le reranker occupent la carte de 8 Go).
+- [ ] Ollama ouvert, puis `docker compose -f docker-compose.prod.yml up -d --wait` ; `docker compose -f docker-compose.prod.yml ps` : 5 services `Up (healthy)`.
+- [ ] http://localhost:3000 et http://localhost:8000/docs ouverts ; une première question posée, pour vérifier.
+- [ ] Un terminal dans le dossier du projet, prêt pour `.venv\Scripts\python -m pytest -v`.
+- [ ] GitHub ouvert sur la Pull Request et l'onglet Actions (workflow vert) ; les diapositives prêtes.
+
+Pendant la démonstration :
+
+1. « How do I activate the child lock on my Beko BFLB1010W washing machine? » : le streaming, les 3 sources, puis la pastille [1] (document, page, score, texte exact du chunk) et les métriques.
+2. Une seconde question, coupée avec Stop : la réponse s'arrête net (`docker logs depannia-backend` ne montre aucune erreur, rien n'est enregistré).
+3. Les garde-fous : « My dishwasher shows E02 » (DépannIA demande le modèle), « How much does a new Beko BDIN38540 dishwasher cost? » (refus sans inventer).
+4. La persistance : la commande `psql` de « Lancer et tester l'API ».
+5. `pytest -v`, puis la Pull Request et son workflow vert.
 
 ## Ingestion : corpus et découpage
 

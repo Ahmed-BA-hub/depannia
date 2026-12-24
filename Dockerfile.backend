@@ -1,0 +1,21 @@
+# Session 7: the backend's image. FastAPI and its libraries only: Ollama and TEI serve the models.
+# From the repo root:  docker build -f Dockerfile.backend -t depannia-backend .
+
+# Stage 1: install the libraries in /install. --no-compile leaves out Python's compiled copies (.pyc, 37 MB): Python makes them
+# again in memory at each start, which takes 1 s
+FROM python:3.12-slim AS builder
+COPY requirements.txt .
+RUN pip install --no-cache-dir --no-compile --prefix=/install -r requirements.txt
+
+# Stage 2: the image we run, with the installed libraries and app/, nothing else
+FROM python:3.12-slim
+WORKDIR /backend
+COPY --from=builder /install /usr/local
+COPY app app
+# Not root: an attacker who gets into the container cannot change it
+USER 10001
+EXPOSE 8000
+# /health answers 503 when a part is down: urlopen then fails, and so does the check (this image has no curl)
+HEALTHCHECK --interval=10s --timeout=5s --start-period=120s \
+  CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

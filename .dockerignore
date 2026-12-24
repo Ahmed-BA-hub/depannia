@@ -1,0 +1,5 @@
+# What "docker build -f Dockerfile.backend ." may read: only these two. Never .env, .venv or the course folder.
+*
+!requirements.txt
+!app
+**/__pycache__

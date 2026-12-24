@@ -1,0 +1,150 @@
+# The two images we build, and the entry point of the site.
+
+# ── The backend: FastAPI ──
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: depannia
+spec:   # no "replicas": the HorizontalPodAutoscaler below chooses it
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      securityContext:
+        runAsNonRoot: true   # the image runs as user 10001: Kubernetes checks it
+      containers:
+        - name: backend
+          image: depannia-backend:latest   # built by docker-compose.prod.yml; on a real cluster, push it to a registry first
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - secretRef:
+                name: postgres-secret
+            - configMapRef:   # last, so it wins: .env may hold the POSTGRES_PORT of the development PC
+                name: backend-config
+          ports:
+            - containerPort: 8000
+          startupProbe:   # up to 5 minutes to start: the first call loads the models in Ollama
+            tcpSocket:
+              port: 8000
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:   # a part is down (/health answers 503): no traffic until it is back
+            httpGet:
+              path: /health
+              port: 8000
+            timeoutSeconds: 5
+          livenessProbe:   # not /health: restarting the backend would not repair a stopped PostgreSQL
+            tcpSocket:
+              port: 8000
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              memory: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  namespace: depannia
+spec:
+  selector:
+    app: backend
+  ports:
+    - port: 8000
+---
+# 2 backends, so one can stop without cutting the service; up to 4 when they use over 70% of the CPU they asked for (250m).
+# The cluster needs metrics-server to measure it
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: backend
+  namespace: depannia
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: backend
+  minReplicas: 2
+  maxReplicas: 4   # no more: they all wait for the same GPU (Ollama, TEI), the real limit
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+---
+# ── The frontend: Next.js ──
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  namespace: depannia
+spec:
+  selector:
+    matchLabels:
+      app: frontend
+  template:
+    metadata:
+      labels:
+        app: frontend
+    spec:
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: frontend
+          image: depannia-frontend:latest   # built with NEXT_PUBLIC_API_URL=http://depannia.local, the Ingress's address
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 3000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+  namespace: depannia
+spec:
+  selector:
+    app: frontend
+  ports:
+    - port: 3000
+---
+# ── The entry point: http://depannia.local/api goes to the backend, everything else to the frontend ──
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: depannia
+  namespace: depannia
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-buffering: "off"   # otherwise nginx holds the tokens back, and nothing streams
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: depannia.local
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: backend
+                port:
+                  number: 8000
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend
+                port:
+                  number: 3000

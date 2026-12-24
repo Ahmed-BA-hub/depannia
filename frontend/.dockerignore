@@ -1,0 +1,4 @@
+# The image installs and builds its own; .env.local is for "npm run dev" only
+node_modules
+.next
+.env.local
