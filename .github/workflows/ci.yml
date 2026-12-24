@@ -1,0 +1,26 @@
+# Session 6: checks every push and every pull request. Run the same commands on your PC before pushing (README, session 6).
+name: CI
+
+on: [push, pull_request]
+
+jobs:
+  quality:
+    name: Ruff, Mypy and Pytest # the check that main requires before a merge
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install the backend and the test tools
+        # -c: the tools' versions are read in requirements-dev.txt, without installing the rest of it
+        run: pip install -r requirements.txt -c requirements-dev.txt pytest pytest-asyncio pytest-cov ruff mypy
+      - name: Ruff (lint)
+        run: ruff check .
+      - name: Ruff (format)
+        run: ruff format --check .
+      - name: Mypy (types)
+        run: mypy app --ignore-missing-imports
+      - name: Pytest and coverage
+        run: pytest -v --cov=app --cov-report=term-missing --cov-fail-under=80

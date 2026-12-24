@@ -1,6 +1,7 @@
 """What every DépannIA program shares: the 13 manuals, the model filter read in the question, and bge-m3 (in Ollama).
 Used by app/services/rag_engine.py, scripts/ingest.py, scripts/search_test.py and scripts/rag_hybrid_poc.py.
 """
+
 import re
 import unicodedata
 
@@ -24,8 +25,12 @@ APPLIANCES = {
     "electrolux_eob2100cox.pdf": ("Electrolux", "EOB2100COX", "oven"),
 }
 BRANDS = ["Beko", "Bosch", "LG", "Samsung", "Electrolux"]
-TYPES = {"dishwasher": ["dishwasher"], "washing machine": ["washing machine", "washer"],  # type -> words people use
-         "fridge": ["fridge", "freezer", "refrigerator"], "oven": ["oven"]}
+TYPES = {
+    "dishwasher": ["dishwasher"],
+    "washing machine": ["washing machine", "washer"],  # type -> words people use
+    "fridge": ["fridge", "freezer", "refrigerator"],
+    "oven": ["oven"],
+}
 
 
 def plain(text):
@@ -68,8 +73,9 @@ def not_covered(question):
             reply += f" Its {' and '.join(types)} manuals: {', '.join(ours)}."
         return reply + " Which brand and model is your appliance?"
     named = " / ".join(brands) + (" " + " / ".join(types) if types else "")
-    ours = [f"{b} {m}" + ("" if types else f" ({t})") for b, m, t in APPLIANCES.values()
-            if b in brands and (not types or t in types)]
+    ours = [
+        f"{b} {m}" + ("" if types else f" ({t})") for b, m, t in APPLIANCES.values() if b in brands and (not types or t in types)
+    ]
     if ours:
         return f"Which model is your {named}? DépannIA has these manuals: {', '.join(ours)}."
     theirs = [f"{b} {m} ({t})" for b, m, t in APPLIANCES.values() if b in brands]

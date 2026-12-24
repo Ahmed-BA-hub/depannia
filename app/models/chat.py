@@ -1,4 +1,5 @@
 """The two tables: a conversation (chat_sessions) and its exchanges, one question and its answer (chat_messages)."""
+
 import uuid
 from datetime import datetime
 

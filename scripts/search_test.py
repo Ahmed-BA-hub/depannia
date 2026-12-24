@@ -7,6 +7,7 @@ python scripts/search_test.py --benchmark                     256- vs 512-token 
     page (right model + a listed page) in the top 5; MRR = average of 1 / rank of the first right page (0 if absent).
     Writes docs/benchmark_chunking.md.
 """
+
 import argparse
 import json
 import sys
@@ -57,21 +58,27 @@ def benchmark():
         found, reciprocal, total_ms = 0, 0.0, 0.0
         for q, vector in zip(questions, vectors):
             start = time.perf_counter()
-            hits = client.query_points(collection, query=vector, limit=5,
-                                       query_filter=qdrant_filter(spot_filter(q["question"]))).points
+            hits = client.query_points(
+                collection, query=vector, limit=5, query_filter=qdrant_filter(spot_filter(q["question"]))
+            ).points
             total_ms += (time.perf_counter() - start) * 1000
-            ranks = [r for r, h in enumerate(hits, start=1)
-                     if h.payload["model"] == q["model"] and h.payload["page"] in q["pages"]]
+            ranks = [
+                r for r, h in enumerate(hits, start=1) if h.payload["model"] == q["model"] and h.payload["page"] in q["pages"]
+            ]
             print(f"{size} tokens: rank {ranks[0] if ranks else '-'} | {q['question']}")
             found += bool(ranks)
             reciprocal += 1 / ranks[0] if ranks else 0
-        rows.append(f"| {size} tokens | {client.count(collection).count} | {found}/{n} = {found / n:.0%} | {reciprocal / n:.2f} "
-                    f"| {total_ms / n:.0f} ms |")
+        rows.append(
+            f"| {size} tokens | {client.count(collection).count} | {found}/{n} = {found / n:.0%} | {reciprocal / n:.2f} "
+            f"| {total_ms / n:.0f} ms |"
+        )
     table = "\n".join(["| Chunk size | Chunks | Recall@5 | MRR | Qdrant search |", "|---|---|---|---|---|", *rows])
     print(table)
     Path("docs/benchmark_chunking.md").write_text(
         f"# Benchmark du découpage\n\n{n} questions de référence (data/benchmark_questions.json), recherche top 5 dans la "
-        f"notice du modèle cité.\n\n{table}\n", encoding="utf-8")
+        f"notice du modèle cité.\n\n{table}\n",
+        encoding="utf-8",
+    )
 
 
 if args.benchmark:

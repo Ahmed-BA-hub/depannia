@@ -12,6 +12,9 @@ instructor==1.17.0            # Ragas's judge library; pinned, or pip falls back
 openai==3.3.0                 # pinned to match instructor; Ragas reaches the local judge through Ollama's OpenAI-compatible API
 datasets==5.2.0               # asked by the session 2 instructions, alongside ragas
 
-# Tests and code quality
+# Tests and code quality: the CI installs these five (.github/workflows/ci.yml)
 pytest==9.2.0                 # pytest -v (tests/, see pytest.ini)
-ruff==0.17.6                  # ruff check .
+pytest-asyncio==1.5.0         # runs the "async def" tests
+pytest-cov==7.1.0             # pytest --cov=app
+ruff==0.17.6                  # ruff check . and ruff format .
+mypy==2.5.0                   # mypy app --ignore-missing-imports

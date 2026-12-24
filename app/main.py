@@ -1,6 +1,7 @@
 """DépannIA API (session 4): FastAPI, Pydantic v2 DTOs, Server-Sent Events and PostgreSQL (SQLAlchemy 2.0 async).
 Run from the repo root:  uvicorn app.main:app --port 8000     Swagger: http://127.0.0.1:8000/docs
 """
+
 import asyncio
 import logging
 from contextlib import asynccontextmanager
@@ -27,26 +28,40 @@ async def lifespan(app: FastAPI):
         await connection.run_sync(Base.metadata.create_all)
     # A one-token reply loads Gemma into the GPU now, with the engine's options so Ollama never reloads it: the first
     # question does not wait for it. Gemma goes before bge-m3: loaded after it, Gemma would push it out of the GPU.
-    await asyncio.to_thread(ollama.chat, model=LLM_MODEL, messages=[{"role": "user", "content": "Hi"}],
-                            options={**OPTIONS, "num_predict": 1}, keep_alive="1h")
+    await asyncio.to_thread(
+        ollama.chat,
+        model=LLM_MODEL,
+        messages=[{"role": "user", "content": "Hi"}],
+        options={**OPTIONS, "num_predict": 1},
+        keep_alive="1h",
+    )
     app.state.engine = await asyncio.to_thread(RagEngine)  # in a thread, like every slow call: the event loop stays free
     logger.info("DépannIA ready: %d chunks, engine loaded in %s s", len(app.state.engine.chunks), app.state.engine.load_s)
     yield
     await db_engine.dispose()
 
 
-app = FastAPI(title="DépannIA API", version="1.0.0", lifespan=lifespan,
-              description="Questions about 13 household-appliance manuals, answered with cited pages and streamed (SSE).")
+app = FastAPI(
+    title="DépannIA API",
+    version="1.0.0",
+    lifespan=lifespan,
+    description="Questions about 13 household-appliance manuals, answered with cited pages and streamed (SSE).",
+)
 app.include_router(router)
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:3000"],  # only the session 5 site may call us, never "*"
-                   allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],  # only the session 5 site may call us, never "*"
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
+)
 
 
 @app.exception_handler(RequestValidationError)
 async def invalid_request(request: Request, exc: RequestValidationError) -> JSONResponse:
     """422 in FastAPI's documented shape (loc, msg, type), without echoing the request's content back."""
-    return JSONResponse(status_code=422, content={"detail": [{"loc": e["loc"], "msg": e["msg"], "type": e["type"]}
-                                                             for e in exc.errors()]})
+    return JSONResponse(
+        status_code=422, content={"detail": [{"loc": e["loc"], "msg": e["msg"], "type": e["type"]} for e in exc.errors()]}
+    )
 
 
 @app.exception_handler(Exception)

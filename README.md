@@ -1,5 +1,7 @@
 # DépannIA
 
+[![CI](https://github.com/Ahmed-BA-hub/depannia/actions/workflows/ci.yml/badge.svg)](https://github.com/Ahmed-BA-hub/depannia/actions/workflows/ci.yml)
+
 Assistant de dépannage pour les conseillers du service après-vente d'électroménager et pour les clients : il cherche dans les notices officielles des appareils (en anglais), trouve la notice du bon appareil où qu'il soit nommé dans la question, et répond en 5 étapes maximum, en anglais, avec la page de la notice citée.
 
 Projet Fédérateur BD-BI-3 · Axe RAG hybride · Équipe : Ahmed et Achref.
@@ -52,18 +54,18 @@ Rôles : Ahmed est Lead Data / Retrieval, Achref est Lead Backend / MLOps, et le
 - `docs/choix_base_vectorielle.md` : choix argumenté de la base vectorielle
 - `docker-compose.yml` : lance Qdrant (base vectorielle), PostgreSQL (historique des conversations) et le reranker (TEI, sur le GPU)
 - `.env.example` : modèle des variables d'environnement, à copier en `.env`
-- `requirements.txt` : bibliothèques du backend seul (image Docker, et CI, qui y ajoute pytest et ruff) ; `requirements-dev.txt` : celles des scripts, de l'évaluation, des tests et du linter ; `ruff.toml` : réglages du linter
+- `requirements.txt` : bibliothèques du backend seul (image Docker, et CI, qui y ajoute les outils de test) ; `requirements-dev.txt` : celles des scripts, de l'évaluation, des tests et du linter ; `ruff.toml` : réglages du linter
 - `data/raw/` : les 13 notices PDF (en anglais) ; `data/raw/README.md` : leur catalogue et leurs sources
 - `scripts/ingest.py` : ingestion de tout le corpus dans Qdrant
 - `scripts/search_test.py` : recherche de test (top 5 avec scores cosinus, filtrée sur le modèle nommé dans la question) ; avec `--benchmark` : Recall@5 et MRR pour 256 et 512 tokens sur `data/benchmark_questions.json` → `docs/benchmark_chunking.md`
 - `scripts/rag_hybrid_poc.py` : démo de l'audit 3 (top 5 avant et après reranking, temps de chaque étape, réponse) ; avec `--evaluate` : sur `data/benchmark_golden.json` (15 questions vérifiées, 3 pièges et 8 cas limites), Recall@5 et MRR, scores Ragas et latence de chaque étape face aux objectifs du cours (détail de chaque réponse dans `data/eval_results.json`) ; ces chiffres remplissent `docs/fiche_evaluation_ia.md`
 - `app/` : le backend de la séance 4 (voir « API backend (séance 4) ») ; `app/services/rag_engine.py` : le moteur RAG de la séance 3 (dense + BM25, RRF, reranker, réponse de Gemma en streaming, et `query_rag`, sa version asynchrone) ; `app/core/appliances.py` : ce que partagent le moteur et les scripts : les 13 appareils (fichier, marque, modèle, type), le modèle lu dans une question (`spot_filter`), la réponse quand il manque (`not_covered`) et les vecteurs bge-m3, demandés à Ollama (`embed_texts`)
 - `frontend/` : le site Next.js de la séance 5 (voir « Site web (séance 5) ») ; `docs/captures/` : ses captures d'écran
-- `tests/` et `pytest.ini` : les premiers tests de l'API ; `api_tests.http` : les requêtes de l'API, prêtes à envoyer
+- `tests/` et `pytest.ini` : les tests (voir « Tests et intégration continue (séance 6) ») ; `docs/rapport_tests.md` : leurs résultats ; `.github/workflows/ci.yml` : la CI ; `api_tests.http` : les requêtes de l'API, prêtes à envoyer
 
 ## Gabarits du cours → nos fichiers
 
-Chaque livrable part du gabarit de la séance (dossier `templates/` du cours), adapté à nos notices : les 3 scripts des gabarits, le module `app/services/rag_engine.py` demandé par la consigne de la séance 3, le backend `app/` de la séance 4, puis le site `frontend/` de la séance 5.
+Chaque livrable part du gabarit de la séance (dossier `templates/` du cours), adapté à nos notices : les 3 scripts des gabarits, le module `app/services/rag_engine.py` demandé par la consigne de la séance 3, le backend `app/` de la séance 4, le site `frontend/` de la séance 5, puis les tests et la CI de la séance 6.
 
 | Gabarit du cours | Notre fichier | Ce qui change, et pourquoi |
 | :--- | :--- | :--- |
@@ -75,6 +77,7 @@ Chaque livrable part du gabarit de la séance (dossier `templates/` du cours), a
 | S3 `fiche_evaluation_ia.md` | `docs/fiche_evaluation_ia.md` | Mêmes 5 sections, remplies avec les chiffres de `rag_hybrid_poc.py --evaluate` sur les 15 questions de référence, les 3 pièges et les 8 cas limites |
 | S4 `main.py`, `schemas.py`, `database.py`, `models.py`, `requirements.txt` | `app/main.py` + `app/api/routes.py`, `app/schemas/`, `app/core/config.py` + `app/core/database.py`, `app/models/chat.py`, `requirements.txt` | Le gabarit simule la réponse (`asyncio.sleep`) : ici le vrai moteur, par `query_rag`, dont les étapes lentes tournent dans des threads, donc rien ne bloque la boucle d'événements ; `/health` vérifie vraiment PostgreSQL, Qdrant, le reranker, Ollama et le moteur (le gabarit répond `True` en dur) ; aucun mot de passe dans le code (le gabarit en écrit un par défaut) ; les tables importées avant `create_all` (le gabarit n'importe jamais `models.py`, donc ne crée aucune table) ; citation sans limite de 500 caractères (le gabarit refuse un chunk entier) |
 | S5 `useChatStream.ts`, `ChatWindow.tsx`, `SourceDrawer.tsx`, `AnalyticsDashboard.tsx`, `package.json` | `frontend/hooks/useChatStream.ts`, `frontend/components/`, `frontend/package.json` | Mêmes composants, corrigés : `"use client"` ajouté ; adresse de l'API lue dans `NEXT_PUBLIC_API_URL` (le gabarit appelle le site lui-même) ; plus de `"default-session"` ni de `top_k`, que notre API refuse ; au plus un rendu par rafraîchissement d'écran, et les échanges terminés ne sont pas redessinés (`memo`) ; pastilles dans le texte ; changer d'onglet ne repose plus la question (`openWhenHidden`) ; TTFT et temps total sur la même horloge ; jauge sans vert ni rouge ; sans `react-markdown`, `recharts`, `clsx` ni `tailwind-merge`, inutiles ici |
+| S6 `conftest.py`, `test_rag_pipeline.py`, `test_api_endpoints.py`, `pytest.ini`, `ci.yml` | mêmes noms, dans `tests/`, à la racine et dans `.github/workflows/` | Le gabarit teste une réponse simulée et sa propre copie de la formule RRF ; ici, la vraie API et le vrai moteur, dont seuls les serveurs sont remplacés (Qdrant, TEI, Ollama, PostgreSQL) ; `top_k` refusé (422) au lieu d'être borné, car notre API n'en a pas ; pas de route `/chat/sync`, donc pas de test ; l'ordre exact des événements SSE, pas seulement leur présence ; 80 % de couverture exigés par la CI ; un seul job, pour n'installer les bibliothèques qu'une fois |
 
 Test du reranker sur une paire fixe (étape de la consigne de la séance 3), dans PowerShell, une fois le conteneur lancé (étape 4 ci-dessous) :
 
@@ -248,11 +251,9 @@ Le démarrage prend une dizaine de secondes (Gemma, puis bge-m3 et le moteur) ; 
 curl.exe -N -X POST http://127.0.0.1:8000/api/v1/chat/stream -H "Content-Type: application/json" -d '{\"prompt\": \"My Beko DFN28R22B dishwasher shows E:02 and stops washing. What is happening?\"}'
 curl.exe http://127.0.0.1:8000/health
 docker exec depannia-postgres sh -c 'psql -U $POSTGRES_USER -d $POSTGRES_DB -c ''SELECT id, session_id, left(prompt, 40) AS prompt, chunk_ids, pages, ttft_ms, latency_ms FROM chat_messages ORDER BY id DESC LIMIT 5;'''
-.venv\Scripts\python -m pytest -v
-.venv\Scripts\python -m ruff check .
 ```
 
-Swagger : http://127.0.0.1:8000/docs. Les mêmes requêtes sont dans `api_tests.http`. Les tests de `tests/test_api.py` remplacent le moteur, la base et Ollama par des doublures : ils tournent en 2 secondes environ, sans GPU, Qdrant, PostgreSQL ni Ollama.
+Swagger : http://127.0.0.1:8000/docs. Les mêmes requêtes sont dans `api_tests.http`.
 
 ## Site web (séance 5)
 
@@ -304,6 +305,25 @@ Puis ouvrir http://localhost:3000 exactement : c'est la seule adresse que l'API 
 ### Next.js 14 et la sécurité
 
 Next.js 14, la version des gabarits du cours, ne reçoit plus de correctifs, et `npm audit` y signale des failles, dont une critique quand le serveur tourne sur Windows (CVE-2026-75604). Deux protections : `npm run dev` ne répond qu'à ce PC (`-H localhost`), et le service d'images, dont nous ne nous servons pas, est coupé (`images.unoptimized`). Avant une mise en ligne publique, il faudrait passer à la dernière version 15.5 ou 16.
+
+## Tests et intégration continue (séance 6)
+
+```bash
+.venv\Scripts\python -m pytest -v
+.venv\Scripts\python -m pytest --cov=app --cov-report=term-missing --cov-fail-under=80
+.venv\Scripts\python -m ruff check .
+.venv\Scripts\python -m ruff format --check .
+.venv\Scripts\python -m mypy app --ignore-missing-imports
+```
+
+Résultat : 26 tests réussis en 0,19 s, couverture de `app/` 97 % (sorties complètes : `docs/rapport_tests.md`). Ni Docker, ni Ollama, ni GPU, ni réseau : l'API et le moteur testés sont les vrais, seuls les serveurs qu'ils appellent sont remplacés par des doublures (*mocks*).
+
+- `tests/conftest.py` : les doublures `mock_qdrant_client` (4 chunks inventés), `mock_cross_encoder` (l'appel à TEI) et `mock_ollama` (vecteur fixe, réponse écrite en 3 morceaux) ; `engine`, notre moteur branché dessus ; `async_client`, qui appelle l'API en mémoire (`httpx.AsyncClient` et `ASGITransport`, qui ne lance pas le lifespan : la fixture donne donc le moteur à l'API).
+- `tests/test_rag_pipeline.py` : la question refusée (422 : vide, trop courte, trop longue, `top_k`), la formule RRF calculée à la main, le filtre sur le modèle nommé, et chaque chemin du moteur : réponse normale, aucun modèle nommé, sujet absent de la notice, code inconnu, score trop bas, arrêt en cours de réponse.
+- `tests/test_api_endpoints.py` : le flux SSE (`status`, `sources`, `status`, `token`, `done`, dans cet ordre), l'enregistrement dans PostgreSQL, une panne en cours de réponse, `/health` en 200 et en 503, une erreur 500 sans détail interne.
+- `.github/workflows/ci.yml` : à chaque push et à chaque Pull Request, GitHub relance ces contrôles sur une machine neuve. Pour que `main` n'accepte une fusion que s'ils passent : sur GitHub, Settings → Branches → règle pour `main` → « Require status checks to pass before merging » → « Ruff, Mypy and Pytest ».
+
+Le modèle n'est pas testé ici : sa réponse change d'une formulation à l'autre. Les tests vérifient ce qui est déterministe (le code) ; la qualité des réponses se mesure à part, sur les 15 questions de référence, avec Ragas (`docs/fiche_evaluation_ia.md`).
 
 ## Ingestion : corpus et découpage
 

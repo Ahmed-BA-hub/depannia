@@ -1,5 +1,6 @@
 """The chat contracts (DTOs), checked by Pydantic v2: a bad request gets a 422 before our code runs, and Swagger
 (/docs) shows every field with its limits."""
+
 from typing import Literal
 from uuid import UUID
 
@@ -21,19 +22,28 @@ STREAM_EXAMPLE = (  # what curl -N printed for EXAMPLE, shortened: one StreamChu
 class QueryRequest(BaseModel):
     """What the client sends to POST /api/v1/chat/stream. No filter field: the model is read in the prompt (spot_filter),
     and both searches are then limited to its manual."""
-    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True,  # unknown fields refused; "   " counts as empty
-                              json_schema_extra={"examples": [{"prompt": EXAMPLE}]})
+
+    model_config = ConfigDict(
+        extra="forbid",
+        str_strip_whitespace=True,  # unknown fields refused; "   " counts as empty
+        json_schema_extra={"examples": [{"prompt": EXAMPLE}]},
+    )
 
     prompt: str = Field(min_length=3, max_length=1000, description="The question, about one of our 13 appliances")
-    session_id: UUID | None = Field(default=None, description="Groups this exchange with the earlier ones of the same "
-                                    "conversation in PostgreSQL (send back the session_id of the first status event or of done); "
-                                    "leave it out to start a new conversation")
+    session_id: UUID | None = Field(
+        default=None,
+        description="Groups this exchange with the earlier ones of the same "
+        "conversation in PostgreSQL (send back the session_id of the first status event or of done); "
+        "leave it out to start a new conversation",
+    )
 
 
 class CitationDTO(BaseModel):
     """One of the reranker's best 3 excerpts, numbered [1], [2] or [3] in Gemma's answer."""
-    chunk_id: str = Field(min_length=1, description="The chunk's readable id: its manual and its number in it, "
-                          "e.g. beko_dfn28r22b_39")
+
+    chunk_id: str = Field(
+        min_length=1, description="The chunk's readable id: its manual and its number in it, e.g. beko_dfn28r22b_39"
+    )
     document_id: str = Field(min_length=1, description="The manual's file, e.g. beko_dfn28r22b.pdf")
     appliance: str = Field(description="Brand and model, e.g. Beko DFN28R22B")
     page: int = Field(ge=1, description="Page in the manual")
@@ -45,10 +55,12 @@ class CitationDTO(BaseModel):
 class StreamChunkDTO(BaseModel):
     """One Server-Sent Event: its "data:" line is this object in JSON, with only the fields of its type.
     Order: status, sources, status, token (one per piece of the answer), done; or error if the answer fails midway."""
+
     type: Literal["status", "sources", "token", "done", "error"]
     message: str | None = Field(default=None, description="status, error: a sentence for the user")
-    citations: list[CitationDTO] | None = Field(default=None, description="sources: the reranker's best 3 excerpts, [1] "
-                                                "first (Gemma reads them when it answers)")
+    citations: list[CitationDTO] | None = Field(
+        default=None, description="sources: the reranker's best 3 excerpts, [1] first (Gemma reads them when it answers)"
+    )
     content: str | None = Field(default=None, description="token: the next piece of the answer")
     session_id: UUID | None = Field(default=None, description="first status, done: send it back to continue the conversation")
     ttft_ms: int | None = Field(default=None, ge=0, description="done: question -> first token, in ms")

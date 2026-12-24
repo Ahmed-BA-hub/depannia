@@ -1,5 +1,6 @@
 """PostgreSQL through SQLAlchemy 2.0 async and the asyncpg driver: one pool of connections for the whole app,
 one session per request (FastAPI Depends), and no call that blocks the event loop."""
+
 from collections.abc import AsyncIterator
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine

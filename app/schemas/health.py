@@ -1,4 +1,5 @@
 """What GET /health answers."""
+
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -6,6 +7,7 @@ from pydantic import BaseModel, Field
 
 class HealthResponse(BaseModel):
     """Every part is really checked at each call; status "degraded" (HTTP 503) when one of them is down."""
+
     status: Literal["ok", "degraded"]
     postgresql: bool = Field(description="PostgreSQL answered SELECT 1")
     qdrant: bool = Field(description="Qdrant answered a count on the collection")

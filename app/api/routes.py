@@ -1,4 +1,5 @@
 """The endpoints: GET /health and POST /api/v1/chat/stream (Server-Sent Events)."""
+
 import asyncio
 import logging
 import uuid
@@ -30,18 +31,24 @@ async def is_up(check: Awaitable) -> bool:
         return False
 
 
-@router.get("/health", response_model=HealthResponse, tags=["health"],
-            responses={503: {"model": HealthResponse, "description": "At least one part is down (status degraded)"}})
+@router.get(
+    "/health",
+    response_model=HealthResponse,
+    tags=["health"],
+    responses={503: {"model": HealthResponse, "description": "At least one part is down (status degraded)"}},
+)
 async def health(request: Request, response: Response, db: Db) -> HealthResponse:
     """Checks each part for real at every call: SELECT 1 on PostgreSQL, a count on the Qdrant collection, the reranker's
     own health check, Ollama (which serves bge-m3 and Gemma) answering, and the engine loaded at startup.
     503 when one is down, so a Docker healthcheck sees it."""
     rag = request.app.state.engine
-    checks = {"postgresql": await is_up(db.execute(text("SELECT 1"))),
-              "qdrant": await is_up(asyncio.to_thread(rag.qdrant.count, rag.collection)),  # sync clients: in a thread
-              "reranker": await is_up(asyncio.to_thread(lambda: rag.reranker.get("/health").raise_for_status())),
-              "ollama": await is_up(asyncio.to_thread(ollama.ps)),
-              "engine": len(rag.chunks) > 0}
+    checks = {
+        "postgresql": await is_up(db.execute(text("SELECT 1"))),
+        "qdrant": await is_up(asyncio.to_thread(rag.qdrant.count, rag.collection)),  # sync clients: in a thread
+        "reranker": await is_up(asyncio.to_thread(lambda: rag.reranker.get("/health").raise_for_status())),
+        "ollama": await is_up(asyncio.to_thread(ollama.ps)),
+        "engine": len(rag.chunks) > 0,
+    }
     response.status_code = 200 if all(checks.values()) else 503
     return HealthResponse(status="ok" if all(checks.values()) else "degraded", chunks=len(rag.chunks), **checks)
 
@@ -53,13 +60,23 @@ def event(**fields) -> str:
 
 class SSEResponse(EventSourceResponse):
     """sse-starlette's response with its media type on the class, where FastAPI reads it for Swagger."""
+
     media_type = "text/event-stream"
 
 
-@router.post("/api/v1/chat/stream", response_class=SSEResponse, tags=["chat"],
-             responses={200: {"model": StreamChunkDTO, "description": "Server-Sent Events: each data line is one "
-                              "StreamChunkDTO in JSON. Order: status, sources, status, token (many), done; or error.",
-                              "content": {"text/event-stream": {"schema": {"type": "object"}, "example": STREAM_EXAMPLE}}}})
+@router.post(
+    "/api/v1/chat/stream",
+    response_class=SSEResponse,
+    tags=["chat"],
+    responses={
+        200: {
+            "model": StreamChunkDTO,
+            "description": "Server-Sent Events: each data line is one "
+            "StreamChunkDTO in JSON. Order: status, sources, status, token (many), done; or error.",
+            "content": {"text/event-stream": {"schema": {"type": "object"}, "example": STREAM_EXAMPLE}},
+        }
+    },
+)
 async def chat_stream(body: QueryRequest, request: Request, db: Db) -> SSEResponse:
     """Streams the answer token by token. All the slow work runs in the engine's worker threads (query_rag), so the
     event loop keeps serving other requests; if the client leaves, the engine is closed and Gemma stops writing."""
@@ -81,8 +98,9 @@ async def chat_stream(body: QueryRequest, request: Request, db: Db) -> SSERespon
                     timings = value["timings"]
                     logger.info("Answered, engine timings in ms: %s", timings)
                     try:  # the answer is complete: a failed save is logged, and the client still gets done
-                        await save_exchange(db, session_id, body.prompt, value["answer"], citations,
-                                            timings["ttft"], timings["total"])
+                        await save_exchange(
+                            db, session_id, body.prompt, value["answer"], citations, timings["ttft"], timings["total"]
+                        )
                     except Exception:
                         logger.exception("The exchange could not be saved in PostgreSQL")
                     yield event(type="done", session_id=session_id, ttft_ms=timings["ttft"], total_latency_ms=timings["total"])

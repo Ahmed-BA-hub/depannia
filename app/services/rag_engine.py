@@ -5,6 +5,7 @@ question -> model filter -> dense search (Qdrant, bge-m3) + word search (BM25) -
 -> cross-encoder reranking (20 -> 5) -> Gemma 3 4B (Ollama) answers from the best 3, streamed. Each step is timed.
 The models run in their own servers, so the backend needs no PyTorch: Ollama (bge-m3, Gemma) and TEI (the reranker).
 """
+
 import os
 import re
 import time
@@ -36,8 +37,8 @@ CODE = r"e\d{2,3}"  # an E-code (the error codes of our manuals) once tokens() g
 # Ollama would otherwise choose it (1,024 with Gemma alone, 512 next to bge-m3), and another size changes the wording
 OPTIONS = {"temperature": 0, "num_ctx": 4096, "num_predict": 300, "num_batch": 1024}
 REFUSAL = "The manuals don't allow me to conclude on this question."
-STOPWORDS = {"a", "an", "the", "my", "i", "is", "are", "to", "of", "in", "for", "and", "or", "it", "do", "does", "how",
-             "what", "when", "where", "can", "with", "this", "that", "you", "your", "be"}
+STOPWORDS = {"a", "an", "the", "my", "i", "is", "are", "to", "of", "in", "for", "and", "or", "it", "do", "does", "how"}
+STOPWORDS |= {"what", "when", "where", "can", "with", "this", "that", "you", "your", "be"}
 # Our model and brand names pick the manual (the filter), so the BM25 word search leaves them out
 NAMES = {model.lower() for _, model, _ in APPLIANCES.values()} | {brand.lower() for brand in BRANDS}
 SYSTEM = """You are DépannIA, an assistant that helps people fix their household appliances using only excerpts from the official manuals.
@@ -131,17 +132,27 @@ class RagEngine:
 
     def source(self, n, chunk_id, score):
         c = self.by_id[chunk_id]
-        return {"n": n, "chunk_id": c["chunk_id"], "appliance": f"{c['brand']} {c['model']}", "category": c["category"],
-                "page": c["page"], "section": c["section"], "score": round(score, 3), "document_id": c["source"],
-                "content": c["content"]}
+        return {
+            "n": n,
+            "chunk_id": c["chunk_id"],
+            "appliance": f"{c['brand']} {c['model']}",
+            "category": c["category"],
+            "page": c["page"],
+            "section": c["section"],
+            "score": round(score, 3),
+            "document_id": c["source"],
+            "content": c["content"],
+        }
 
     def prompt(self, question, final):
         """The excerpts numbered from [1], each with its appliance, page and section, then the question."""
         parts = []
         for n, (chunk_id, _) in enumerate(final, start=1):
             c = self.by_id[chunk_id]
-            parts.append(f"[{n}] Notice {c['brand']} {c['model']} ({c['category']}), page {c['page']}, "
-                         f"section \"{c['section']}\":\n{c['content']}")
+            parts.append(
+                f"[{n}] Notice {c['brand']} {c['model']} ({c['category']}), page {c['page']}, "
+                f'section "{c["section"]}":\n{c["content"]}'
+            )
         return "Excerpts:\n\n" + "\n\n".join(parts) + f"\n\nQuestion: {question}"
 
     def stream(self, question):
@@ -177,8 +188,10 @@ class RagEngine:
             yield "done", {"answer": text, "refused": True, "timings": timings, "retrieval": found}
             return
         cites = " or ".join(", ".join(f"[{n}]" for n in range(1, len(used) + 1)).rsplit(", ", 1))  # "[1], [2] or [3]"
-        messages = [{"role": "system", "content": SYSTEM.format(refusal=REFUSAL, cites=cites)},
-                    {"role": "user", "content": self.prompt(question, used)}]
+        messages = [
+            {"role": "system", "content": SYSTEM.format(refusal=REFUSAL, cites=cites)},
+            {"role": "user", "content": self.prompt(question, used)},
+        ]
         pieces, first = [], None
         # closing(): if stream() is closed mid-answer (the client left), Ollama's stream is closed too, so Gemma stops
         with closing(ollama.chat(model=LLM_MODEL, messages=messages, stream=True, keep_alive="1h", options=OPTIONS)) as parts:
