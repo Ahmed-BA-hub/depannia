@@ -49,22 +49,22 @@ Filtre lu dans la question sur le bon modèle : 15/15. Bonne page parmi les 3 ex
 
 | ID Question | Question Posée | Faithfulness (Fidélité) ≥ 0.85 | Answer Relevance ≥ 0.80 | Context Recall ≥ 0.80 | Latence E2E (ms) |
 | :-: | :--- | :---: | :---: | :---: | :---: |
-| **G01** | My Beko DFN28R22B dishwasher shows E:02 and stops washing. What is hap… | 0.80 | 0.92 | 1.00 | 1 985 |
-| **G02** | How do I clean the inside of my BDIN38540 dishwasher? | 0.50 | 0.95 | 0.00 | 2 157 |
-| **G03** | What does E06 mean on my Beko BDIS35030? | 1.00 | 0.83 | 0.50 | 1 146 |
-| **G04** | How do I activate the child lock on my Beko BFLB1010W washing machine? | 1.00 | 1.00 | 1.00 | 1 207 |
-| **G05** | How do I set the end time on my Beko B5WFST6914111W so the wash finish… | 1.00 | 0.94 | 1.00 | 1 144 |
-| **G06** | The door of my Bosch WAU28460MY won't open after a power cut and the l… | 1.00 | 0.96 | 0.67 | 1 479 |
-| **G07** | My Bosch WGG25402GB shows E:30 / -80. What should I check? | 1.00 | 0.53 | 1.00 | 1 663 |
-| **G08** | How often should I clean the drain pump of my Bosch WGJ25400GB, and ho… | 1.00 | 0.75 | 1.00 | 1 758 |
-| **G09** | My LG F4V309WNW shows UE at the end of the wash, why? | 0.86 | 0.67 | 1.00 | 1 589 |
-| **G10** | How do I set the freezer temperature on my Samsung RB36T620ESA? | 0.33 | 1.00 | 1.00 | 1 324 |
-| **G11** | My Beko CNG4601DVPS fridge-freezer does not work when I switch it on | 1.00 | 0.66 | 0.80 | 1 044 |
-| **G12** | How do I set the time on my Electrolux KOD3H50BK oven? | 0.80 | 1.00 | 1.00 | 1 636 |
-| **G13** | How do I replace the lamp in my Electrolux EOB2100COX oven? | 0.83 | 1.00 | 1.00 | 2 050 |
-| **G14** | How do I turn on the child lock on my Bosch WGJ25400GB washing machine… | 0.50 | 0.81 | 1.00 | 904 |
-| **G15** | How long can I leave a dish in my Electrolux EOB2100COX oven after coo… | 1.00 | 0.84 | 1.00 | 1 051 |
-| **MOYENNE** | **Score Global du Moteur** | **0.84 / 1.00** | **0.86 / 1.00** | **0.86 / 1.00** | **1 476 ms** |
+| **G01** | My Beko DFN28R22B dishwasher shows E:02 and stops washing. What is hap… | 0.80 | 0.92 | 1.00 | 2 002 |
+| **G02** | How do I clean the inside of my BDIN38540 dishwasher? | 0.50 | 0.95 | 0.00 | 2 123 |
+| **G03** | What does E06 mean on my Beko BDIS35030? | 1.00 | 0.83 | 0.50 | 1 119 |
+| **G04** | How do I activate the child lock on my Beko BFLB1010W washing machine? | 1.00 | 1.00 | 1.00 | 1 221 |
+| **G05** | How do I set the end time on my Beko B5WFST6914111W so the wash finish… | 1.00 | 0.94 | 1.00 | 1 101 |
+| **G06** | The door of my Bosch WAU28460MY won't open after a power cut and the l… | 1.00 | 0.96 | 0.67 | 1 449 |
+| **G07** | My Bosch WGG25402GB shows E:30 / -80. What should I check? | 1.00 | 0.53 | 1.00 | 1 657 |
+| **G08** | How often should I clean the drain pump of my Bosch WGJ25400GB, and ho… | 1.00 | 0.75 | 1.00 | 1 766 |
+| **G09** | My LG F4V309WNW shows UE at the end of the wash, why? | 0.86 | 0.67 | 1.00 | 1 572 |
+| **G10** | How do I set the freezer temperature on my Samsung RB36T620ESA? | 0.33 | 1.00 | 1.00 | 1 327 |
+| **G11** | My Beko CNG4601DVPS fridge-freezer does not work when I switch it on | 1.00 | 0.66 | 0.80 | 1 016 |
+| **G12** | How do I set the time on my Electrolux KOD3H50BK oven? | 0.80 | 1.00 | 1.00 | 1 653 |
+| **G13** | How do I replace the lamp in my Electrolux EOB2100COX oven? | 0.83 | 1.00 | 1.00 | 2 039 |
+| **G14** | How do I turn on the child lock on my Bosch WGJ25400GB washing machine… | 0.50 | 0.81 | 1.00 | 916 |
+| **G15** | How long can I leave a dish in my Electrolux EOB2100COX oven after coo… | 1.00 | 0.84 | 1.00 | 1 054 |
+| **MOYENNE** | **Score Global du Moteur** | **0.84 / 1.00** | **0.86 / 1.00** | **0.86 / 1.00** | **1 468 ms** |
 
 Questions notées par le juge : Faithfulness 15/15, Answer Relevance 15/15, Context Recall 15/15 (un jugement en échec serait exclu de la moyenne). Objectif atteint : Answer Relevance oui, Context Recall oui, Faithfulness de justesse : 0.84 dans cette mesure, 0.85 en moyenne (0.847) quand les questions sont posées dans 6 ordres différents, avec des résultats de 0.80 à 0.88.
 
@@ -76,7 +76,7 @@ Pourquoi l'ordre compte : à température 0, Gemma prend toujours le mot le plus
 | :--- | :-: | :-: |
 | T1 How much does a new Beko BDIN38540 dishwasher cost? | oui (score sous le seuil) | 0.009 |
 | T2 Who won the 2022 FIFA World Cup? | oui (aucun de nos modèles nommé) | 0.002 |
-| T3 My Whirlpool washing machine shows F05, what should I do? | oui (aucun de nos modèles nommé) | 0.468 |
+| T3 My Whirlpool washing machine shows F05, what should I do? | oui (aucun de nos modèles nommé) | 0.469 |
 
 Plus petit « meilleur score » parmi les vraies questions : 0.093 (G03) ; plus grand parmi les pièges refusés par le score : 0.009 (T1). Le seuil de refus (0.03) se place entre les deux. T2 et T3 ne nomment aucun de nos 13 modèles : ils sont refusés avant, quel que soit leur score (« Which brand and model is your appliance? »).
 
@@ -101,15 +101,15 @@ Moyenne (et P95) en ms, sur le PC de démo (portable), modèles chargés, aucun 
 
 | Étape Technique du Pipeline RAG | Latence Mesurée (ms) | Seuil de Tolérance SLA (ms) | Statut |
 | :--- | :---: | :---: | :---: |
-| 1. Encodage de la requête (Bi-Encoder) | 29 (P95 35) | < 30 ms | Validé |
-| 2. Recherche Dense Qdrant (HNSW Top-20) | 11 (P95 24) | < 40 ms | Validé |
-| 3. Recherche Sparse BM25 (Top-20) | 2 (P95 2) | < 15 ms | Validé |
+| 1. Encodage de la requête (Bi-Encoder) | 30 (P95 40) | < 30 ms | À la limite |
+| 2. Recherche Dense Qdrant (HNSW Top-20) | 17 (P95 28) | < 40 ms | Validé |
+| 3. Recherche Sparse BM25 (Top-20) | 1 (P95 1) | < 15 ms | Validé |
 | 4. Fusion par Rangs RRF | 0 (P95 0) | < 5 ms | Validé |
-| 5. Reranking Cross-Encoder (Top-5) | 51 (P95 55) | < 150 ms | Validé |
-| 6. Time-to-First-Token (TTFT) LLM | 337 (P95 396) | < 600 ms | Validé |
-| **LATENCE TOTALE AVANT AFFICHAGE** | **429 (P95 479)** | **< 1 000 ms** | **CONFORME** |
+| 5. Reranking Cross-Encoder (Top-5) | 52 (P95 55) | < 150 ms | Validé |
+| 6. Time-to-First-Token (TTFT) LLM | 322 (P95 351) | < 600 ms | Validé |
+| **LATENCE TOTALE AVANT AFFICHAGE** | **421 (P95 461)** | **< 1 000 ms** | **CONFORME** |
 
-Recherche complète (étapes 1 à 5) : moyenne 92 ms, P95 108 ms (standard du cours : < 200 ms pour l'ensemble du retrieval). Réponse complète, jusqu'au dernier mot : moyenne 1 476 ms, P95 2 050 ms (objectif de la fiche de cadrage : P95 < 3 500 ms). L'étape 1 est proche de son seuil : 29 ms ici, 28 à 32 ms dans trois autres mesures du même soir. Ces temps dépendent de la charge de la machine : en novembre, avec d'autres applications ouvertes, l'étape 6 est montée à 672 ms (hors objectif).
+Recherche complète (étapes 1 à 5) : moyenne 99 ms, P95 118 ms (standard du cours : < 200 ms pour l'ensemble du retrieval). Réponse complète, jusqu'au dernier mot : moyenne 1 468 ms, P95 2 039 ms (objectif de la fiche de cadrage : P95 < 3 500 ms). L'étape 1 est à la limite de son seuil : 29,9 ms ici, mais 31 et 34 ms dans deux autres mesures de la même nuit. 12 de ces 30 ms sont le coût fixe d'un appel à Ollama ; l'ancien moteur, qui calculait les vecteurs lui-même avec PyTorch, en mettait 14 (voir la section 5). Ces temps dépendent de la charge de la machine : en novembre, avec d'autres applications ouvertes, l'étape 6 est montée à 672 ms (hors objectif).
 
 ---
 
@@ -127,7 +127,7 @@ Recherche complète (étapes 1 à 5) : moyenne 92 ms, P95 108 ms (standard du co
    - **Découpage de 512 tokens** (chevauchement de 64) : sur 10 questions de référence, Recall@5 90 % contre 80 % et MRR 0.65 contre 0.58 à 256 tokens, avec 792 chunks au lieu de 1 445 (`docs/benchmark_chunking.md`).
    - **Hybride + reranker :** MRR 0.57 (dense seul) → 0.68 (fusion RRF) → 0.80 (reranker).
    - **3 extraits lus par Gemma, pas 2 :** avec 2, le premier mot arrivait plus vite, mais Faithfulness tombait de 0.85 à 0.78 (Gemma comblait les manques).
-   - **Modèles servis à part (bge-m3 par Ollama, reranker par TEI) :** le backend se passe de PyTorch, pour une image de moins de 350 Mo en séance 7. Dans le même ordre et avec le même échauffement, les 26 réponses sont identiques, mot pour mot. Les deux versions mesurées le même soir (moyennes de G02 à G15) : encodage 26 → 30 ms (un appel à Ollama coûte environ 10 ms, même sans texte), reranker 73 → 51 ms, premier mot affiché 445 → 414 ms.
+   - **Modèles servis à part (bge-m3 par Ollama, reranker par TEI) :** le backend se passe de PyTorch, pour une image de moins de 350 Mo en séance 7. Dans le même ordre et avec le même échauffement, les 26 réponses sont identiques, mot pour mot. Les deux versions mesurées la même nuit, deux fois chacune (moyennes de G02 à G15) : encodage 14 → 32 ms (un appel à Ollama coûte environ 12 ms, même sans texte), reranker 68 → 50 ms, premier mot affiché 424 → 422 ms : ce que l'encodage perd, le reranker le regagne.
    - **Seuil de refus 0.03 :** entre le piège qui nomme un de nos modèles (T1, 0.009) et la vraie question la plus faible (G03, 0.093).
    - **Contrôle de couverture à 0.2 :** cas limites 5/8 → 8/8 ; les 15 réponses de référence et les scores Ragas sont inchangés. 0.2 plutôt que 0.3 : sur 65 nouvelles questions, 0.3 bloquait à tort 3 questions couvertes sur 45 et 0.2 aucune ; en contrepartie, 0.2 n'attrape que 3 questions non couvertes sur 20 (6 à 0.3). C'est un contrôle de mots, pas de sens : « leaks » passe, car la notice emploie ce mot.
    - **Essais abandonnés :** (a) faire demander une précision par Gemma avec une règle du prompt : Faithfulness 0.88, mais 4 vraies questions sur 15 commençaient à tort par « The manual doesn't cover this » et la question en français était refusée, donc retiré ; (b) `qwen2.5:7b` comme générateur : premier mot à 2,2 s et 9,5 s en démo, et la même contradiction (une réponse suivie de « The manual doesn't cover this »), donc Gemma 3 4B gardé.

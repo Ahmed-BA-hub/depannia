@@ -77,7 +77,7 @@ def not_covered(question):
 
 
 # Asked at startup, so no user waits for the slow first calls. Like a real question on purpose: it names one of our models,
-# and it is as long (about 25 tokens): after 5 or 14 tokens, the first user's question took 80 ms to encode instead of 30
+# and it is as long (about 25 tokens): after 5 or 14 tokens, the first user's question took 85 ms to encode instead of 32
 WARM_UP = "My Beko BDIN38540 dishwasher does not dry the dishes well. What should I check first?"
 
 
