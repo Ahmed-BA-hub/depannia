@@ -1,0 +1,95 @@
+# Session 7: the whole application in containers, except Ollama, which stays on the PC with its models.
+#   docker compose -f docker-compose.prod.yml up --build -d     then http://localhost:3000
+# Same project name and volumes as docker-compose.yml (development): the indexed manuals and the saved conversations are
+# reused, and the two stacks can never run at the same time on the same files.
+# Only the site and the API are published, and only to this PC (127.0.0.1): the backend alone talks to the other three.
+name: depannia
+
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.20.2
+    container_name: depannia-qdrant
+    volumes:
+      - qdrant_data:/qdrant/storage
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c ':> /dev/tcp/127.0.0.1/6333' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: depannia-postgres
+    environment:   # read from .env, like every password here
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  reranker:   # TEI serves the cross-encoder on the GPU
+    image: ghcr.io/huggingface/text-embeddings-inference:89-1.10   # 89: for RTX 40 cards (RTX 30: 86-1.10)
+    container_name: depannia-reranker
+    command: --model-id BAAI/bge-reranker-base --tokenization-workers 4
+    gpus: all
+    volumes:
+      - reranker_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 1800s   # the first start waits for the download of the model
+    restart: unless-stopped
+
+  backend:   # its health check (GET /health) is in Dockerfile.backend
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: depannia-backend
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_HOST: postgres   # a service's name is its address between containers
+      QDRANT_URL: http://qdrant:6333
+      RERANKER_URL: http://reranker
+      OLLAMA_HOST: http://host.docker.internal:11434   # the PC itself, seen from a container
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      qdrant:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      reranker:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:   # its health check is in frontend/Dockerfile.frontend
+    build:
+      context: frontend
+      dockerfile: Dockerfile.frontend
+      args:
+        NEXT_PUBLIC_API_URL: http://127.0.0.1:8000   # called by the browser, on the PC: not http://backend:8000
+    container_name: depannia-frontend
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  qdrant_data:
+  postgres_data:
+  reranker_data:

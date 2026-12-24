@@ -1,0 +1,20 @@
+# Everything outside the backend: the scripts (ingestion, search, evaluation), the tests and linting.
+-r requirements.txt
+
+# Sessions 1-2: ingestion
+pymupdf==2.1
+langchain-text-splitters==1.2.0
+transformers==5.24.1          # only bge-m3's tokenizer, to count the chunks' tokens (no PyTorch needed)
+
+# Session 3: evaluation
+ragas==0.4.4                  # Faithfulness, Answer Relevancy, Context Recall
+instructor==1.17.0            # Ragas's judge library; pinned, or pip falls back to a 2024 version
+openai==3.3.0                 # pinned to match instructor; Ragas reaches the local judge through Ollama's OpenAI-compatible API
+datasets==5.2.0               # asked by the session 2 instructions, alongside ragas
+
+# Tests and code quality: the CI installs these five (.github/workflows/ci.yml)
+pytest==9.2.0                 # pytest -v (tests/, see pytest.ini)
+pytest-asyncio==1.5.0         # runs the "async def" tests
+pytest-cov==7.1.0             # pytest --cov=app
+ruff==0.17.6                  # ruff check . and ruff format .
+mypy==2.5.0                   # mypy app --ignore-missing-imports

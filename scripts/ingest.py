@@ -3,6 +3,7 @@
 Run from the repo folder:  python scripts/ingest.py       512 tokens, collection "depannia"
                            python scripts/ingest.py 256   256 tokens, collection "depannia_256" (benchmark)
 """
+
 import asyncio
 import hashlib
 import os
@@ -12,7 +13,7 @@ import time
 import unicodedata
 import uuid
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from itertools import takewhile
 from pathlib import Path
 
@@ -22,15 +23,29 @@ os.environ["PYMUPDF_SUGGEST_LAYOUT_ANALYZER"] = "0"  # hide PyMuPDF's advert for
 import pymupdf
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from qdrant_client import AsyncQdrantClient, models
+from transformers import AutoTokenizer
 
-from app.services.rag_engine import APPLIANCES, load_embedder
+from app.core.appliances import APPLIANCES, embed_texts
 
 CHUNK_SIZE = int(sys.argv[1]) if len(sys.argv) > 1 else 512
 COLLECTION = "depannia" if CHUNK_SIZE == 512 else f"depannia_{CHUNK_SIZE}"
-INGESTED_AT = datetime.now(timezone.utc).isoformat(timespec="seconds")
+INGESTED_AT = datetime.now(UTC).isoformat(timespec="seconds")
 ICON_FONTS = ("symb", "warn", "ding")  # fonts whose letters are drawn icons (Beko "ZIWARNUN", Bosch "BSHSymbPW3")
-NOT_TITLES = {"note", "notes", "notice", "warning", "caution", "danger", "important", "tip", "tips", "information",
-              "info", "note/tip", "english"}  # bold labels and language tabs, not section titles
+NOT_TITLES = {
+    "note",
+    "notes",
+    "notice",
+    "warning",
+    "caution",
+    "danger",
+    "important",
+    "tip",
+    "tips",
+    "information",
+    "info",
+    "note/tip",
+    "english",
+}  # bold labels and language tabs, not section titles
 LABEL = re.compile(r"(note|notes|notice|warning|caution|danger|tip)\s*[!:]", re.IGNORECASE)  # "Caution! Damage..."
 LEADER = re.compile(r"\.{4,}|(\. ){3,}")  # contents line: "Troubleshooting ........ 43"
 PAGE_REF = re.compile(r"….{0,12}$|,\s?\d{1,3}(,\s?\d{1,3})*$|\b(p\.|page)\s?\d+$", re.IGNORECASE)  # index: "Maintenance, 33"
@@ -55,8 +70,9 @@ def clean(text):
     only if the whole word exists in the manuals ('main-|tenance' -> 'maintenance', 'after-sales' stays)."""
     text = unicodedata.normalize("NFKC", text.translate(ODD))
     text = re.sub("[\u2060\u200b\xad\ue000-\uf8ff\ufffd]", "", text)
-    text = re.sub(r"(\w+)[-\u2010][ \t]*\n[ \t]*(\w+)",
-                  lambda m: m[1] + m[2] if (m[1] + m[2]).lower() in VOCAB else f"{m[1]}-{m[2]}", text)
+    text = re.sub(
+        r"(\w+)[-\u2010][ \t]*\n[ \t]*(\w+)", lambda m: m[1] + m[2] if (m[1] + m[2]).lower() in VOCAB else f"{m[1]}-{m[2]}", text
+    )
     return re.sub(r"[ \t]+", " ", text).strip()
 
 
@@ -103,8 +119,14 @@ def read_page(page, running):
             continue
         flat = " ".join(text.split())
         bold_or_big = all(s["flags"] & 16 or "bold" in s["font"].lower() or s["size"] >= body + 1.5 for s in spans)
-        if (bold_or_big and len(flat) <= 80 and sum(c.isalpha() for c in flat) >= 4
-                and flat.lower().strip(" :!") not in NOT_TITLES and not LABEL.match(flat) and not flat.startswith("www")):
+        if (
+            bold_or_big
+            and len(flat) <= 80
+            and sum(c.isalpha() for c in flat) >= 4
+            and flat.lower().strip(" :!") not in NOT_TITLES
+            and not LABEL.match(flat)
+            and not flat.startswith("www")
+        ):
             text = "## " + " ".join(clean(text).split())
         items.append((b["bbox"], text))
     items.sort(key=lambda item: (item[0][0] > page.rect.width / 2, item[0][1]))
@@ -134,11 +156,26 @@ def chunk_manual(source, sha256, pages, splitter):
             skipped += 1
             continue
         for piece in splitter.split_text(text):
-            lead = [line[3:] for line in takewhile(lambda line: line.startswith("## "),
-                                                   (line for line in piece.splitlines() if line.strip()))]
-            chunks.append({"doc_id": doc_id, "chunk_id": f"{doc_id}_{len(chunks)}", "title": f"Notice {brand} {model}",
-                           "source": source, "sha256": sha256, "page": page_number, "section": lead[-1] if lead else section,
-                           "category": category, "brand": brand, "model": model, "date": INGESTED_AT, "content": piece})
+            lead = [
+                line[3:]
+                for line in takewhile(lambda line: line.startswith("## "), (line for line in piece.splitlines() if line.strip()))
+            ]
+            chunks.append(
+                {
+                    "doc_id": doc_id,
+                    "chunk_id": f"{doc_id}_{len(chunks)}",
+                    "title": f"Notice {brand} {model}",
+                    "source": source,
+                    "sha256": sha256,
+                    "page": page_number,
+                    "section": lead[-1] if lead else section,
+                    "category": category,
+                    "brand": brand,
+                    "model": model,
+                    "date": INGESTED_AT,
+                    "content": piece,
+                }
+            )
             titles = re.findall(r"^## (.+)$", piece, flags=re.MULTILINE)
             section = titles[-1] if titles else section
     return chunks, skipped
@@ -151,12 +188,18 @@ async def store(chunks, vectors):
     client = AsyncQdrantClient(url="http://127.0.0.1:6333", timeout=60)  # not "localhost": Windows tries IPv6 first
     if await client.collection_exists(COLLECTION):
         await client.delete_collection(COLLECTION)
-    await client.create_collection(COLLECTION, vectors_config=models.VectorParams(size=1024, distance=models.Distance.COSINE),
-                                   hnsw_config=models.HnswConfigDiff(m=16, ef_construct=100), on_disk_payload=True)
+    await client.create_collection(
+        COLLECTION,
+        vectors_config=models.VectorParams(size=1024, distance=models.Distance.COSINE),
+        hnsw_config=models.HnswConfigDiff(m=16, ef_construct=100),
+        on_disk_payload=True,
+    )
     await client.create_payload_index(COLLECTION, "model", field_schema="keyword")  # the search filters on it
-    points = [models.PointStruct(id=str(uuid.uuid5(uuid.NAMESPACE_URL, c["chunk_id"])), vector=v, payload=c)
-              for c, v in zip(chunks, vectors)]
-    await asyncio.gather(*(client.upsert(COLLECTION, points[i:i + 64]) for i in range(0, len(points), 64)))
+    points = [
+        models.PointStruct(id=str(uuid.uuid5(uuid.NAMESPACE_URL, c["chunk_id"])), vector=v, payload=c)
+        for c, v in zip(chunks, vectors)
+    ]
+    await asyncio.gather(*(client.upsert(COLLECTION, points[i : i + 64]) for i in range(0, len(points), 64)))
     print((await client.count(COLLECTION)).count, "points stored in", COLLECTION)
     await client.close()
 
@@ -164,9 +207,12 @@ async def store(chunks, vectors):
 def main():
     start = time.perf_counter()
     VOCAB.update(corpus_words())
-    embedder = load_embedder()
     splitter = RecursiveCharacterTextSplitter.from_huggingface_tokenizer(  # sizes counted with bge-m3's own tokenizer
-        embedder.tokenizer, chunk_size=CHUNK_SIZE, chunk_overlap=CHUNK_SIZE // 8, separators=["\n## ", "\n\n", "\n", " ", ""])
+        AutoTokenizer.from_pretrained("BAAI/bge-m3"),
+        chunk_size=CHUNK_SIZE,
+        chunk_overlap=CHUNK_SIZE // 8,
+        separators=["\n## ", "\n\n", "\n", " ", ""],
+    )
     chunks, vectors, pages_read, skipped_total = [], [], 0, 0
     for source in APPLIANCES:
         sha256, pages = read_manual(source)
@@ -175,7 +221,7 @@ def main():
         doc_chunks, skipped = chunk_manual(source, sha256, pages, splitter)
         texts = [c["content"] for c in doc_chunks]
         for i in range(0, len(texts), 64):  # embeddings by batches of 64
-            vectors += embedder.encode(texts[i:i + 64], normalize_embeddings=True).tolist()
+            vectors += embed_texts(texts[i : i + 64])
         chunks, pages_read, skipped_total = chunks + doc_chunks, pages_read + len(pages), skipped_total + skipped
         print(f"{source}: {len(pages)} pages, {skipped} contents/index skipped, {len(doc_chunks)} chunks", flush=True)
     if not chunks:  # wrong folder or no readable PDF: stop before touching Qdrant

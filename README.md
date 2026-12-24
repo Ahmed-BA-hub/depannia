@@ -1,5 +1,7 @@
 # DépannIA
 
+[![CI](https://github.com/Ahmed-BA-hub/depannia/actions/workflows/ci.yml/badge.svg)](https://github.com/Ahmed-BA-hub/depannia/actions/workflows/ci.yml)
+
 Assistant de dépannage pour les conseillers du service après-vente d'électroménager et pour les clients : il cherche dans les notices officielles des appareils (en anglais), trouve la notice du bon appareil où qu'il soit nommé dans la question, et répond en 5 étapes maximum, en anglais, avec la page de la notice citée.
 
 Projet Fédérateur BD-BI-3 · Axe RAG hybride · Équipe : Ahmed et Achref.
@@ -8,23 +10,23 @@ Projet Fédérateur BD-BI-3 · Axe RAG hybride · Équipe : Ahmed et Achref.
 
 - **Utilisateur :** le conseiller du service après-vente d'une enseigne d'électroménager (persona : Sami), qui répond aux appels des clients ; et le client lui-même.
 - **Problème :** pour chaque appel (« my dishwasher shows E02 »), il faut trouver la notice du bon modèle parmi des centaines de PDF, puis la bonne page : environ 5 à 10 minutes par appel (estimation). Une erreur peut faire déplacer un technicien pour rien. Et chaque modèle a ses propres codes : une eau qui ne s'évacue pas s'affiche OE sur le lave-linge LG F4V309WNW, E:18 sur le Bosch WAU28460MY et E:30 / -80 sur le Bosch WGG25402GB.
-- **Solution :** DépannIA repère l'appareil dans la question (n'importe où, sans champ à remplir), cherche dans sa notice (recherche hybride : par le sens et par les mots exacts), garde les 5 meilleurs passages, en fait lire les 3 premiers au modèle et rédige la solution en 5 étapes maximum, chaque étape citant sa page. Sans appareil nommé, il cherche dans toutes les notices et dit quelle valeur vaut pour quel modèle.
-- **Langue :** tout est en anglais : les notices (version officielle disponible pour les 13 modèles), les questions et les réponses. Le reranker du cours, `bge-reranker-base`, ne lit que l'anglais.
+- **Solution :** DépannIA repère l'appareil dans la question (n'importe où, sans champ à remplir), cherche dans sa notice (recherche hybride : par le sens et par les mots exacts), garde les 5 meilleurs passages, en fait lire les 3 premiers au modèle et rédige la solution en 5 étapes maximum, chaque étape citant sa page. Sans modèle nommé, il ne devine pas : il demande la marque et le modèle, car les codes changent d'un appareil à l'autre.
+- **Langue :** tout est en anglais : les notices (version officielle disponible pour les 13 modèles), les questions et les réponses. Le reranker du cours, `bge-reranker-base`, est fait pour l'anglais et le chinois : une question en français peut être refusée, sauf si elle cite un code E de la notice (« E06 »).
 - **Garde-fou :** si la notice ne contient pas la réponse, DépannIA répond « The manuals don't allow me to conclude on this question. » au lieu d'inventer ; pour une marque dont il n'a pas la notice, il le dit.
-- **Objectifs mesurés :** Recall@5 ≥ 80 %, Faithfulness ≥ 0,85, Answer Relevance ≥ 0,80, premier mot affiché en moins de 0,8 s.
+- **Objectifs :** Recall@5 ≥ 80 %, Faithfulness ≥ 0,85, Answer Relevance ≥ 0,80, premier mot affiché en moins de 0,8 s. Tous atteints sauf Faithfulness, de très peu (0,84) : résultats dans `docs/fiche_evaluation_ia.md`.
 
 ## Schéma d'architecture
 
 ```mermaid
 flowchart LR
   subgraph P1["1. Préparation, une seule fois"]
-    A["13 notices PDF<br>data/raw"] --> B["Lecture en colonnes, nettoyage<br>chunks de 512 tokens"] --> C["Vecteurs bge-m3<br>1024 dimensions"] --> D[("Qdrant")]
+    A["13 notices PDF<br>data/raw"] --> B["Lecture en colonnes, nettoyage<br>chunks de 512 tokens"] --> C["Vecteurs bge-m3 (Ollama)<br>1024 dimensions"] --> D[("Qdrant")]
   end
   subgraph P2["2. À chaque question"]
     Q["Question libre<br>site Next.js"] --> F["API FastAPI"]
-    F --> V["Filtre lu dans la question<br>modèle, sinon marque / type"]
+    F --> V["Modèle lu dans la question<br>(sinon, DépannIA le demande)"]
     V --> H["Recherche hybride<br>vecteurs + BM25, fusion RRF"]
-    H --> R["Reranker bge-reranker-base<br>20 chunks vers 5"] --> G["Gemma 3 4B via Ollama"] --> S["Réponse en streaming SSE<br>avec les sources"]
+    H --> R["Reranker bge-reranker-base (TEI)<br>20 chunks vers 5"] --> G["Gemma 3 4B (Ollama)"] --> S["Réponse en streaming SSE<br>avec les sources"]
     F --> PG[("PostgreSQL<br>historique")]
   end
   D --> H
@@ -50,39 +52,46 @@ Rôles : Ahmed est Lead Data / Retrieval, Achref est Lead Backend / MLOps, et le
 - `docs/fiche_cadrage_projet.md` : fiche de cadrage
 - `docs/matrice_moscow_backlog.md` : backlog MoSCoW
 - `docs/choix_base_vectorielle.md` : choix argumenté de la base vectorielle
-- `docker-compose.yml` : lance Qdrant (base vectorielle) et PostgreSQL (historique des conversations)
+- `docker-compose.yml` : pour le développement, lance Qdrant (base vectorielle), PostgreSQL (historique des conversations) et le reranker (TEI, sur le GPU)
+- `docker-compose.prod.yml`, `Dockerfile.backend`, `frontend/Dockerfile.frontend`, `k8s/` : la production, voir « Production (séance 7) »
 - `.env.example` : modèle des variables d'environnement, à copier en `.env`
-- `requirements.txt` : bibliothèques Python ; `ruff.toml` : réglages du linter
+- `requirements.txt` : bibliothèques du backend seul (image Docker, et CI, qui y ajoute les outils de test) ; `requirements-dev.txt` : celles des scripts, de l'évaluation, des tests et du linter ; `ruff.toml` : réglages du linter
 - `data/raw/` : les 13 notices PDF (en anglais) ; `data/raw/README.md` : leur catalogue et leurs sources
 - `scripts/ingest.py` : ingestion de tout le corpus dans Qdrant
 - `scripts/search_test.py` : recherche de test (top 5 avec scores cosinus, filtrée sur le modèle nommé dans la question) ; avec `--benchmark` : Recall@5 et MRR pour 256 et 512 tokens sur `data/benchmark_questions.json` → `docs/benchmark_chunking.md`
 - `scripts/rag_hybrid_poc.py` : démo de l'audit 3 (top 5 avant et après reranking, temps de chaque étape, réponse) ; avec `--evaluate` : sur `data/benchmark_golden.json` (15 questions vérifiées, 3 pièges et 8 cas limites), Recall@5 et MRR, scores Ragas et latence de chaque étape face aux objectifs du cours (détail de chaque réponse dans `data/eval_results.json`) ; ces chiffres remplissent `docs/fiche_evaluation_ia.md`
-- `app/services/rag_engine.py` : le moteur RAG de la séance 3 (dense + BM25, RRF, reranker, réponse de Gemma en streaming), et ce que partagent les scripts : les 13 appareils (fichier, marque, modèle, type), le modèle lu dans une question (`spot_filter`), la réponse quand il manque (`not_covered`) et le chargement de bge-m3
+- `app/` : le backend de la séance 4 (voir « API backend (séance 4) ») ; `app/services/rag_engine.py` : le moteur RAG de la séance 3 (dense + BM25, RRF, reranker, réponse de Gemma en streaming, et `query_rag`, sa version asynchrone) ; `app/core/appliances.py` : ce que partagent le moteur et les scripts : les 13 appareils (fichier, marque, modèle, type), le modèle lu dans une question (`spot_filter`), la réponse quand il manque (`not_covered`) et les vecteurs bge-m3, demandés à Ollama (`embed_texts`)
+- `frontend/` : le site Next.js de la séance 5 (voir « Site web (séance 5) ») ; `docs/captures/` : ses captures d'écran
+- `tests/` et `pytest.ini` : les tests (voir « Tests et intégration continue (séance 6) ») ; `docs/rapport_tests.md` : leurs résultats ; `.github/workflows/ci.yml` : la CI ; `api_tests.http` : les requêtes de l'API, prêtes à envoyer
 
 ## Gabarits du cours → nos fichiers
 
-Chaque livrable part du gabarit de la séance (dossier `templates/` du cours), adapté à nos notices. Le code tient en 4 fichiers : les 3 scripts des gabarits et le module `app/services/rag_engine.py` demandé par la consigne de la séance 3.
+Chaque livrable part du gabarit de la séance (dossier `templates/` du cours), adapté à nos notices : les 3 scripts des gabarits, le module `app/services/rag_engine.py` demandé par la consigne de la séance 3, le backend `app/` de la séance 4, le site `frontend/` de la séance 5, les tests et la CI de la séance 6, puis les conteneurs de la séance 7.
 
 | Gabarit du cours | Notre fichier | Ce qui change, et pourquoi |
 | :--- | :--- | :--- |
 | S1 `fiche_cadrage_projet.md`, `matrice_moscow_backlog.md` | mêmes noms, dans `docs/` | Remplis pour DépannIA ; Kubernetes passe en Should (le syllabus l'impose), Redis en Could (modèle local, pas de coût d'appel) |
-| S2 `docker-compose.yml`, `.env.example` | mêmes noms | Qdrant v1.20 (la v1.9 du gabarit est trop ancienne pour le client Python actuel) ; aucun mot de passe par défaut dans le fichier |
-| S2 `ingest_template.py` | `scripts/ingest.py` | Le gabarit ne lit que .txt, .md et .json : ajout de la lecture des PDF (colonnes, tableaux, en-têtes retirés) ; découpage 512/64 et payload demandés par la consigne ; bge-m3 chargé avec `SentenceTransformer`, comme le gabarit (`encode(..., normalize_embeddings=True)`), en demi-précision ; lots de 64 envoyés en asynchrone |
+| S2 `docker-compose.yml`, `.env.example` | mêmes noms | Qdrant v1.20 (la v1.9 du gabarit est trop ancienne pour le client Python actuel) ; aucun mot de passe par défaut dans le fichier ; le reranker, servi par TEI sur le GPU |
+| S2 `ingest_template.py` | `scripts/ingest.py` | Le gabarit ne lit que .txt, .md et .json : ajout de la lecture des PDF (colonnes, tableaux, en-têtes retirés) ; découpage 512/64 et payload demandés par la consigne ; bge-m3 servi par Ollama (`ollama.embed`), avec les mêmes vecteurs que `SentenceTransformer` à l'arrondi près (cosinus ≥ 0,9996 sur les 792 chunks), pour que PyTorch n'entre pas dans l'image du backend (séance 7, moins de 350 Mo) ; lots de 64 envoyés en asynchrone |
 | S2 `search_test_template.py` | `scripts/search_test.py` | Top 5 avec filtre sur le modèle, champ du payload (demandé par la consigne), `query_points` (l'ancien `client.search` n'existe plus) ; `--benchmark` : le rapport 256 / 512 tokens demandé avant la séance 3 |
-| S3 `rag_hybrid_poc.py` | `app/services/rag_engine.py` + `scripts/rag_hybrid_poc.py` | Mêmes étapes et mêmes méthodes (`dense_search`, `sparse_search` avec `rank_bm25`, `reciprocal_rank_fusion`, `rerank`) ; même filtre de champs pour les deux recherches ; réponse de Gemma en streaming ; `--evaluate` : l'évaluation sur les 15 questions de référence ; la version asynchrone pour FastAPI viendra en séance 4 |
+| S3 `rag_hybrid_poc.py` | `app/services/rag_engine.py` + `scripts/rag_hybrid_poc.py` | Mêmes étapes et mêmes méthodes (`dense_search`, `sparse_search` avec `rank_bm25`, `reciprocal_rank_fusion`, `rerank`) ; même filtre de champs pour les deux recherches ; réponse de Gemma en streaming ; même cross-encoder, mais servi par TEI au lieu d'être chargé avec `CrossEncoder` ; `--evaluate` : l'évaluation sur les 15 questions de référence ; `query_rag`, la version asynchrone, sert l'API de la séance 4 |
 | S3 `fiche_evaluation_ia.md` | `docs/fiche_evaluation_ia.md` | Mêmes 5 sections, remplies avec les chiffres de `rag_hybrid_poc.py --evaluate` sur les 15 questions de référence, les 3 pièges et les 8 cas limites |
+| S4 `main.py`, `schemas.py`, `database.py`, `models.py`, `requirements.txt` | `app/main.py` + `app/api/routes.py`, `app/schemas/`, `app/core/config.py` + `app/core/database.py`, `app/models/chat.py`, `requirements.txt` | Le gabarit simule la réponse (`asyncio.sleep`) : ici le vrai moteur, par `query_rag`, dont les étapes lentes tournent dans des threads, donc rien ne bloque la boucle d'événements ; `/health` vérifie vraiment PostgreSQL, Qdrant, le reranker, Ollama et le moteur (le gabarit répond `True` en dur) ; aucun mot de passe dans le code (le gabarit en écrit un par défaut) ; les tables importées avant `create_all` (le gabarit n'importe jamais `models.py`, donc ne crée aucune table) ; citation sans limite de 500 caractères (le gabarit refuse un chunk entier) |
+| S5 `useChatStream.ts`, `ChatWindow.tsx`, `SourceDrawer.tsx`, `AnalyticsDashboard.tsx`, `package.json` | `frontend/hooks/useChatStream.ts`, `frontend/components/`, `frontend/package.json` | Mêmes composants, corrigés : `"use client"` ajouté ; adresse de l'API lue dans `NEXT_PUBLIC_API_URL` (le gabarit appelle le site lui-même) ; plus de `"default-session"` ni de `top_k`, que notre API refuse ; au plus un rendu par rafraîchissement d'écran, et les échanges terminés ne sont pas redessinés (`memo`) ; pastilles dans le texte ; changer d'onglet ne repose plus la question (`openWhenHidden`) ; TTFT et temps total sur la même horloge ; jauge sans vert ni rouge ; sans `react-markdown`, `recharts`, `clsx` ni `tailwind-merge`, inutiles ici |
+| S6 `conftest.py`, `test_rag_pipeline.py`, `test_api_endpoints.py`, `pytest.ini`, `ci.yml` | mêmes noms, dans `tests/`, à la racine et dans `.github/workflows/` | Le gabarit teste une réponse simulée et sa propre copie de la formule RRF ; ici, la vraie API et le vrai moteur, dont seuls les serveurs sont remplacés (Qdrant, TEI, Ollama, PostgreSQL) ; `top_k` refusé (422) au lieu d'être borné, car notre API n'en a pas ; pas de route `/chat/sync`, donc pas de test ; l'ordre exact des événements SSE, pas seulement leur présence ; 80 % de couverture exigés par la CI ; un seul job, pour n'installer les bibliothèques qu'une fois |
+| S7 `Dockerfile.backend`, `Dockerfile.frontend`, `docker-compose.prod.yml`, `k8s-manifests.yaml` | `Dockerfile.backend`, `frontend/Dockerfile.frontend`, `docker-compose.prod.yml`, `k8s/` | Mots de passe lus dans `.env` ou dans un Secret (le gabarit les écrit dans les fichiers) ; reranker ajouté, Ollama joint sur le PC ; seuls le site et l'API publiés, sur `127.0.0.1` ; sonde de santé du site ajoutée ; `NEXT_PUBLIC_API_URL` donnée à la compilation (le gabarit la donne au lancement, trop tard pour Next.js) ; un seul processus uvicorn : deux chargeraient deux fois le moteur, et l'API attend surtout le GPU ; ni compilateur ni `curl` dans l'image ; Kubernetes : tous les Services nommés par l'Ingress existent (il manquait celui du site), Qdrant et PostgreSQL ajoutés en StatefulSets, comme le demande la fiche de cadrage, et le reranker, chacun avec son disque, et `livenessProbe` sans `/health`, pour qu'une panne de PostgreSQL ne redémarre pas l'API |
 
-Test du reranker sur une paire fixe (étape de la consigne de la séance 3, télécharge aussi le modèle) :
+Test du reranker sur une paire fixe (étape de la consigne de la séance 3), dans PowerShell, une fois le conteneur lancé (étape 4 ci-dessous) :
 
-```bash
-.venv\Scripts\python -c "from sentence_transformers import CrossEncoder; m = CrossEncoder('BAAI/bge-reranker-base'); print(m.predict([('My dishwasher shows E02', 'E02: water outage error, check the water supply.'), ('My dishwasher shows E02', 'How to replace the oven lamp.')]))"
+```powershell
+curl.exe -X POST http://127.0.0.1:8080/rerank -H "Content-Type: application/json" -d '{\"query\": \"My dishwasher shows E02\", \"texts\": [\"E02: water outage error, check the water supply.\", \"How to replace the oven lamp.\"]}'
 ```
 
-Résultat attendu : deux scores entre 0 et 1, nettement plus haut pour la première paire (la bonne réponse).
+Résultat attendu : deux scores entre 0 et 1, le meilleur d'abord : `index` 0 (la bonne réponse), nettement au-dessus de `index` 1.
 
 ## Lancer le projet
 
-Prérequis : Python 3.12, Docker Desktop et Ollama. bge-m3, le modèle de la recherche, se télécharge une fois depuis Hugging Face (2,3 Go, étape 1) ; Ollama sert Gemma 3 et le juge de l'évaluation (étape 7).
+Prérequis : Python 3.12, Docker Desktop, Ollama et une carte NVIDIA RTX 40 avec 8 Go de mémoire et un pilote récent (`nvidia-smi` affiche CUDA 12.9 ou plus ; pour une RTX 30, remplacer `89-1.10` par `86-1.10` dans `docker-compose.yml` et `docker-compose.prod.yml` : l'image du reranker est compilée pour une génération de cartes).
 
 1. Récupérer le dépôt et installer l'environnement Python :
 
@@ -90,12 +99,8 @@ Prérequis : Python 3.12, Docker Desktop et Ollama. bge-m3, le modèle de la rec
 git clone https://github.com/Ahmed-BA-hub/depannia.git
 cd depannia
 py -3.12 -m venv .venv
-.venv\Scripts\python -m pip install torch --index-url https://download.pytorch.org/whl/cu128
-.venv\Scripts\python -m pip install -r requirements.txt
-.venv\Scripts\python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('BAAI/bge-m3')"
+.venv\Scripts\python -m pip install -r requirements-dev.txt
 ```
-
-La dernière ligne télécharge bge-m3 (2,3 Go, une seule fois).
 
 2. Créer le fichier `.env` à partir du modèle, puis y choisir un mot de passe :
 
@@ -103,14 +108,23 @@ La dernière ligne télécharge bge-m3 (2,3 Go, une seule fois).
 copy .env.example .env
 ```
 
-3. Lancer Qdrant et PostgreSQL :
+3. Télécharger les modèles servis par Ollama : bge-m3 (les vecteurs), Gemma 3 (les réponses) et Qwen 2.5 (le juge de l'évaluation) :
 
 ```bash
-docker compose up -d
-docker compose ps
+ollama pull bge-m3
+ollama pull gemma3:4b
+ollama pull qwen2.5:7b
 ```
 
-4. Indexer les 13 notices (à relancer seulement si les notices changent ; elles se téléchargent à la main, liens dans `data/raw/README.md`) :
+4. Lancer Qdrant, PostgreSQL et le reranker :
+
+```bash
+docker compose up -d --wait
+```
+
+`--wait` rend la main quand les trois sont prêts (`healthy`). La première fois, compter plusieurs minutes : Docker télécharge l'image du reranker (3 Go à télécharger, 8 Go sur le disque), puis le conteneur télécharge son modèle (1,1 Go).
+
+5. Indexer les 13 notices (à relancer seulement si les notices changent ; elles se téléchargent à la main, liens dans `data/raw/README.md`) :
 
 ```bash
 .venv\Scripts\python scripts\ingest.py
@@ -118,7 +132,7 @@ docker compose ps
 
 Résultat attendu : une ligne par notice (pages, pages de sommaire ou d'index écartées, chunks), le total, puis le nombre de points rangés dans la collection `depannia`. Tableau de bord : http://localhost:6333/dashboard
 
-5. Tester la recherche, en tapant les questions librement :
+6. Tester la recherche, en tapant les questions librement :
 
 ```bash
 .venv\Scripts\python scripts\search_test.py
@@ -127,31 +141,29 @@ Résultat attendu : une ligne par notice (pages, pages de sommaire ou d'index é
 
 Résultat attendu : la ligne `filter: model BDIN38540`, puis les 5 passages les plus proches dans la notice du BDIN38540, du meilleur score au moins bon. Une ligne vide pour quitter.
 
-6. Comparer 256 et 512 tokens (avant la séance 3) :
+7. Comparer 256 et 512 tokens (avant la séance 3) :
 
 ```bash
 .venv\Scripts\python scripts\ingest.py 256
 .venv\Scripts\python scripts\search_test.py --benchmark
 ```
 
-7. Séance 3 : les modèles servis par Ollama (Gemma 3 pour répondre ; le juge et ses embeddings pour l'évaluation) :
-
-```bash
-ollama pull gemma3:4b
-ollama pull qwen2.5:7b
-ollama pull bge-m3
-```
-
-8. Démo du RAG hybride (avant / après reranking), puis évaluation complète :
+8. Séance 3 : démo du RAG hybride (avant / après reranking), puis évaluation complète :
 
 ```bash
 .venv\Scripts\python scripts\rag_hybrid_poc.py
 .venv\Scripts\python scripts\rag_hybrid_poc.py --evaluate
 ```
 
+9. Séance 4 : l'API FastAPI, voir « API backend (séance 4) » ci-dessous.
+
+10. Séance 5 : le site, voir « Site web (séance 5) » ci-dessous.
+
+11. Séance 7 : toute l'application dans des conteneurs, voir « Production (séance 7) » ci-dessous.
+
 ## Le filtre : le modèle lu dans la question
 
-On tape la question comme on veut. `spot_filter()` (`app/services/rag_engine.py`) y cherche l'un de nos 13 modèles (`model`), même en minuscules ou avec des espaces (« bdin 38540 » → « bdin38540 ») : la recherche se fait alors dans sa seule notice (champ indexé dans Qdrant, filtre appliqué pendant la recherche HNSW ; BM25 garde la même notice). Codes d'erreur et étapes changent d'un modèle à l'autre : sans modèle reconnu, DépannIA ne devine pas. `not_covered()` répond alors comme le ferait une personne, sans appeler le LLM ni montrer de source : les 5 marques couvertes, les modèles de la marque ou du type nommés, ou l'absence de notice pour cette marque et ce type.
+On tape la question comme on veut. `spot_filter()` (`app/core/appliances.py`) y cherche l'un de nos 13 modèles (`model`), même en minuscules ou avec des espaces (« bdin 38540 » → « bdin38540 ») : la recherche se fait alors dans sa seule notice (champ indexé dans Qdrant, filtre appliqué pendant la recherche HNSW ; BM25 garde la même notice). Codes d'erreur et étapes changent d'un modèle à l'autre : sans modèle reconnu, DépannIA ne devine pas. `not_covered()` répond alors comme le ferait une personne, sans appeler le LLM ni montrer de source : les 5 marques couvertes, les modèles de la marque ou du type nommés, ou l'absence de notice pour cette marque et ce type.
 
 | Question tapée | Ce que fait DépannIA |
 | :--- | :--- |
@@ -164,16 +176,258 @@ On tape la question comme on veut. `spot_filter()` (`app/services/rag_engine.py`
 | « my Samsung oven won't heat » | « DépannIA has no Samsung oven manual », puis cite sa seule notice Samsung (le réfrigérateur) |
 | « my Whirlpool washer shows F05 » | rappelle les 5 marques couvertes (pas Whirlpool) et ses 6 lave-linge, puis demande marque et modèle |
 
-La lecture : sans accents ni majuscules, ponctuation ignorée ; marques et types en mots entiers (« washer » n'est pas pris dans « dishwasher »). Une référence mal tapée n'est pas reconnue : DépannIA demande alors le modèle. En séance 4, le modèle de la question restera celui de la conversation (mémoire par session).
+La lecture : sans accents ni majuscules, ponctuation ignorée ; marques et types en mots entiers (« washer » n'est pas pris dans « dishwasher »). Une référence mal tapée n'est pas reconnue : DépannIA demande alors le modèle. La mémoire de conversation (garder le modèle d'une question à l'autre) n'est pas encore faite : en séance 4, `session_id` regroupe seulement les échanges d'une conversation dans PostgreSQL, et chaque question doit nommer son modèle.
 
 ## RAG hybride (séance 3)
 
-- **Recherche dense :** la question devient un vecteur bge-m3, calculé dans notre programme (pas d'aller-retour HTTP) ; Qdrant renvoie les 20 chunks les plus proches (cosinus), filtrés sur le modèle nommé dans la question.
+- **Recherche dense :** la question devient un vecteur bge-m3, calculé par Ollama ; Qdrant renvoie les 20 chunks les plus proches (cosinus), filtrés sur le modèle nommé dans la question.
 - **Recherche par mots (BM25) :** `BM25Okapi` de `rank_bm25`, comme le gabarit du cours (k1 = 1,5, b = 0,75) ; mots sans accents ; codes recollés (« E:02 » = « E-02 » = « e02 ») ; références et marques laissées au filtre ; 20 chunks, même filtre.
 - **Fusion RRF :** score = 1 / (60 + rang dense) + 1 / (60 + rang BM25) : pas de biais d'échelle entre cosinus et BM25 ; top 20.
-- **Reranker :** `BAAI/bge-reranker-base` (cross-encoder, lit la question et le chunk ensemble), score de 0 à 1 ; top 20 → top 5 ; en demi-précision sur le GPU (moitié moins de mémoire, plusieurs fois plus rapide, même classement).
-- **Réponse :** Gemma 3 4B via Ollama, en streaming, en anglais ; il lit les 3 meilleurs extraits du reranker (essai à 2 extraits : premier mot plus rapide, mais fidélité Ragas tombée de 0,85 à 0,78, donc 3 retenus) ; température 0 (même question, même réponse) ; 5 étapes maximum (300 tokens au plus), étapes et conditions recopiées comme la notice les écrit, chaque fait cité [1] à [3], consignes de sécurité reprises ; refus sans appeler le modèle si le meilleur score est sous le seuil (0,03 : à mi-chemin, sur l'échelle du reranker, entre la plus forte question piège, 0,009, et la plus faible bonne réponse, 0,091, mesurées par `rag_hybrid_poc.py --evaluate`), ou si la question ne nomme aucun de nos 13 modèles (voir le filtre ci-dessus). Avant d'appeler le modèle, un contrôle de couverture vérifie que la notice du modèle contient assez des mots de la question (les mots rares, pondérés par l'IDF de BM25, comptent plus) : sous 0,2, ou pour un code E absent de la notice (« E99 »), DépannIA répond par la phrase de refus suivie des sujets les plus proches et de « Is it one of these? », au lieu de laisser le modèle emprunter une procédure voisine (une fuite d'eau recevait les étapes du code E02 « filtre bouché »). Un code E présent dans la notice va toujours au modèle, même si le score du reranker est bas (question en français). La phrase de refus n'est jamais ajoutée à une vraie réponse.
+- **Reranker :** `BAAI/bge-reranker-base` (cross-encoder, lit la question et le chunk ensemble), score de 0 à 1 ; top 20 → top 5 ; servi sur le GPU, en demi-précision, par TEI (Text Embeddings Inference de Hugging Face, un conteneur de `docker-compose.yml`) : le moteur lui envoie la question et les 20 chunks par HTTP (`POST /rerank`).
+- **Réponse :** Gemma 3 4B via Ollama, en streaming, en anglais ; il lit les 3 meilleurs extraits du reranker (essai à 2 extraits : premier mot plus rapide, mais fidélité Ragas tombée de 0,85 à 0,78, donc 3 retenus) ; température 0 (toujours le mot le plus probable ; quelques mots peuvent changer selon ce qu'Ollama garde en cache) ; 5 étapes au plus demandées dans le prompt (dépassées 2 fois sur 18 dans l'évaluation : G08 et E6), 300 tokens au plus, étapes et conditions recopiées comme la notice les écrit, chaque fait cité [1] à [3], consignes de sécurité reprises ; refus sans appeler le modèle si le meilleur score est sous le seuil (0,03 : à mi-chemin, sur l'échelle du reranker, entre la question piège qui nomme un de nos modèles, 0,009, et la plus faible bonne réponse, 0,093, mesurées par `rag_hybrid_poc.py --evaluate`), ou si la question ne nomme aucun de nos 13 modèles (voir le filtre ci-dessus). Avant d'appeler le modèle, un contrôle de couverture vérifie que la notice du modèle contient assez des mots de la question (les mots rares, pondérés par l'IDF de BM25, comptent plus) : sous 0,2, ou pour un code E absent de la notice (« E99 »), DépannIA répond par la phrase de refus suivie des sujets les plus proches et de « Is it one of these? », au lieu de laisser le modèle emprunter une procédure voisine (une fuite d'eau recevait les étapes du code E02 « filtre bouché »). Un code E présent dans la notice va toujours au modèle, même si le score du reranker est bas (question en français). La phrase de refus n'est jamais ajoutée à une vraie réponse.
 - **Évaluation :** Recall@5 et MRR en dense seul, en hybride et après reranking ; Ragas (Faithfulness, Answer Relevancy, Context Recall) avec un juge local différent du générateur (`qwen2.5:7b`) ; latence de chaque étape ; résultats dans `docs/fiche_evaluation_ia.md`.
+
+## API backend (séance 4)
+
+`app/` est notre dossier backend (le dossier `backend/` de la fiche de la séance 4), découpé comme le demande la consigne :
+
+- `app/main.py` : l'application FastAPI. Son lifespan, au démarrage, crée les tables si besoin, charge Gemma dans le GPU, puis le moteur RAG une seule fois ; ses gestionnaires d'erreurs renvoient un JSON propre pour 422 et 500 (jamais de trace Python envoyée au client) ; seul le site de la séance 5 (`http://localhost:3000`) peut l'appeler depuis un navigateur (CORS, jamais `*`).
+- `app/api/routes.py` : les routes `GET /health` et `POST /api/v1/chat/stream`.
+- `app/schemas/` : les DTO Pydantic v2 (`QueryRequest`, `CitationDTO`, `StreamChunkDTO`, `HealthResponse`) et leurs contraintes.
+- `app/core/` : `config.py` (réglages lus dans l'environnement, que remplit `.env`), `database.py` (SQLAlchemy 2.0 async avec asyncpg, une session par requête par `Depends`) et `appliances.py` (partagé avec les scripts).
+- `app/models/chat.py` : les tables `chat_sessions` (une conversation) et `chat_messages` (question, réponse, chunks cités et leurs pages, premier token et latence).
+- `app/services/` : `rag_engine.py` (le moteur de la séance 3 et `query_rag`) et `history.py` (enregistre chaque échange terminé).
+
+### Les routes
+
+| Méthode | Route | Entrée | Réponse |
+| :--- | :--- | :--- | :--- |
+| GET | `/health` | — | `HealthResponse` : PostgreSQL (`SELECT 1`), Qdrant (comptage de la collection), le reranker (son propre `/health`) et Ollama (qui sert bge-m3 et Gemma), vérifiés à chaque appel, et le moteur chargé au démarrage ; 200 si tout répond, 503 sinon |
+| POST | `/api/v1/chat/stream` | `QueryRequest` : `prompt` (3 à 1 000 caractères) et `session_id` (UUID, facultatif : celui du premier événement `status` ou de `done`, pour ranger la question avec les précédentes de la même conversation) | flux SSE (`text/event-stream`) d'événements `StreamChunkDTO` ; 422 si l'entrée est invalide |
+| GET | `/docs` | — | Swagger : les routes, les DTO et un exemple de flux |
+
+`QueryRequest` n'a pas d'autre champ : le modèle est lu dans la question (`spot_filter`), qui limite les deux recherches à sa notice. Un champ inconnu (`top_k`, `filters`) ou un `session_id` qui n'est pas un UUID (le « test-123 » de la consigne, le « default-session » du gabarit de la séance 5) reçoit donc un 422 : première question sans `session_id`, puis renvoyer celui que donne l'API. Les routes `/api/v1/chat/sync` et `/api/v1/history` de la diapo 8 ne sont pas faites : la persistance se montre avec psql (ci-dessous).
+
+### Le format des événements SSE
+
+Chaque événement est une ligne `data:` qui contient un `StreamChunkDTO` en JSON, avec seulement les champs de son type :
+
+| `type` | Champs | Quand |
+| :--- | :--- | :--- |
+| `status` | `message`, et `session_id` pour le premier | deux fois : tout de suite, avant la recherche ; puis juste après `sources`, quand la rédaction commence |
+| `sources` | `citations` : pour chacun des 3 meilleurs extraits du reranker ([1], [2], [3] ; Gemma les lit quand il répond, et ils sont aussi envoyés quand DépannIA refuse ou demande de préciser ; liste vide si la question ne nomme aucun de nos 13 modèles, car DépannIA demande alors le modèle sans montrer de source), `chunk_id`, `document_id`, `appliance`, `page`, `section`, `score` (reranker, de 0 à 1) et `content` (le chunk entier) | après la recherche et le reranking |
+| `token` | `content` : le morceau de réponse suivant | un par morceau, pendant la génération |
+| `done` | `session_id`, `ttft_ms` (premier token), `total_latency_ms` | à la fin ; l'échange vient d'être enregistré dans PostgreSQL (si l'enregistrement échoue, par exemple PostgreSQL arrêté ou tout juste redémarré, l'échec est seulement journalisé) |
+| `error` | `message` | à la place de `done`, si la réponse échoue en cours de route (le code HTTP 200 est déjà parti) |
+
+Exemple réel, raccourci, pour « My Beko DFN28R22B dishwasher shows E:02 and stops washing. What is happening? » :
+
+```text
+data: {"type":"status","message":"Searching the manuals: hybrid search, then reranking...","session_id":"50cf0a9d-64a6-471f-a9e3-3a20797c39c9"}
+
+data: {"type":"sources","citations":[{"chunk_id":"beko_dfn28r22b_39","document_id":"beko_dfn28r22b.pdf","appliance":"Beko DFN28R22B","page":34,"section":"End of programme","score":0.992,"content":"## End of programme ..."}, ...]}
+
+data: {"type":"status","message":"Search finished, writing the answer..."}
+
+data: {"type":"token","content":"If"}
+
+data: {"type":"token","content":" the"}
+
+...
+
+data: {"type":"done","session_id":"50cf0a9d-64a6-471f-a9e3-3a20797c39c9","ttft_ms":455,"total_latency_ms":1825}
+```
+
+Si le client se déconnecte (bouton Stop, Ctrl+C dans curl), le serveur ferme le moteur dès la fin de l'étape en cours : Gemma s'arrête d'écrire et rien n'est enregistré. Une réponse coupée ne se reprend pas (les événements n'ont donc pas d'`id`) : pour réessayer, le client renvoie la question, avec le même `session_id`, et reçoit une nouvelle réponse.
+
+### Lancer et tester l'API
+
+Si un PostgreSQL installé sur Windows occupe déjà le port 5432, ajouter `POSTGRES_PORT=5433` dans `.env` (voir `.env.example`), puis :
+
+```bash
+docker compose up -d --wait
+.venv\Scripts\python -m uvicorn app.main:app --port 8000
+```
+
+Le démarrage prend une dizaine de secondes (Gemma, puis bge-m3 et le moteur) ; l'API est prête à la ligne « Application startup complete ». Ensuite, dans un autre terminal PowerShell (`curl.exe`, car `curl` y est un autre outil) :
+
+```powershell
+curl.exe -N -X POST http://127.0.0.1:8000/api/v1/chat/stream -H "Content-Type: application/json" -d '{\"prompt\": \"My Beko DFN28R22B dishwasher shows E:02 and stops washing. What is happening?\"}'
+curl.exe http://127.0.0.1:8000/health
+docker exec depannia-postgres sh -c 'psql -U $POSTGRES_USER -d $POSTGRES_DB -c ''SELECT id, session_id, left(prompt, 40) AS prompt, chunk_ids, pages, ttft_ms, latency_ms FROM chat_messages ORDER BY id DESC LIMIT 5;'''
+```
+
+Swagger : http://127.0.0.1:8000/docs. Les mêmes requêtes sont dans `api_tests.http`.
+
+## Site web (séance 5)
+
+`frontend/` : Next.js 14 (App Router), TypeScript en mode strict, TailwindCSS, et `@microsoft/fetch-event-source` pour lire le flux (l'`EventSource` du navigateur n'envoie que des GET ; notre API attend un POST).
+
+- `hooks/useChatStream.ts` : envoie la question, lit les événements SSE, garde la conversation ; Stop et les erreurs.
+- `components/ChatWindow.tsx` : la page : les échanges, le champ de saisie, le bouton Send ou Stop.
+- `components/ExchangeView.tsx` : une question et sa réponse, avec le curseur clignotant et les pastilles [1] [2] [3].
+- `components/SourceDrawer.tsx` : le volet d'une source : document, page, section, score du reranker, texte exact du chunk, boutons copier et fermer.
+- `components/AnalyticsDashboard.tsx` : sous chaque réponse complète, le TTFT, le temps total et le score moyen des sources.
+
+### Lancer le site
+
+Avec Node.js 22, dans un second terminal, l'API étant lancée (ci-dessus) :
+
+```bash
+cd frontend
+npm ci
+copy .env.local.example .env.local
+npm run dev
+```
+
+Puis ouvrir http://localhost:3000 exactement : c'est la seule adresse que l'API accepte (règle CORS). `NEXT_PUBLIC_API_URL`, dans `.env.local`, est l'adresse de l'API vue du navigateur. `npm run lint` et `npm run build` passent sans aucun avertissement.
+
+### Comment ça marche
+
+- **Streaming :** chaque token arrive dans un tampon (`useRef`), qui n'affiche rien par lui-même ; la réponse est redessinée au plus une fois par rafraîchissement de l'écran (`requestAnimationFrame`). Les échanges déjà terminés ne sont pas redessinés (`memo`).
+- **Messages d'état :** ceux de l'API (recherche, puis rédaction), affichés jusqu'au premier mot.
+- **Stop :** `AbortController` coupe la connexion ; l'API le voit et arrête Gemma. Le texte déjà écrit reste, avec la mention « Stopped », sans message d'erreur.
+- **Pastilles :** seulement pour les numéros de vraies sources. Gemma écrit parfois un numéro qui n'existe pas, comme [5] : il reste du simple texte.
+- **Métriques :** le TTFT et le temps total sont mesurés dans le navigateur, de l'envoi de la question au premier mot, puis à l'événement `done`. Le score moyen est celui des 3 sources affichées. La jauge n'a qu'une couleur, sans vert ni rouge : une seule page suffit souvent, donc une bonne réponse peut avoir une moyenne basse (35 % pour la question sur le four EOB2100COX, dont la réponse est juste : 93 %, 8 % et 5 %).
+- **Erreurs :** API arrêtée, question refusée (422) ou panne en cours de réponse : un message clair, le texte déjà reçu reste, et la question n'est jamais renvoyée toute seule (`fetchEventSource` le ferait chaque seconde).
+- **Conversation :** aucun `session_id` à la première question, puis celui que l'API a donné ; recharger la page commence une nouvelle conversation.
+
+### Captures d'écran
+
+![Une réponse en cours d'écriture, avec le curseur et le bouton Stop](docs/captures/1_streaming.png)
+
+*1. Le streaming : la deuxième réponse s'écrit mot à mot (curseur bleu) et le bouton Stop remplace Send. Ses 3 sources sont affichées avant la fin du texte.*
+
+![Le volet d'une source, ouvert sur la page 28 de la notice](docs/captures/2_source_drawer.png)
+
+*2. Le volet d'une source, ouvert en cliquant sur la pastille [1] : la page 28 de la notice, le score du reranker et le texte exact du chunk, où l'on retrouve la phrase de la réponse.*
+
+![Une réponse complète avec ses sources et ses métriques](docs/captures/3_metrics.png)
+
+*3. Les métriques sous la réponse : TTFT, temps total et score moyen des 3 sources. Ici, 310 ms : la question avait déjà été posée, donc Ollama avait presque tout le prompt en cache. Sur les 15 questions de référence, le premier mot arrive en 421 ms en moyenne (`docs/fiche_evaluation_ia.md`).*
+
+### Next.js 14 et la sécurité
+
+Next.js 14, la version des gabarits du cours, ne reçoit plus de correctifs, et `npm audit` y signale des failles, dont une critique quand le serveur tourne sur Windows (CVE-2026-75604). Deux protections : `npm run dev` ne répond qu'à ce PC (`-H localhost`), et le service d'images, dont nous ne nous servons pas, est coupé (`images.unoptimized`). Avant une mise en ligne publique, il faudrait passer à la dernière version 15.5 ou 16.
+
+## Tests et intégration continue (séance 6)
+
+```bash
+.venv\Scripts\python -m pytest -v
+.venv\Scripts\python -m pytest --cov=app --cov-report=term-missing --cov-fail-under=80
+.venv\Scripts\python -m ruff check .
+.venv\Scripts\python -m ruff format --check .
+.venv\Scripts\python -m mypy app --ignore-missing-imports
+```
+
+Résultat : 27 tests réussis en 0,23 s, couverture de `app/` 97 % (sorties complètes : `docs/rapport_tests.md`). Ni Docker, ni Ollama, ni GPU, ni réseau : l'API et le moteur testés sont les vrais, seuls les serveurs qu'ils appellent sont remplacés par des doublures (*mocks*).
+
+- `tests/conftest.py` : les doublures `mock_qdrant_client` (4 chunks inventés), `mock_cross_encoder` (l'appel à TEI) et `mock_ollama` (vecteur fixe, réponse écrite en 3 morceaux) ; `engine`, notre moteur branché dessus ; `async_client`, qui appelle l'API en mémoire (`httpx.AsyncClient` et `ASGITransport`, qui ne lance pas le lifespan : la fixture donne donc le moteur à l'API).
+- `tests/test_rag_pipeline.py` : la question refusée (422 : vide, trop courte, trop longue, `top_k`), la formule RRF calculée à la main, le filtre sur le modèle nommé, et les chemins du moteur : réponse normale, aucun modèle nommé, sujet absent de la notice, code inconnu, score trop bas (mais un code de la notice reçoit toujours sa réponse), arrêt en cours de réponse.
+- `tests/test_api_endpoints.py` : le flux SSE (`status`, `sources`, `status`, `token`, `done`, dans cet ordre), l'enregistrement dans PostgreSQL, une panne en cours de réponse, `/health` en 200 et en 503, une erreur 500 sans détail interne.
+- `.github/workflows/ci.yml` : à chaque push et à chaque Pull Request, GitHub relance ces contrôles sur une machine neuve. Pour que `main` n'accepte une fusion que s'ils passent : sur GitHub, Settings → Branches → règle pour `main` → « Require status checks to pass before merging » → « Ruff, Mypy and Pytest », et cocher « Do not allow bypassing the above settings » (sinon la règle ne vaut pas pour le propriétaire du dépôt).
+
+Le modèle n'est pas testé ici : sa réponse change d'une formulation à l'autre. Les tests vérifient ce qui est déterministe (le code) ; la qualité des réponses se mesure à part, sur les 15 questions de référence, avec Ragas (`docs/fiche_evaluation_ia.md`).
+
+## Production (séance 7)
+
+Toute l'application tourne dans des conteneurs, sauf Ollama, qui reste sur le PC avec ses modèles :
+
+```mermaid
+flowchart LR
+  B["Navigateur"] -->|"localhost:3000"| F
+  B -->|"localhost:8000, flux SSE"| A
+  subgraph C["docker-compose.prod.yml"]
+    F["frontend<br>Next.js"]
+    A["backend<br>FastAPI et moteur RAG"]
+    A --> Q[("qdrant<br>chunks et vecteurs")]
+    A --> P[("postgres<br>conversations")]
+    A --> R["reranker, GPU<br>TEI, bge-reranker-base"]
+  end
+  A --> O["Ollama sur le PC, GPU<br>Gemma 3 4B et bge-m3"]
+```
+
+### Lancer la production
+
+Ollama ouvert, `.env` rempli et les notices déjà indexées (étapes 1 à 5 de « Lancer le projet ») :
+
+```bash
+docker compose -f docker-compose.prod.yml up --build -d --wait
+docker compose -f docker-compose.prod.yml ps
+```
+
+Résultat attendu : 5 services `Up (healthy)`. Site : http://localhost:3000 ; Swagger : http://localhost:8000/docs. Les volumes sont ceux du développement : les notices restent indexées et les conversations restent enregistrées. Pour revenir au développement (jamais avec `-v`, qui effacerait ces volumes) :
+
+```bash
+docker compose -f docker-compose.prod.yml down
+docker compose up -d --wait
+```
+
+### Les images
+
+| Image | Taille | Contenu |
+| :--- | :-: | :--- |
+| `depannia-backend` (`Dockerfile.backend`) | 345 Mo | Python 3.12 slim, les bibliothèques de `requirements.txt` et `app/` |
+| `depannia-frontend` (`frontend/Dockerfile.frontend`) | 269 Mo | Node 22 alpine et le site compilé (`output: "standalone"`) |
+
+Limite du cours : 350 Mo. Tailles affichées par `docker images`, qui ajoute ici la copie compressée de l'image (Docker Desktop) ; décompressé, le backend fait 249 Mo.
+
+- **Deux étapes (multi-stage) :** la première installe et compile, la seconde ne reçoit que le résultat. `.dockerignore` ne laisse passer que `requirements.txt` et `app/` : jamais `.env`.
+- **Sans root :** les deux tournent avec l'utilisateur 10001, qui ne peut modifier ni le code ni le système du conteneur.
+- **Sondes de santé :** le backend n'est `healthy` que si `/health` répond 200, donc si PostgreSQL, Qdrant, le reranker et Ollama répondent aussi. Le site attend le backend, qui attend les trois autres (`depends_on`, `service_healthy`).
+- **Réseau :** seuls le site et l'API sont publiés, et seulement sur ce PC (`127.0.0.1`). PostgreSQL, Qdrant et le reranker ne sont joignables que par les conteneurs de l'application.
+- **Secrets :** le mot de passe vient de `.env`, au lancement ; il n'est ni dans un fichier du dépôt, ni dans une image.
+- **`NEXT_PUBLIC_API_URL` :** écrite dans le JavaScript à la compilation. C'est l'adresse vue du navigateur, donc `http://127.0.0.1:8000`, pas `http://backend:8000`.
+
+### Si un composant tombe
+
+Vérifié en arrêtant chaque partie pendant que l'application tournait :
+
+| Partie arrêtée | `/health` | Ce que voit l'utilisateur |
+| :--- | :-: | :--- |
+| PostgreSQL | 503 | La réponse complète ; l'échange n'est pas enregistré, l'échec est dans le journal de l'API |
+| Qdrant ou le reranker | 503 | « The answer could not be completed. Please try again. », après environ 4 secondes |
+| Ollama | 503 | Le même message, tout de suite |
+| L'API | — | « No connection to the API (…). Is it running? » |
+
+Dès que la partie revient, tout remarche, sans relancer le backend.
+
+**Plusieurs questions à la fois :** Ollama écrit jusqu'à 3 réponses en même temps (variable Windows `OLLAMA_NUM_PARALLEL=3` sur ce PC ; 1 par défaut), les suivantes attendent leur tour. Avec 8 questions envoyées ensemble, la dernière commence après 4,4 secondes et toutes sont finies en 5,8 secondes. La limite est le GPU, pas l'API : ajouter des backends n'accélérerait pas les réponses.
+
+### Kubernetes (option d'excellence)
+
+`k8s/` décrit la même application pour un cluster (écrite et vérifiée, pas déployée) : `1-config.yaml` (namespace, ConfigMap), `2-servers.yaml` (Qdrant et PostgreSQL en StatefulSets, et le reranker, chacun avec son disque) et `3-app.yaml` (backend, frontend, autoscaling et Ingress).
+
+- **Secret :** aucun mot de passe dans le dépôt : une commande, en tête de `1-config.yaml`, crée le Secret à partir de `.env`, et les pods l'attendent pour démarrer.
+- **Autoscaling (HPA) :** 2 backends au moins, pour que l'un puisse tomber ou être mis à jour sans couper le service ; jusqu'à 4 selon le processeur utilisé (seuil : 70 %). Pas davantage : tous attendent le même GPU, la vraie limite.
+- **Sondes :** si PostgreSQL tombe, Kubernetes n'envoie plus de requêtes aux backends (`readinessProbe` sur `/health`), mais ne les redémarre pas (`livenessProbe` sur le port) : ce ne serait pas eux, le problème.
+- **Ingress :** `/api` va au backend, le reste au site ; la mise en tampon de nginx est coupée, pour que chaque mot parte aussitôt (c'est déjà le réglage par défaut de cet Ingress).
+
+Vérification, sur un cluster démarré (`--dry-run` ne crée rien) :
+
+```bash
+kubectl apply --dry-run=client -f k8s/
+```
+
+Sur un cluster neuf, Qdrant est vide : ouvrir l'accès avec `kubectl -n depannia port-forward svc/qdrant 6333`, puis lancer une fois `scripts\ingest.py`.
+
+## Checklist de la démonstration
+
+Avant le passage :
+
+- [ ] PC branché, notebooks et autres applications qui se servent du GPU fermés (Gemma, bge-m3 et le reranker occupent la carte de 8 Go).
+- [ ] Ollama ouvert, puis `docker compose -f docker-compose.prod.yml up -d --wait` ; `docker compose -f docker-compose.prod.yml ps` : 5 services `Up (healthy)`.
+- [ ] http://localhost:3000 et http://localhost:8000/docs ouverts ; une première question posée, pour vérifier.
+- [ ] Un terminal dans le dossier du projet, prêt pour `.venv\Scripts\python -m pytest -v`.
+- [ ] GitHub ouvert sur la Pull Request et l'onglet Actions (workflow vert) ; les diapositives prêtes.
+
+Pendant la démonstration :
+
+1. « How do I activate the child lock on my Beko BFLB1010W washing machine? » : le streaming, les 3 sources, puis la pastille [1] (document, page, score, texte exact du chunk) et les métriques.
+2. Une seconde question, coupée avec Stop : la réponse s'arrête net (`docker logs depannia-backend` ne montre aucune erreur, rien n'est enregistré).
+3. Les garde-fous : « My dishwasher shows E02 » (DépannIA demande le modèle), « How much does a new Beko BDIN38540 dishwasher cost? » (refus sans inventer).
+4. La persistance : la commande `psql` de « Lancer et tester l'API ».
+5. `pytest -v`, puis la Pull Request et son workflow vert.
 
 ## Ingestion : corpus et découpage
 

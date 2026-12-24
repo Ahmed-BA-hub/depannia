@@ -1,14 +1,14 @@
-# Sessions 1-2: ingestion and search
-# Install PyTorch first, with GPU support: pip install torch --index-url https://download.pytorch.org/whl/cu128
-qdrant-client
-pymupdf==2.1
-langchain-text-splitters
-sentence-transformers   # SentenceTransformer for BAAI/bge-m3 and CrossEncoder for the reranker, as in the course templates
-ollama                  # Gemma 3 (the answers) and the Ragas judge, served locally
-
-# Session 3: reranker and evaluation
-rank-bm25               # BM25Okapi, as in the course template rag_hybrid_poc.py
-ragas==0.4.4            # Faithfulness, Answer Relevancy, Context Recall
-instructor==1.17.0      # Ragas's judge library; pinned, or pip falls back to a 2024 version
-openai==3.3.0           # pinned to match instructor; Ragas reaches the local judge through Ollama's OpenAI-compatible API
-datasets                # asked by the session 2 instructions, alongside ragas
+# The backend (app/) only: what its Docker image installs, and the CI, which adds pytest and ruff. No model in it: Ollama
+# serves bge-m3 and Gemma, TEI serves the reranker. On a developer's PC, install requirements-dev.txt, which includes it.
+fastapi==0.165.2
+pydantic==2.14.4              # the request and response models (app/schemas/)
+uvicorn==0.55.0               # the server: uvicorn app.main:app --port 8000
+sse-starlette==3.7.1          # EventSourceResponse: the answer streamed as Server-Sent Events
+sqlalchemy[asyncio]==2.1.9    # SQLAlchemy 2.0-style async ORM; [asyncio] adds greenlet, which async mode needs
+asyncpg==0.32.0               # PostgreSQL driver for asyncio
+python-dotenv==1.2.4          # reads .env (app/core/config.py)
+anyio==4.16.0                 # query_rag's thread calls: a Stop waits for the running step, then closes the engine
+qdrant-client==1.20.0         # the dense search
+rank-bm25==0.2.2              # the word search: BM25Okapi, as in the course template rag_hybrid_poc.py
+ollama==0.6.3                 # bge-m3 (the vectors) and Gemma 3 (the answers), served by Ollama
+httpx==0.28.1                 # the reranker, served by TEI over HTTP

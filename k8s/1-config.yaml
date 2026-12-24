@@ -1,0 +1,22 @@
+# Session 7, the "excellence" option: the same application on a Kubernetes cluster (written and checked, not deployed).
+# First start:
+#   kubectl apply -f k8s/
+#   kubectl -n depannia create secret generic postgres-secret --from-env-file=.env
+# The password never goes into these files: the second command makes the Secret from .env, and the pods wait for it
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: depannia
+---
+# What the backend reads that is not secret. A Service's name is its address, as in docker-compose.prod.yml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backend-config
+  namespace: depannia
+data:
+  POSTGRES_HOST: postgres
+  POSTGRES_PORT: "5432"   # needed: otherwise Kubernetes sets POSTGRES_PORT itself, to "tcp://..." (the Service's address)
+  QDRANT_URL: http://qdrant:6333
+  RERANKER_URL: http://reranker
+  OLLAMA_HOST: http://host.docker.internal:11434   # Ollama stays outside the cluster: put its machine's address here

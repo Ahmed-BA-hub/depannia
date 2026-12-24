@@ -1,0 +1,24 @@
+# DépannIA API (session 4): requests ready to send with VS Code's REST Client or JetBrains' HTTP client.
+# Start the API first:  uvicorn app.main:app --port 8000
+@base = http://127.0.0.1:8000
+
+### Health: PostgreSQL, Qdrant, the reranker, Ollama and the RAG engine, each really checked (503 if one is down)
+GET {{base}}/health
+
+### Streamed question (Server-Sent Events): status, sources, status, tokens one by one, then done
+POST {{base}}/api/v1/chat/stream
+Content-Type: application/json
+
+{"prompt": "My Beko DFN28R22B dishwasher shows E:02 and stops washing. What is happening?"}
+
+### 422: an empty prompt is refused by the QueryRequest DTO, before any search
+POST {{base}}/api/v1/chat/stream
+Content-Type: application/json
+
+{"prompt": ""}
+
+### 422: session_id must be a UUID (the consigne's sample "test-123" is refused)
+POST {{base}}/api/v1/chat/stream
+Content-Type: application/json
+
+{"prompt": "My Beko BDIN38540 shows E02", "session_id": "test-123"}

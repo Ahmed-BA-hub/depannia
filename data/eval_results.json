@@ -3,7 +3,7 @@
   {
    "id": "G01",
    "question": "My Beko DFN28R22B dishwasher shows E:02 and stops washing. What is happening?",
-   "answer": "If the Beko DFN28R22B dishwasher shows E:02, the washing programme is paused and the water inlet is checked regularly. [1] \n\n1.  Check if mains water is cut or the water inlet tap is turned off.\n2.  As long as the problem continues, the washing programme is paused and the water inlet is checked regularly.\n3.  When the water is restored, the E:02 icon will disappear after a while and the washing programme resumes.",
+   "answer": "If the Beko DFN28R22B dishwasher shows E:02, the washing programme is paused and the water inlet is checked regularly. \n\n1.  Press the On/Off button to turn off your machine. [1]\n2.  Close the tap. [1]\n3.  As long as the problem continues, the washing programme is paused and the water inlet is checked regularly by the machine; when the water is restored E:02 icon will disappear after a while and the washing programme resumes. [1]",
    "refused": false,
    "ranks": {
     "dense": 1,
@@ -11,17 +11,17 @@
     "final": 1
    },
    "filter_ok": true,
-   "best_score": 0.9916195869445801,
+   "best_score": 0.99174845,
    "timings": {
-    "embed": 16,
-    "qdrant": 5,
+    "embed": 29,
+    "qdrant": 23,
     "bm25": 1,
     "rrf": 0,
-    "rerank": 68,
-    "retrieval": 89,
-    "ttft": 166,
-    "total": 1662,
-    "llm_ttft": 77
+    "rerank": 51,
+    "retrieval": 104,
+    "ttft": 508,
+    "total": 2002,
+    "llm_ttft": 404
    },
    "contexts": [
     "## End of programme\n\nEnd of Programme indicator will light up \nonce the washing programme is over.\n1. Press the On/Off button to turn off your \nmachine.\n\n2. Close the tap.\n\n3. Unplug the machine from the socket.\n\nFor energy saving, the product is\n\nautomatically turned off following the \ncompletion of the programme or if the \nprogramme is not started.\n\nLeave your dishes in the machine for\n\nabout 15 minutes to cool down after \nthey are washed. Your dishes will dry \nin a shorter time if you leave the door \nof your machine ajar during this period. \nThis process will increase the drying \neffectiveness of your machine.\nWater cut-off warning\nIf mains water is cut or water inlet tap is \nturned off the machine cannot take water in \nand E:02 icon will flash on the programme \nindicator. As long as the problem continues, \nwashing programme is paused and the \nwater inlet is checked regularly by the \nmachine; when the water is restored E:02 \nicon will disappear after a while and the \nwashing programme resumes.\n\n## Overflowing warning\n\nIf the machine intakes too much water or \nthere is leakage at any of the components \nthen the machine will detect this and E:01 \nicon will flash on the Programme indicator. \nAs long as the overflowing continues safety \nalgorithm will be active and try to discharge \nthe water. If overflowing stops and safety \nis assured, E:01 icon will disappear. If E:01 \ndoes not disappear, there is a permanent \nfault. In this case the authorised service \nshould be contacted.",
@@ -33,31 +33,31 @@
     {
      "chunk_id": "beko_dfn28r22b_39",
      "page": 34,
-     "score": 0.617,
+     "score": 0.616,
      "right": true
     },
     {
      "chunk_id": "beko_dfn28r22b_0",
      "page": 1,
-     "score": 0.607,
+     "score": 0.606,
      "right": false
     },
     {
      "chunk_id": "beko_dfn28r22b_44",
      "page": 39,
-     "score": 0.551,
+     "score": 0.549,
      "right": false
     },
     {
      "chunk_id": "beko_dfn28r22b_46",
      "page": 40,
-     "score": 0.533,
+     "score": 0.532,
      "right": false
     },
     {
      "chunk_id": "beko_dfn28r22b_20",
      "page": 20,
-     "score": 0.528,
+     "score": 0.526,
      "right": false
     }
    ],
@@ -71,13 +71,13 @@
     {
      "chunk_id": "beko_dfn28r22b_52",
      "page": 43,
-     "score": 0.251,
+     "score": 0.254,
      "right": false
     },
     {
      "chunk_id": "beko_dfn28r22b_31",
      "page": 30,
-     "score": 0.21,
+     "score": 0.213,
      "right": false
     },
     {
@@ -89,12 +89,12 @@
     {
      "chunk_id": "beko_dfn28r22b_46",
      "page": 40,
-     "score": 0.079,
+     "score": 0.08,
      "right": false
     }
    ],
-   "faithfulness": 1.0,
-   "answer_relevancy": 0.915,
+   "faithfulness": 0.8,
+   "answer_relevancy": 0.916,
    "context_recall": 1.0
   },
   {
@@ -108,17 +108,17 @@
     "final": null
    },
    "filter_ok": true,
-   "best_score": 0.8482193946838379,
+   "best_score": 0.8492224,
    "timings": {
-    "embed": 19,
-    "qdrant": 5,
+    "embed": 23,
+    "qdrant": 19,
     "bm25": 1,
     "rrf": 0,
-    "rerank": 70,
-    "retrieval": 95,
-    "ttft": 477,
-    "total": 2209,
-    "llm_ttft": 382
+    "rerank": 55,
+    "retrieval": 98,
+    "ttft": 421,
+    "total": 2123,
+    "llm_ttft": 323
    },
    "contexts": [
     "• There is a leak of salt. >>> Take care not\nto pour salt around the filler opening\nwhile adding salt. Ensure that the water\nsoftener lid is closed after adding salt.\nClean the salt spilt into the dishwasher by\nrunning the pre-wash cycle. Check the lid\nonce more at the end of the cycle, as the\nsalt particles remaining under the lid will\ndissolve in the pre-wash step, and thus\nthe lid may loosen.\nThere is a different smell inside the\ndishwasher\n• New machines have a certain smell. This\nsmell shall disappear after a few washing\ncycles.\n• Filters are clogged. >>> Check whether\nthe filter system is cleaned. Clean the filter system regularly as shown in the\n\"Cleaning and maintenance\" section.\n• Chemicals that may cause odour are put\ninside the rinse aid reservoir. >>> Do not\nuse chemicals such as vinegar, hand\nwashing detergents, and descaling\nagents.\n• Soiled dishes were kept in the dishwasher for 2-3 days. >>> If you shall start\nthe dishwasher immediately after putting\nthe dishes into the dishwasher, remove\nthe soil on the dishes and run the PreWash cycle without detergent every two\ndays. Do not close the door of the dishwasher completely to prevent occurrence\nof odour inside the dishwasher in such\ncases. You may also use commercially\navailable deodorizing and dishwasher\ncleaning agents.\nRust stains, tarnishing, surface deterioration on the dishes\n• There is a leak of salt. >>> Salt may\ncause deterioration and corrosion on\nmetal surfaces. Take care not to pour\nsalt around the filler opening while\nadding salt. Ensure that the water\nsoftener lid is closed after adding salt.\nClean the salt spilt into the dishwasher by\nrunning the pre-wash cycle. Check the lid\nonce more at the end of the cycle, as the",
@@ -136,13 +136,13 @@
     {
      "chunk_id": "beko_bdin38540_7",
      "page": 9,
-     "score": 0.59,
+     "score": 0.589,
      "right": false
     },
     {
      "chunk_id": "beko_bdin38540_0",
      "page": 1,
-     "score": 0.573,
+     "score": 0.572,
      "right": false
     },
     {
@@ -154,7 +154,7 @@
     {
      "chunk_id": "beko_bdin38540_25",
      "page": 22,
-     "score": 0.568,
+     "score": 0.567,
      "right": false
     }
    ],
@@ -162,31 +162,31 @@
     {
      "chunk_id": "beko_bdin38540_56",
      "page": 44,
-     "score": 0.848,
+     "score": 0.849,
      "right": false
     },
     {
      "chunk_id": "beko_bdin38540_53",
      "page": 43,
-     "score": 0.829,
+     "score": 0.831,
      "right": false
     },
     {
      "chunk_id": "beko_bdin38540_44",
      "page": 38,
-     "score": 0.676,
+     "score": 0.675,
      "right": false
     },
     {
      "chunk_id": "beko_bdin38540_22",
      "page": 19,
-     "score": 0.642,
+     "score": 0.641,
      "right": false
     },
     {
      "chunk_id": "beko_bdin38540_43",
      "page": 38,
-     "score": 0.59,
+     "score": 0.591,
      "right": false
     }
    ],
@@ -205,17 +205,17 @@
     "final": 1
    },
    "filter_ok": true,
-   "best_score": 0.09138210862874985,
+   "best_score": 0.09285216,
    "timings": {
-    "embed": 20,
-    "qdrant": 5,
+    "embed": 44,
+    "qdrant": 4,
     "bm25": 1,
     "rrf": 0,
-    "rerank": 69,
-    "retrieval": 95,
-    "ttft": 381,
-    "total": 1142,
-    "llm_ttft": 286
+    "rerank": 49,
+    "retrieval": 97,
+    "ttft": 372,
+    "total": 1119,
+    "llm_ttft": 275
    },
    "contexts": [
     "|ErrorCode|Cause|Solution|\n|---|---|---|\n|E01 Warning<br>P1 Blinks<br>Power led flashes|Chassis water filling fault|1-Error algorithm is activated.<br>2-Cycle ends.<br>If you see the error continuously,<br>1-Cut off the electricity.<br>2-Close the valve.<br>3-Get in touch with the authorized<br>service.|\n|E02 Warning<br>P2 Blinks<br>The Water outage icon illuminates.<br>The Washing led illuminates.|Water outage error|Check the water supply.|\n|E02 Warning<br>P2 Blinks<br>The Water outage icon illuminates.<br>The Washing led illuminates.|Filter is blocked|1-Cut off the electricity connection.<br>2-Cut off the water connection.<br>3-Remove water inlet hose.<br>4-Check and clean the filter.<br>5-Establish the water connection.<br>6-Establish the electricity connection.|\n|E02 Warning<br>P2 Blinks<br>The Water outage icon illuminates.<br>The Washing led illuminates.|Other|If the error continues,<br>1-Close your dishwasher.<br>2-Get in touch with the authorized<br>service.|\n|E06 Warning<br>P2 flashes<br>P6 flashes|Temperature sensor in the dish-<br>washer is faulty|If you see this error continuously and<br>washing performance has reduced,<br>1-Close your dishwasher.<br>2-Get in touch with the authorized<br>service.|",
@@ -227,7 +227,7 @@
     {
      "chunk_id": "beko_bdis35030_0",
      "page": 1,
-     "score": 0.503,
+     "score": 0.502,
      "right": false
     },
     {
@@ -245,7 +245,7 @@
     {
      "chunk_id": "beko_bdis35030_64",
      "page": 48,
-     "score": 0.466,
+     "score": 0.465,
      "right": false
     },
     {
@@ -259,7 +259,7 @@
     {
      "chunk_id": "beko_bdis35030_53",
      "page": 43,
-     "score": 0.091,
+     "score": 0.093,
      "right": true
     },
     {
@@ -302,17 +302,17 @@
     "final": 1
    },
    "filter_ok": true,
-   "best_score": 0.9986541271209717,
+   "best_score": 0.9986646,
    "timings": {
-    "embed": 12,
-    "qdrant": 20,
+    "embed": 31,
+    "qdrant": 24,
     "bm25": 1,
     "rrf": 0,
-    "rerank": 70,
-    "retrieval": 104,
-    "ttft": 450,
-    "total": 1243,
-    "llm_ttft": 346
+    "rerank": 52,
+    "retrieval": 108,
+    "ttft": 442,
+    "total": 1221,
+    "llm_ttft": 334
    },
    "contexts": [
     "You can switch on and off the\nproduct with On / Off button when\nthe Child Lock is active. When you\nswitch on the product again, programme will resume from where it\nhas stopped.\nWhen the Child Lock is enabled, an\naudio warning will be given if the\nbuttons are pressed. Audio warning\nwill be cancelled if the buttons are\npressed five times consecutively.\n\nTo activate the child lock:\nPress and hold the related auxiliary function button for 3 seconds. After the countdown as “3-2-1\" on the display is over, Child\nLock symbol appears on the display. When\nthis warning is displayed, you can release\nthe Auxiliary Function button 3.\n\nTo deactivate the child lock:\nPress and hold the related auxiliary function button for 3 seconds. After the countdown as “3-2-1\" on the display is over, Child\nLock symbol disappears.",
@@ -324,19 +324,19 @@
     {
      "chunk_id": "beko_bflb1010w_45",
      "page": 30,
-     "score": 0.627,
+     "score": 0.626,
      "right": false
     },
     {
      "chunk_id": "beko_bflb1010w_44",
      "page": 29,
-     "score": 0.622,
+     "score": 0.621,
      "right": false
     },
     {
      "chunk_id": "beko_bflb1010w_41",
      "page": 27,
-     "score": 0.613,
+     "score": 0.612,
      "right": true
     },
     {
@@ -348,7 +348,7 @@
     {
      "chunk_id": "beko_bflb1010w_9",
      "page": 11,
-     "score": 0.572,
+     "score": 0.573,
      "right": false
     }
    ],
@@ -368,13 +368,13 @@
     {
      "chunk_id": "beko_bflb1010w_54",
      "page": 34,
-     "score": 0.735,
+     "score": 0.74,
      "right": false
     },
     {
      "chunk_id": "beko_bflb1010w_41",
      "page": 27,
-     "score": 0.497,
+     "score": 0.495,
      "right": true
     },
     {
@@ -399,17 +399,17 @@
     "final": 1
    },
    "filter_ok": true,
-   "best_score": 0.9095862507820129,
+   "best_score": 0.9091032,
    "timings": {
-    "embed": 12,
-    "qdrant": 30,
+    "embed": 23,
+    "qdrant": 14,
     "bm25": 1,
     "rrf": 0,
-    "rerank": 69,
-    "retrieval": 113,
-    "ttft": 479,
-    "total": 1160,
-    "llm_ttft": 366
+    "rerank": 48,
+    "retrieval": 86,
+    "ttft": 425,
+    "total": 1101,
+    "llm_ttft": 339
    },
    "contexts": [
     "After a certain period when the end\ntime function is activated, the machine switches to stand-by mode\nand some LEDs on the display are\nturned off. LEDs are illuminated in\ncase of any user entry.\n\nWith the End Time function, the end time of\nthe programme may be set up to 24 hours.\nAfter pressing End Time button, the programme's estimated ending time is displayed. If the End Time is set, End Time indicator is illuminated.\n\nIn order for the End Time function is activated and the programme is completed at\nthe end of the specified time, you must\npress Start/Pause button after adjusting\nthe time.\n\nIf you want to cancel End Time function,\npress On/Off button to turn off and on the\nmachine.\n\nWhen you have activated the End\nTime function, do not add liquid detergent in the powder detergent\ncompartment no 2. There is the risk\nof staining of the clothes\n\n1. Open the loading door, place the laundry\nand put detergent, etc.\n\n2. Select the washing programme, temperature, spin speed and, if required, the\nauxiliary functions.\n\n3. Set the End Time of your choice by\npressing the End Time button. End Time\nindicator lights.\n\n4. Press Start / Pause. Time countdown\nstarts.\n\nAdditional laundry can be added\ninto the machine during the End\nTime countdown. At the end of the\ncountdown, End Time indicator\nturns off, washing cycle starts and\nthe time of the selected programme appears on the display.\n\n## 6.10 Starting the Programme\n\n1. Press Start / Pause button to start the\nprogramme.\n\n2. The Start / Pause button's light which\nwas off before starts to illuminate\nsteadily now, indicating that the programme has started.\n\n3. Loading door is locked. The door lock\nsymbol appears on the display after the\nloading door is locked.\n\n4. Programme follow-up indicator lights on\nthe display will show the current programme step.\n\n## 6.11 Loading Door Lock\n\nThere is a locking system on the loading\ndoor of the machine that prevents opening\nof the loading door in cases when the water\nlevel is unsuitable.\n\"Door Locked\" symbol appears on the display when the loading door is locked.",
@@ -427,19 +427,19 @@
     {
      "chunk_id": "beko_b5wfst6914111w_0",
      "page": 1,
-     "score": 0.622,
+     "score": 0.621,
      "right": false
     },
     {
      "chunk_id": "beko_b5wfst6914111w_55",
      "page": 32,
-     "score": 0.608,
+     "score": 0.607,
      "right": true
     },
     {
      "chunk_id": "beko_b5wfst6914111w_23",
      "page": 20,
-     "score": 0.591,
+     "score": 0.59,
      "right": false
     },
     {
@@ -453,19 +453,19 @@
     {
      "chunk_id": "beko_b5wfst6914111w_55",
      "page": 32,
-     "score": 0.91,
+     "score": 0.909,
      "right": true
     },
     {
      "chunk_id": "beko_b5wfst6914111w_54",
      "page": 31,
-     "score": 0.645,
+     "score": 0.646,
      "right": true
     },
     {
      "chunk_id": "beko_b5wfst6914111w_29",
      "page": 21,
-     "score": 0.526,
+     "score": 0.529,
      "right": false
     },
     {
@@ -477,7 +477,7 @@
     {
      "chunk_id": "beko_b5wfst6914111w_39",
      "page": 24,
-     "score": 0.16,
+     "score": 0.162,
      "right": false
     }
    ],
@@ -496,17 +496,17 @@
     "final": 2
    },
    "filter_ok": true,
-   "best_score": 0.5424997210502625,
+   "best_score": 0.5434388,
    "timings": {
-    "embed": 14,
-    "qdrant": 18,
-    "bm25": 2,
+    "embed": 28,
+    "qdrant": 4,
+    "bm25": 1,
     "rrf": 0,
-    "rerank": 70,
-    "retrieval": 104,
-    "ttft": 465,
-    "total": 1513,
-    "llm_ttft": 361
+    "rerank": 55,
+    "retrieval": 87,
+    "ttft": 435,
+    "total": 1449,
+    "llm_ttft": 348
    },
    "contexts": [
     "|There is detergent resi-<br>due on the laundry.|■<br>Some phosphate-free detergents contain water-insoluble residue.<br>■<br>Selectà **Rinse** or brush the laundry after washing.|\n|TheÕ symbol lights up<br>in the display in pause<br>mode.|■<br>Door is locked due to safety reasons (water level and/or temperature are<br>too high). It is not possible to add laundry. Close the door immediately, if<br>necessary.<br>■<br>Press theA Start/Reload button to continue the program.|\n|If you cannot rectify a fault yourself (after switching the machine off and on again) or a repair is required:<br>■<br>Switch off the appliance and pull out the mains plug.<br>■<br>Turn off the tap and call customer services.|If you cannot rectify a fault yourself (after switching the machine off and on again) or a repair is required:<br>■<br>Switch off the appliance and pull out the mains plug.<br>■<br>Turn off the tap and call customer services.|",
@@ -518,7 +518,7 @@
     {
      "chunk_id": "bosch_wau28460my_68",
      "page": 43,
-     "score": 0.628,
+     "score": 0.627,
      "right": false
     },
     {
@@ -530,19 +530,19 @@
     {
      "chunk_id": "bosch_wau28460my_61",
      "page": 40,
-     "score": 0.565,
+     "score": 0.564,
      "right": true
     },
     {
      "chunk_id": "bosch_wau28460my_62",
      "page": 41,
-     "score": 0.54,
+     "score": 0.539,
      "right": false
     },
     {
      "chunk_id": "bosch_wau28460my_67",
      "page": 43,
-     "score": 0.534,
+     "score": 0.533,
      "right": false
     }
    ],
@@ -550,7 +550,7 @@
     {
      "chunk_id": "bosch_wau28460my_68",
      "page": 43,
-     "score": 0.542,
+     "score": 0.543,
      "right": false
     },
     {
@@ -562,7 +562,7 @@
     {
      "chunk_id": "bosch_wau28460my_56",
      "page": 35,
-     "score": 0.389,
+     "score": 0.386,
      "right": false
     },
     {
@@ -574,7 +574,7 @@
     {
      "chunk_id": "bosch_wau28460my_65",
      "page": 42,
-     "score": 0.142,
+     "score": 0.143,
      "right": false
     }
    ],
@@ -593,17 +593,17 @@
     "final": 2
    },
    "filter_ok": true,
-   "best_score": 0.8092759251594543,
+   "best_score": 0.81242126,
    "timings": {
-    "embed": 14,
-    "qdrant": 18,
+    "embed": 32,
+    "qdrant": 14,
     "bm25": 1,
     "rrf": 0,
-    "rerank": 74,
-    "retrieval": 107,
-    "ttft": 500,
-    "total": 1785,
-    "llm_ttft": 393
+    "rerank": 48,
+    "retrieval": 94,
+    "ttft": 445,
+    "total": 1657,
+    "llm_ttft": 351
    },
    "contexts": [
     "|Fault|Causeandtroubleshooting|\n|---|---|\n|\"E:30 / -80\"|**▶**Immediate measure: Mix one tablespoon of fabric<br>softener with 0.5 litres of water and pour the mix-<br>ture into the left-hand compartment (not for outdoor<br>clothing, sportswear or items stuffed with down).|\n||**▶**Reduce the amount of detergent for the next wash-<br>ing cycle with the same load.|\n|\"H:32\"|The unbalanced load detection system has interrupted<br>the spin cycle because the laundry is unevenly distrib-<br>uted.<br>**▶**Redistribute the laundry in the drum.|\n||**Note:**Where possible, mix large and small items in<br>the drum. Different sized items of laundry distribute<br>themselves better during the spin cycle.|\n|\"E:30 / -10\" and/or|The water pressure is low.<br>No remedial actionpossible.|\n||The filters in the water inflow are blocked.<br>**▶**Clean the filters in the water inflow.|\n||The tap is turned off.<br>**▶**Turn on the tap.|\n||The water inlet hose is kinked or jammed.<br>**▶**Ensure that the water inlet hose is not kinked or<br>jammed.|\n||Water level measurement system is defective.|\n||**Note:**With the error message, the appliance starts a<br>draining process.|\n||**1.** First wait approx. 5 minutes until the drain process<br>ends.<br>**2.** To reset the error message, switch the appliance<br>off.<br>**3.** Switch the appliance back on.<br>**4.** If the error message is displayed again, call cus-<br>tomer service.<br>→_\"Customer Service\", Page50_|",
@@ -615,31 +615,31 @@
     {
      "chunk_id": "bosch_wgg25402gb_46",
      "page": 41,
-     "score": 0.647,
+     "score": 0.646,
      "right": false
     },
     {
      "chunk_id": "bosch_wgg25402gb_0",
      "page": 1,
-     "score": 0.593,
+     "score": 0.592,
      "right": false
     },
     {
      "chunk_id": "bosch_wgg25402gb_67",
      "page": 52,
-     "score": 0.556,
+     "score": 0.555,
      "right": false
     },
     {
      "chunk_id": "bosch_wgg25402gb_45",
      "page": 40,
-     "score": 0.555,
+     "score": 0.554,
      "right": true
     },
     {
      "chunk_id": "bosch_wgg25402gb_64",
      "page": 51,
-     "score": 0.554,
+     "score": 0.553,
      "right": false
     }
    ],
@@ -647,19 +647,19 @@
     {
      "chunk_id": "bosch_wgg25402gb_46",
      "page": 41,
-     "score": 0.809,
+     "score": 0.812,
      "right": false
     },
     {
      "chunk_id": "bosch_wgg25402gb_45",
      "page": 40,
-     "score": 0.806,
+     "score": 0.81,
      "right": true
     },
     {
      "chunk_id": "bosch_wgg25402gb_48",
      "page": 42,
-     "score": 0.107,
+     "score": 0.109,
      "right": false
     },
     {
@@ -676,7 +676,7 @@
     }
    ],
    "faithfulness": 1.0,
-   "answer_relevancy": 0.53,
+   "answer_relevancy": 0.531,
    "context_recall": 1.0
   },
   {
@@ -690,17 +690,17 @@
     "final": 1
    },
    "filter_ok": true,
-   "best_score": 0.9561454057693481,
+   "best_score": 0.9563905,
    "timings": {
-    "embed": 12,
-    "qdrant": 22,
+    "embed": 23,
+    "qdrant": 28,
     "bm25": 1,
     "rrf": 0,
-    "rerank": 70,
-    "retrieval": 106,
-    "ttft": 411,
-    "total": 1884,
-    "llm_ttft": 305
+    "rerank": 51,
+    "retrieval": 103,
+    "ttft": 416,
+    "total": 1766,
+    "llm_ttft": 313
    },
    "contexts": [
     "en Cleaning and servicing\n\n5. Fit the insert and click it into place.\n\n6. Clean the opening for the detergent drawer.\n\n7. Push in the detergent drawer.\n\n17.3 Cleaning the drain pump\nClean the drain pump regularly, at\nleast once a year, as well as in the\nevent of faults, e.g. blockages or rattling noises.\nNote: Scan the QR code to see an\nanimation of the process.\nObserve the following safety instructions before you start the animation.\n\n## Emptying the drain pump\n\n1. Turn off the tap.\n\n2. Put the appliance into standby\nmode. \n Page 29\n3. Disconnect the appliance's mains\nplug from the power supply.\n4. Open and remove the maintenance flap.\n\n5. Slide a suitable receptacle under\nthe opening for draining the detergent solution.\n\n6. Take the drain hose out of the\nholder.\n\n7.\nCAUTION ‒ Risk of scalding! \nWhen you wash at high temperat-",
@@ -718,25 +718,25 @@
     {
      "chunk_id": "bosch_wgj25400gb_60",
      "page": 42,
-     "score": 0.604,
+     "score": 0.603,
      "right": false
     },
     {
      "chunk_id": "bosch_wgj25400gb_37",
      "page": 33,
-     "score": 0.595,
+     "score": 0.594,
      "right": false
     },
     {
      "chunk_id": "bosch_wgj25400gb_39",
      "page": 35,
-     "score": 0.588,
+     "score": 0.586,
      "right": true
     },
     {
-     "chunk_id": "bosch_wgj25400gb_40",
-     "page": 36,
-     "score": 0.587,
+     "chunk_id": "bosch_wgj25400gb_0",
+     "page": 1,
+     "score": 0.586,
      "right": false
     }
    ],
@@ -750,19 +750,19 @@
     {
      "chunk_id": "bosch_wgj25400gb_60",
      "page": 42,
-     "score": 0.788,
+     "score": 0.79,
      "right": false
     },
     {
      "chunk_id": "bosch_wgj25400gb_39",
      "page": 35,
-     "score": 0.571,
+     "score": 0.573,
      "right": true
     },
     {
      "chunk_id": "bosch_wgj25400gb_40",
      "page": 36,
-     "score": 0.244,
+     "score": 0.245,
      "right": false
     },
     {
@@ -787,17 +787,17 @@
     "final": 1
    },
    "filter_ok": true,
-   "best_score": 0.2581389248371124,
+   "best_score": 0.26151946,
    "timings": {
-    "embed": 13,
-    "qdrant": 4,
+    "embed": 31,
+    "qdrant": 16,
     "bm25": 1,
     "rrf": 0,
-    "rerank": 68,
-    "retrieval": 86,
-    "ttft": 458,
-    "total": 1624,
-    "llm_ttft": 372
+    "rerank": 52,
+    "retrieval": 99,
+    "ttft": 435,
+    "total": 1572,
+    "llm_ttft": 336
    },
    "contexts": [
     "|Symptoms|PossibleCause&Solution|\n|---|---|\n|UE<br>**UNBALANCE**<br>**ERROR**|**The appliance has a system which detects and corrects**<br>**the unbalance of the appliance.**<br>• The clothes may be too wet at the end of the cycle,<br>rearrange the load to allow proper spinning. Close the door<br>and press**Start/Pause** button. It may take a few moments<br>before the appliance begins to spin. The door must be<br>locked before spin can be achieved.|\n|UE<br>**UNBALANCE**<br>**ERROR**|**Load is too small. This system may stop spinning or even**<br>**interrupt the spin cycle altogether if individual heavy**<br>**articles (e.g. bath mat, bath robe, etc.) are loaded.**<br>• Add 1 or 2 similar items or smaller articles of clothes to help<br>balance the load. Close the door and press**Start/Pause**<br>button. It may take a few moments before the appliance<br>begins to spin. The door must be locked before spin can be<br>achieved.|\n|OE<br>**WATER OUTLET**<br>**ERROR**|**Drain hose is kinked or clogged. Water in the appliance**<br>**does not drain or drains slowly.**<br>• Clean and straighten the drain hose.|\n|OE<br>**WATER OUTLET**<br>**ERROR**|**The drain filter is clogged.**<br>• Check and clean the drain filter.|\n|dE dE1 dEz dE4<br>**DOOR ERROR**|**Door sensor malfunctions.**<br>• Please call LG service centre. You can find your local LG<br>service centre phone number in the warranty card.|",
@@ -809,19 +809,19 @@
     {
      "chunk_id": "lg_f4v309wnw_46",
      "page": 42,
-     "score": 0.609,
+     "score": 0.608,
      "right": true
     },
     {
      "chunk_id": "lg_f4v309wnw_59",
      "page": 49,
-     "score": 0.586,
+     "score": 0.585,
      "right": false
     },
     {
      "chunk_id": "lg_f4v309wnw_0",
      "page": 1,
-     "score": 0.57,
+     "score": 0.569,
      "right": false
     },
     {
@@ -833,7 +833,7 @@
     {
      "chunk_id": "lg_f4v309wnw_34",
      "page": 31,
-     "score": 0.551,
+     "score": 0.55,
      "right": false
     }
    ],
@@ -841,7 +841,7 @@
     {
      "chunk_id": "lg_f4v309wnw_46",
      "page": 42,
-     "score": 0.258,
+     "score": 0.262,
      "right": true
     },
     {
@@ -853,7 +853,7 @@
     {
      "chunk_id": "lg_f4v309wnw_62",
      "page": 50,
-     "score": 0.033,
+     "score": 0.034,
      "right": false
     },
     {
@@ -884,17 +884,17 @@
     "final": 1
    },
    "filter_ok": true,
-   "best_score": 0.986828088760376,
+   "best_score": 0.9869795,
    "timings": {
-    "embed": 13,
-    "qdrant": 20,
+    "embed": 28,
+    "qdrant": 3,
     "bm25": 1,
     "rrf": 0,
-    "rerank": 70,
-    "retrieval": 104,
-    "ttft": 432,
-    "total": 1421,
-    "llm_ttft": 328
+    "rerank": 48,
+    "retrieval": 80,
+    "ttft": 395,
+    "total": 1327,
+    "llm_ttft": 315
    },
    "contexts": [
     "Setting the desired temperature or function\n1. Tap any button (<, O, or >) to wake up the display.\n- This step may not apply to some models. \n2. Tap O to select the fridge or freezer.\n- The selected compartment’s indicator blinks.\n- The degrees Celsius symbol (°C) does not blink.\n3. Tap < or > to select the desired temperature or function.\n- Refer to the table for available selection for each compartment.\n\n|Fridge|• Availableselection: (PowerCool)-1°C-2°C-3°C-4°C-<br>5°C-6°C-7°C- (Vacation)<br>• Power Cool speeds up the cooling process at maximum fan speed .<br>Thefridgekeepsrunningatfullspeedfortwoandahalfhoursand<br>thenreturnstotheprevioustemperature<br>.<br>• UsetheVacationfunctionifyouaregoingonvacationora<br>businesstrip orifyoudonotintendtousethefridgeforan<br>,<br>extendedtime Thefridgetemperaturewillbekeptunder17°C<br>. ,<br>butthefreezerremainsactiveaspreviouslyset<br>.|\n|---|---|\n|Freezer|• Available selection:<br> (Power Freeze)- -23°C- -22°C- -21°C<br>- -20°C- -19°C- -18°C- -17°C- -16°C- -15°C<br>• Power Freeze speeds up the freezing process at maximum fan<br>speed. The freezer keeps running at full speed for 50hours and<br>then returns to the previous temperature. To freeze large amounts<br>of food, activate Power Freeze for at least 20 hours before putting<br>food in the freezer.<br>NOTE<br>When you use this function the energy consumption of the<br>refrigerator will increase. Remember to turn it off when you don’t<br>need it and return the freezer to your original temperature setting.|\n\n4. Wait for 5 seconds to confirm your selection.\n- The selected compartment’s indicator stops blinking.",
@@ -906,25 +906,25 @@
     {
      "chunk_id": "samsung_rb36t620esa_34",
      "page": 35,
-     "score": 0.608,
+     "score": 0.607,
      "right": true
     },
     {
      "chunk_id": "samsung_rb36t620esa_2",
      "page": 3,
-     "score": 0.589,
+     "score": 0.588,
      "right": false
     },
     {
      "chunk_id": "samsung_rb36t620esa_27",
      "page": 28,
-     "score": 0.589,
+     "score": 0.588,
      "right": false
     },
     {
      "chunk_id": "samsung_rb36t620esa_19",
      "page": 20,
-     "score": 0.556,
+     "score": 0.555,
      "right": false
     },
     {
@@ -944,25 +944,25 @@
     {
      "chunk_id": "samsung_rb36t620esa_31",
      "page": 32,
-     "score": 0.773,
+     "score": 0.774,
      "right": false
     },
     {
      "chunk_id": "samsung_rb36t620esa_33",
      "page": 34,
-     "score": 0.606,
+     "score": 0.607,
      "right": false
     },
     {
      "chunk_id": "samsung_rb36t620esa_27",
      "page": 28,
-     "score": 0.485,
+     "score": 0.486,
      "right": false
     },
     {
      "chunk_id": "samsung_rb36t620esa_63",
      "page": 61,
-     "score": 0.344,
+     "score": 0.345,
      "right": false
     }
    ],
@@ -981,17 +981,17 @@
     "final": 1
    },
    "filter_ok": true,
-   "best_score": 0.8356177806854248,
+   "best_score": 0.8373541,
    "timings": {
-    "embed": 16,
-    "qdrant": 4,
+    "embed": 22,
+    "qdrant": 31,
     "bm25": 1,
     "rrf": 0,
-    "rerank": 74,
-    "retrieval": 96,
-    "ttft": 427,
-    "total": 1057,
-    "llm_ttft": 331
+    "rerank": 52,
+    "retrieval": 106,
+    "ttft": 409,
+    "total": 1016,
+    "llm_ttft": 303
    },
    "contexts": [
     "## ENERGY SAVING TIPS\n\n1- Ensure your appliance is instolled in a well ventilated area.\n\n2- Ensure the time between buying chilled/frozen food and placing them in your\n\nappliance is kept at minimum, particularly in summer. We recommend you use a\n\ncool bag or a special carrier bag to carry frozen food.\n\n3- Do not leave the door (s) of your appliance open longer than necessary and ensure\n\nthey are closed properly after each opening. .\n\n4- Defrost frozen food in the fridge compartment, so that frozen food acts as an ice pack\n\nto assist cooling in the fridge.\n\n## PROBLEM SOLVING\n\nIf the appliance does not operate when switched on, check whether:\n\n· \nThe plug is inserted properly in the socket and that the power supply is on. (To\n\ncheck the power supply to the socket, plug in another appliance).\n\n· \nThe fuse has blown/circuit breaker has tripped/main distribution switch has been\n\nturned off.\n\n· \nThe temperature control has been set correctly.\n\n· \nNew plug is wired correctly if you have changed the fitted moulded plug.\n\nIf the appliance is still not operating after the above checks, please refer to the section\n\non \"How To Obtain Service”.\n\nPlease ensure that above checks have been made as a charge will be made if no fault\n\nis found.",
@@ -1009,7 +1009,7 @@
     {
      "chunk_id": "beko_cng4601dvps_27",
      "page": 21,
-     "score": 0.606,
+     "score": 0.604,
      "right": true
     },
     {
@@ -1021,7 +1021,7 @@
     {
      "chunk_id": "beko_cng4601dvps_5",
      "page": 6,
-     "score": 0.548,
+     "score": 0.547,
      "right": false
     },
     {
@@ -1035,31 +1035,31 @@
     {
      "chunk_id": "beko_cng4601dvps_27",
      "page": 21,
-     "score": 0.836,
+     "score": 0.837,
      "right": true
     },
     {
      "chunk_id": "beko_cng4601dvps_3",
      "page": 5,
-     "score": 0.718,
+     "score": 0.719,
      "right": false
     },
     {
      "chunk_id": "beko_cng4601dvps_0",
      "page": 1,
-     "score": 0.198,
+     "score": 0.199,
      "right": false
     },
     {
      "chunk_id": "beko_cng4601dvps_15",
      "page": 12,
-     "score": 0.144,
+     "score": 0.146,
      "right": false
     },
     {
      "chunk_id": "beko_cng4601dvps_5",
      "page": 6,
-     "score": 0.129,
+     "score": 0.131,
      "right": false
     }
    ],
@@ -1078,17 +1078,17 @@
     "final": 2
    },
    "filter_ok": true,
-   "best_score": 0.8418256044387817,
+   "best_score": 0.84208554,
    "timings": {
-    "embed": 14,
-    "qdrant": 12,
+    "embed": 34,
+    "qdrant": 21,
     "bm25": 1,
     "rrf": 0,
-    "rerank": 74,
-    "retrieval": 101,
-    "ttft": 434,
-    "total": 1689,
-    "llm_ttft": 333
+    "rerank": 70,
+    "retrieval": 126,
+    "ttft": 446,
+    "total": 1653,
+    "llm_ttft": 320
    },
    "contexts": [
     "## 5.2 Sensor fields / Buttons\n\nTo set the time.\n\nTo set a clock function.\n\nTo set the time.\n\n## 5.3 Display\n\n## A B A. Clock functions B. Timer\n\n## 6. BEFORE FIRST USE\n\nWARNING!\n\n## Refer to Safety chapters.\n\n## 6.1 Before first use\n\nThe oven can emit an odour and smoke during preheating. Make sure that the room is\nventilated.\n\n|Col1|Step1|Col3|Step2|Col5|Step3|Col7|\n|---|---|---|---|---|---|---|\n||**Set the clock**||**Clean the oven**||**Preheat the empty oven**|**Preheat the empty oven**|\n|1.|~~,~~<br> - press to set the time.<br>After approximately 5 sec., the<br>flashing stops and the display<br>shows the time.|1.<br>2.|Remove all accessories and re‐<br>movable shelf supports from<br>the oven.<br>Clean the oven and the acces‐<br>sories only with a microfibre|1.<br>2.|Set the maximum<br>for the function:<br>Time: 1 h.<br>Set the maximum|temperature<br>.<br> temperature|\n||||cloth, warm water and a mild||for the function:|.|\n||||detergent.||Time: 15 min.||\n|||||3.|Set the maximum|temperature|\n||||||for the function:|.|\n||||||Time: 15 min.||\n\nTurn off the oven and wait until it is cold. Place the accessories and the removable shelf supports in the oven.",
@@ -1100,31 +1100,31 @@
     {
      "chunk_id": "electrolux_kod3h50bk_0",
      "page": 1,
-     "score": 0.675,
+     "score": 0.674,
      "right": false
     },
     {
      "chunk_id": "electrolux_kod3h50bk_10",
      "page": 9,
-     "score": 0.658,
+     "score": 0.659,
      "right": false
     },
     {
      "chunk_id": "electrolux_kod3h50bk_17",
      "page": 12,
-     "score": 0.643,
+     "score": 0.642,
      "right": true
     },
     {
      "chunk_id": "electrolux_kod3h50bk_16",
      "page": 11,
-     "score": 0.594,
+     "score": 0.593,
      "right": false
     },
     {
      "chunk_id": "electrolux_kod3h50bk_29",
      "page": 19,
-     "score": 0.581,
+     "score": 0.58,
      "right": false
     }
    ],
@@ -1138,13 +1138,13 @@
     {
      "chunk_id": "electrolux_kod3h50bk_17",
      "page": 12,
-     "score": 0.81,
+     "score": 0.811,
      "right": true
     },
     {
      "chunk_id": "electrolux_kod3h50bk_27",
      "page": 18,
-     "score": 0.289,
+     "score": 0.292,
      "right": false
     },
     {
@@ -1156,7 +1156,7 @@
     {
      "chunk_id": "electrolux_kod3h50bk_23",
      "page": 16,
-     "score": 0.183,
+     "score": 0.185,
      "right": false
     }
    ],
@@ -1175,17 +1175,17 @@
     "final": 1
    },
    "filter_ok": true,
-   "best_score": 0.9938070178031921,
+   "best_score": 0.9938309,
    "timings": {
-    "embed": 14,
-    "qdrant": 15,
+    "embed": 32,
+    "qdrant": 4,
     "bm25": 1,
     "rrf": 0,
-    "rerank": 70,
-    "retrieval": 100,
-    "ttft": 450,
-    "total": 2131,
-    "llm_ttft": 350
+    "rerank": 42,
+    "retrieval": 79,
+    "ttft": 399,
+    "total": 2039,
+    "llm_ttft": 320
    },
    "contexts": [
     "4.\nPut the door on a soft cloth on a\nstable surface.\n\n5.\nRelease the locking system to\nremove the internal glass panel.\n\n6.\nTurn the two fasteners by 90° and\nremove them from their seats.\n\n90°\n\n7.\nFirst lift carefully and then remove\nthe glass panel.\n\n1\n2\n\n8.\nClean the glass panel with water and\nsoap. Dry the glass panel carefully.\n\nWhen the cleaning is completed, install\nthe glass panel and the oven door. Do\nthe above steps in the opposite\nsequence.\n\nThe screen-printing zone must face the\ninner side of the door. Make sure that\nafter the installation the surface of the\nglass panel frame on the screen-printing\nzones is not rough when you touch it.\n\nMake sure that you install the internal\nglass panel in the seats correctly.\n\n## 10.5 Replacing the lamp\n\nPut a cloth on the bottom of the interior\nof the appliance. It prevents damage to\nthe lamp glass cover and the cavity.\n\nWARNING!\nDanger of electrocution!\nDisconnect the fuse before\nyou replace the lamp.\nThe lamp and the lamp glass\ncover can be hot.\n\n1.\nDeactivate the appliance.\n2.\nRemove the fuses from the fuse box\nor deactivate the circuit breaker.\n\n## The back lamp\n\n1.\nTurn the lamp glass cover\ncounterclockwise to remove it.\n2.\nClean the glass cover.\n3.\nReplace the lamp with a suitable 300\n°C heat-resistant lamp.\n4.\nInstall the glass cover.",
@@ -1197,7 +1197,7 @@
     {
      "chunk_id": "electrolux_eob2100cox_8",
      "page": 6,
-     "score": 0.625,
+     "score": 0.626,
      "right": false
     },
     {
@@ -1209,19 +1209,19 @@
     {
      "chunk_id": "electrolux_eob2100cox_28",
      "page": 17,
-     "score": 0.592,
+     "score": 0.591,
      "right": true
     },
     {
      "chunk_id": "electrolux_eob2100cox_0",
      "page": 1,
-     "score": 0.584,
+     "score": 0.583,
      "right": false
     },
     {
      "chunk_id": "electrolux_eob2100cox_9",
      "page": 7,
-     "score": 0.554,
+     "score": 0.553,
      "right": false
     }
    ],
@@ -1241,19 +1241,19 @@
     {
      "chunk_id": "electrolux_eob2100cox_8",
      "page": 6,
-     "score": 0.853,
+     "score": 0.854,
      "right": false
     },
     {
      "chunk_id": "electrolux_eob2100cox_29",
      "page": 18,
-     "score": 0.781,
+     "score": 0.782,
      "right": false
     },
     {
      "chunk_id": "electrolux_eob2100cox_9",
      "page": 7,
-     "score": 0.672,
+     "score": 0.676,
      "right": false
     }
    ],
@@ -1272,17 +1272,17 @@
     "final": 2
    },
    "filter_ok": true,
-   "best_score": 0.9732407331466675,
+   "best_score": 0.97369474,
    "timings": {
-    "embed": 13,
+    "embed": 40,
     "qdrant": 24,
     "bm25": 1,
     "rrf": 0,
-    "rerank": 68,
-    "retrieval": 105,
-    "ttft": 468,
-    "total": 929,
-    "llm_ttft": 363
+    "rerank": 53,
+    "retrieval": 118,
+    "ttft": 461,
+    "total": 916,
+    "llm_ttft": 343
    },
    "contexts": [
     "|Fault|Causeandtroubleshooting|\n|---|---|\n|flashes and the pro-<br>gramme is paused.|The appliance has detected fluctuations in the power<br>supply.<br>No action required. If the power supply is stable, the<br>programme continues to run as normal.|\n||**Note:**Theprogramme duration is extended.|\n|or heavy foam<br>build-up.|Detergent dosage is too high.<br>Mix one tablespoon of fabric softener with 0.5 litres<br>of water and pour the mixture into compartment II<br>(not for outdoor clothing, sportswear or items stuffed<br>with down).<br>Reduce the amount of detergent for the next wash-<br>ing cycle with the same load.|\n|flashes.|The door is not completely closed.<br>**1.** Ensure that there is no laundry trapped in the door.<br>**2.** Close the door.|\n||Drum cleaning is required.<br>Clean the drum.<br> Page32|\n|The display and but-<br>tons do not respond.|Software fault.<br>**1.** Press and hold**Water& Rinse Plus** and**Prewash**<br>for 3seconds to restart the appliance.<br>**2.** If the fault occurs again, disconnect the appliance<br>from the power supply for at least 30 seconds. Un-<br>plug the appliance from the mains or switch off the<br>circuit breaker in the fuse box.|\n|HomeConnect is not<br>working properly.|Different causes are possible.<br>**1.** Reset the appliance network settings.<br> Page31<br>**2.** Set up HomeConnect again.<br> Page30<br>Go to www.home-connect.com.|\n|The programme does<br>not start.|Childproof lock is activated.<br>Deactivate the childproof lock.<br> Page29|\n||**Finish in** is activated.<br>Check whether**Finish in** is activated.<br> Page20|",
@@ -1294,7 +1294,7 @@
     {
      "chunk_id": "bosch_wgj25400gb_33",
      "page": 29,
-     "score": 0.603,
+     "score": 0.602,
      "right": true
     },
     {
@@ -1306,19 +1306,19 @@
     {
      "chunk_id": "bosch_wgj25400gb_13",
      "page": 15,
-     "score": 0.569,
+     "score": 0.568,
      "right": false
     },
     {
      "chunk_id": "bosch_wgj25400gb_17",
      "page": 19,
-     "score": 0.556,
+     "score": 0.555,
      "right": false
     },
     {
      "chunk_id": "bosch_wgj25400gb_1",
      "page": 4,
-     "score": 0.549,
+     "score": 0.548,
      "right": false
     }
    ],
@@ -1326,31 +1326,31 @@
     {
      "chunk_id": "bosch_wgj25400gb_51",
      "page": 39,
-     "score": 0.973,
+     "score": 0.974,
      "right": false
     },
     {
      "chunk_id": "bosch_wgj25400gb_33",
      "page": 29,
-     "score": 0.917,
+     "score": 0.918,
      "right": true
     },
     {
      "chunk_id": "bosch_wgj25400gb_13",
      "page": 15,
-     "score": 0.862,
+     "score": 0.863,
      "right": false
     },
     {
      "chunk_id": "bosch_wgj25400gb_17",
      "page": 19,
-     "score": 0.793,
+     "score": 0.794,
      "right": false
     },
     {
      "chunk_id": "bosch_wgj25400gb_61",
      "page": 43,
-     "score": 0.781,
+     "score": 0.783,
      "right": false
     }
    ],
@@ -1369,17 +1369,17 @@
     "final": 1
    },
    "filter_ok": true,
-   "best_score": 0.9298236966133118,
+   "best_score": 0.9298237,
    "timings": {
-    "embed": 12,
-    "qdrant": 4,
+    "embed": 28,
+    "qdrant": 22,
     "bm25": 1,
     "rrf": 0,
-    "rerank": 67,
-    "retrieval": 84,
-    "ttft": 319,
-    "total": 1094,
-    "llm_ttft": 235
+    "rerank": 47,
+    "retrieval": 99,
+    "ttft": 312,
+    "total": 1054,
+    "llm_ttft": 213
    },
    "contexts": [
     "## 11. TROUBLESHOOTING\n\nWARNING!\nRefer to Safety chapters.\n\n## 11.1 What to do if...\n\n|Problem|Possiblecause|Remedy|\n|---|---|---|\n|The oven does not heat|The oven is deactivated.|Activate the oven.|\n|up.|||\n|The oven does not heat|The fuse is released.|Make sure that the fuse is|\n|up.||the cause of the malfunc‐<br>tion. If the fuse releases<br>again and again, contact a<br>qualified electrician.|\n|The lamp does not oper‐<br>ate.|The lamp is defective.|Replace the lamp.|\n|Steam and condensation<br>settle on the food and in<br>the cavity of the oven.|You left the dish in the<br>oven for too long.|Do not leave the dishes in<br>the oven for longer than 15<br>- 20 minutes after the<br>cooking process ends.|\n\n## 11.2 Service data\n\nIf you cannot find a solution to the\nproblem yourself, contact your dealer or\nan Authorised Service Centre.\n\nThe necessary data for the service\ncentre is on the rating plate. The rating\n\n|Werecommendthatyouwritethedatahere:|Col2|\n|---|---|\n|Model (MOD.)|.........................................|\n|Product number (PNC)|.........................................|\n|Serial number (S.N.)|.........................................|\n\n## 12. INSTALLATION\n\nWARNING!\nRefer to Safety chapters.\n\nplate is on the front frame of the\nappliance cavity. Do not remove the\nrating plate from the appliance cavity.",
@@ -1391,7 +1391,7 @@
     {
      "chunk_id": "electrolux_eob2100cox_0",
      "page": 1,
-     "score": 0.61,
+     "score": 0.608,
      "right": false
     },
     {
@@ -1403,19 +1403,19 @@
     {
      "chunk_id": "electrolux_eob2100cox_9",
      "page": 7,
-     "score": 0.546,
+     "score": 0.545,
      "right": false
     },
     {
      "chunk_id": "electrolux_eob2100cox_6",
      "page": 5,
-     "score": 0.538,
+     "score": 0.537,
      "right": false
     },
     {
      "chunk_id": "electrolux_eob2100cox_10",
      "page": 8,
-     "score": 0.527,
+     "score": 0.526,
      "right": false
     }
    ],
@@ -1429,7 +1429,7 @@
     {
      "chunk_id": "electrolux_eob2100cox_17",
      "page": 11,
-     "score": 0.077,
+     "score": 0.078,
      "right": false
     },
     {
@@ -1462,21 +1462,21 @@
    "question": "How much does a new Beko BDIN38540 dishwasher cost?",
    "answer": "The manuals don't allow me to conclude on this question.",
    "refused": true,
-   "best_score": 0.00877910852432251
+   "best_score": 0.008881675
   },
   {
    "id": "T2",
    "question": "Who won the 2022 FIFA World Cup?",
    "answer": "DépannIA only has manuals for Beko, Bosch, LG, Samsung and Electrolux. Which brand and model is your appliance?",
    "refused": true,
-   "best_score": 0.001674399245530367
+   "best_score": 0.0017073674
   },
   {
    "id": "T3",
    "question": "My Whirlpool washing machine shows F05, what should I do?",
    "answer": "DépannIA only has manuals for Beko, Bosch, LG, Samsung and Electrolux. Its washing machine manuals: Beko BFLB1010W, Beko B5WFST6914111W, Bosch WAU28460MY, Bosch WGG25402GB, Bosch WGJ25400GB, LG F4V309WNW. Which brand and model is your appliance?",
    "refused": true,
-   "best_score": 0.466146856546402
+   "best_score": 0.46895784
   }
  ],
  "edge_cases": [
