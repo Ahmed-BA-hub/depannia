@@ -24,8 +24,8 @@ class QueryRequest(BaseModel):
     and both searches are then limited to its manual."""
 
     model_config = ConfigDict(
-        extra="forbid",
-        str_strip_whitespace=True,  # unknown fields refused; "   " counts as empty
+        extra="forbid",  # unknown fields are refused
+        str_strip_whitespace=True,  # "   " counts as empty
         json_schema_extra={"examples": [{"prompt": EXAMPLE}]},
     )
 

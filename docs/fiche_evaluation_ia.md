@@ -66,7 +66,7 @@ Filtre lu dans la question sur le bon modèle : 15/15. Bonne page parmi les 3 ex
 | **G15** | How long can I leave a dish in my Electrolux EOB2100COX oven after coo… | 1.00 | 0.84 | 1.00 | 1 054 |
 | **MOYENNE** | **Score Global du Moteur** | **0.84 / 1.00** | **0.86 / 1.00** | **0.86 / 1.00** | **1 468 ms** |
 
-Questions notées par le juge : Faithfulness 15/15, Answer Relevance 15/15, Context Recall 15/15 (un jugement en échec serait exclu de la moyenne). Objectif atteint : Answer Relevance oui, Context Recall oui, Faithfulness de justesse : 0.84 dans cette mesure, 0.85 en moyenne (0.847) quand les questions sont posées dans 6 ordres différents, avec des résultats de 0.80 à 0.88.
+Questions notées par le juge : Faithfulness 15/15, Answer Relevance 15/15, Context Recall 15/15 (un jugement en échec serait exclu de la moyenne). Objectif atteint : Answer Relevance oui, Context Recall oui, Faithfulness non, de très peu : 0.84 dans cette mesure, 0.847 en moyenne quand les questions sont posées dans 6 ordres différents, avec des résultats de 0.80 à 0.88.
 
 Pourquoi l'ordre compte : à température 0, Gemma prend toujours le mot le plus probable, mais Ollama garde en mémoire le début des prompts déjà lus. Selon ce qu'il réutilise, les arrondis du GPU changent, et parfois quelques mots : une même question peut avoir plusieurs formulations. Pour refaire cette mesure : changer l'ordre des questions dans `data/benchmark_golden.json` et relancer `--evaluate`.
 

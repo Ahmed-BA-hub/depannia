@@ -25,9 +25,9 @@ APPLIANCES = {
     "electrolux_eob2100cox.pdf": ("Electrolux", "EOB2100COX", "oven"),
 }
 BRANDS = ["Beko", "Bosch", "LG", "Samsung", "Electrolux"]
-TYPES = {
+TYPES = {  # type -> words people use
     "dishwasher": ["dishwasher"],
-    "washing machine": ["washing machine", "washer"],  # type -> words people use
+    "washing machine": ["washing machine", "washer"],
     "fridge": ["fridge", "freezer", "refrigerator"],
     "oven": ["oven"],
 }

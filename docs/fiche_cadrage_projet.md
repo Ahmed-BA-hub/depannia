@@ -12,7 +12,7 @@
   2. *Achref — Rôle : Lead Backend / MLOps (API FastAPI, streaming, tests, CI)*
   - *Frontend / Infra : partagé entre les deux membres*
 - **Lien du Dépôt GitHub :** `https://github.com/Ahmed-BA-hub/depannia`
-- **Branche de travail principale :** `main` (protégée par la CI à partir de la séance 6) ; chaque évolution passe par une branche, des Conventional Commits (`feat(ingest): …`, `docs(cadrage): …`) et une Pull Request.
+- **Branche de travail principale :** `main` (la protection par la CI s'active dans GitHub : README, séance 6) ; depuis la séance 4, chaque évolution passe par une branche, des Conventional Commits (`feat(ingest): …`, `docs(cadrage): …`) et une Pull Request.
 
 ---
 
@@ -53,7 +53,7 @@ Une interface de discussion en streaming qui donne, en quelques secondes, la sol
 - **Recherche hybride :** vecteurs denses (top 20) + BM25 (top 20), fusion RRF (k = 60) → top 20.
 - **Choix de la notice (filtre) :** `spot_filter()` (`app/core/appliances.py`) cherche dans la question l'un des 13 modèles (`model`, sans tenir compte des majuscules ni des espaces) ; ce champ filtre Qdrant (champ indexé, filtre pendant la recherche HNSW) et BM25. Sans modèle reconnu, `not_covered()` répond sans appeler le LLM, comme le ferait une personne : les 5 marques couvertes, les modèles de la marque ou du type nommés, ou l'absence de notice (ex. un four Samsung, une marque comme Whirlpool). Aucun champ à remplir, mais chaque question doit nommer son modèle : la mémoire de la conversation n'est pas faite (US-13 du backlog).
 - **Reranker (Cross-Encoder) :** `BAAI/bge-reranker-base` (servi sur le GPU par TEI, Text Embeddings Inference de Hugging Face, dans son propre conteneur, pour garder l'image backend sous 350 Mo) — top 20 → top 5, score normalisé entre 0 et 1.
-- **LLM de Génération :** `Gemma 3 4B via Ollama, en local` — gratuit, les données restent locales ; appelé avec la bibliothèque `ollama` ; `LLM_MODEL` suffit pour essayer un autre modèle d'Ollama.
+- **LLM de Génération :** `Gemma 3 4B via Ollama, en local` — gratuit, les données restent locales ; appelé avec la bibliothèque `ollama` ; en développement, `LLM_MODEL` suffit pour essayer un autre modèle d'Ollama.
 - **Application :** API FastAPI asynchrone + Pydantic v2, streaming SSE, interface Next.js avec citations cliquables, historique et traces de chaque question dans PostgreSQL 16.
 
 ---
@@ -82,7 +82,7 @@ Une interface de discussion en streaming qui donne, en quelques secondes, la sol
 - **Filtrage PII :** les notices sont publiques et tout reste en local (modèles et base). Téléphones et e-mails tapés dans une question ne sont pas masqués avant l'enregistrement dans PostgreSQL : à ajouter avant une vraie mise en service.
 - **Gestion des accès :** aucun document sensible dans le corpus ; seul l'historique PostgreSQL est sensible : mot de passe dans `.env`, base non exposée hors du réseau Docker en production (S7).
 - **Protection des Secrets :** Utilisation exclusive de variables d'environnement via `.env`, ignoré par Git (`.gitignore` créé avant le premier commit) ; seul `.env.example` est versionné.
-- **Isolation Réseau :** Qdrant, PostgreSQL et le reranker (TEI) sur le réseau Docker dédié `backend-net` ; en développement, 6333, 5432 et 8080 sont publiés pour l'API, nos scripts et le tableau de bord ; en production (S7), seules l'interface et l'API sont exposées.
-- **Qualité des données :** PDF texte en anglais ; lecture vérifiée sur les 13 notices (585 pages) : ligatures, espaces insécables et caractères invisibles normalisés (NFKC), puces dessinées avec des polices d'icônes remplacées par « - », mots coupés en fin de ligne recollés, en-têtes et pieds de page retirés (« EN / 12 »), pages de sommaire et d'index écartées, mentions comme NOTE ou WARNING non prises pour des titres de section ; une question en français est comprise grâce à bge-m3.
+- **Isolation Réseau :** Qdrant, PostgreSQL et le reranker (TEI) sur le réseau Docker du projet ; en développement, 6333, 5432 et 8080 sont publiés pour l'API, nos scripts et le tableau de bord ; en production (S7), seules l'interface et l'API sont exposées.
+- **Qualité des données :** PDF texte en anglais ; lecture vérifiée sur les 13 notices (585 pages) : ligatures, espaces insécables et caractères invisibles normalisés (NFKC), puces dessinées avec des polices d'icônes remplacées par « - », mots coupés en fin de ligne recollés, en-têtes et pieds de page retirés (« EN / 12 »), pages de sommaire et d'index écartées, mentions comme NOTE ou WARNING non prises pour des titres de section.
 - **Droits :** notices propriété des fabricants, téléchargées depuis leurs sites officiels (copies d'un revendeur pour LG et Samsung) ; usage pédagogique uniquement.
 - **Latence :** modèle local léger (4 milliards de paramètres), 3 extraits lus au lieu de 5, modèles gardés chargés dans le GPU.

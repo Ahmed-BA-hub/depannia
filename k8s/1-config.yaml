@@ -1,8 +1,8 @@
 # Session 7, the "excellence" option: the same application on a Kubernetes cluster (written and checked, not deployed).
-# First start, in this order: PostgreSQL writes its password on its disk once, the first time it starts
-#   kubectl apply -f k8s/1-config.yaml
-#   kubectl -n depannia create secret generic postgres-secret --from-env-file=.env --dry-run=client -o yaml | kubectl apply -f -
-#   kubectl apply -f k8s/2-servers.yaml -f k8s/3-app.yaml
+# First start:
+#   kubectl apply -f k8s/
+#   kubectl -n depannia create secret generic postgres-secret --from-env-file=.env
+# The password never goes into these files: the second command makes the Secret from .env, and the pods wait for it
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -20,14 +20,3 @@ data:
   QDRANT_URL: http://qdrant:6333
   RERANKER_URL: http://reranker
   OLLAMA_HOST: http://host.docker.internal:11434   # Ollama stays outside the cluster: put its machine's address here
----
-# Placeholders only: the real password never goes into Git. The second command above replaces them with those of .env
-apiVersion: v1
-kind: Secret
-metadata:
-  name: postgres-secret
-  namespace: depannia
-stringData:
-  POSTGRES_USER: depannia
-  POSTGRES_PASSWORD: change-me
-  POSTGRES_DB: depannia

@@ -88,6 +88,7 @@ metadata:
   name: frontend
   namespace: depannia
 spec:
+  replicas: 2
   selector:
     matchLabels:
       app: frontend
@@ -100,7 +101,9 @@ spec:
         runAsNonRoot: true
       containers:
         - name: frontend
-          image: depannia-frontend:latest   # built with NEXT_PUBLIC_API_URL=http://depannia.local, the Ingress's address
+          # Not the image of docker-compose.prod.yml: this one calls the API at the Ingress's address. From frontend/:
+          #   docker build -f Dockerfile.frontend --build-arg NEXT_PUBLIC_API_URL=http://depannia.local -t depannia-frontend:k8s .
+          image: depannia-frontend:k8s
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 3000
@@ -127,7 +130,7 @@ metadata:
   name: depannia
   namespace: depannia
   annotations:
-    nginx.ingress.kubernetes.io/proxy-buffering: "off"   # otherwise nginx holds the tokens back, and nothing streams
+    nginx.ingress.kubernetes.io/proxy-buffering: "off"   # each token goes out at once (already this Ingress's default, written so that it shows)
 spec:
   ingressClassName: nginx
   rules:

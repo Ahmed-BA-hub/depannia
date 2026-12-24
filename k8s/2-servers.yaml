@@ -1,26 +1,15 @@
-# The three servers the backend needs. Each one: a disk (PVC), a Deployment and a Service.
-# Recreate: the old pod stops before the new one starts, so two servers never write on the same disk.
+# The three servers the backend needs, each with its disk and its Service.
+# Qdrant and PostgreSQL hold data, so they are StatefulSets: each pod keeps its name (qdrant-0) and its own disk, which
+# Kubernetes creates from volumeClaimTemplates and gives back to it after a restart.
 
 # ── Qdrant: the chunks and their vectors ──
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: qdrant-data
-  namespace: depannia
-spec:
-  accessModes: [ReadWriteOnce]
-  resources:
-    requests:
-      storage: 1Gi
----
 apiVersion: apps/v1
-kind: Deployment
+kind: StatefulSet
 metadata:
   name: qdrant
   namespace: depannia
 spec:
-  strategy:
-    type: Recreate
+  serviceName: qdrant
   selector:
     matchLabels:
       app: qdrant
@@ -41,10 +30,14 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /qdrant/storage
-      volumes:
-        - name: data
-          persistentVolumeClaim:
-            claimName: qdrant-data
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests:
+            storage: 1Gi
 ---
 apiVersion: v1
 kind: Service
@@ -58,25 +51,13 @@ spec:
     - port: 6333
 ---
 # ── PostgreSQL: the conversations ──
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: postgres-data
-  namespace: depannia
-spec:
-  accessModes: [ReadWriteOnce]
-  resources:
-    requests:
-      storage: 1Gi
----
 apiVersion: apps/v1
-kind: Deployment
+kind: StatefulSet
 metadata:
   name: postgres
   namespace: depannia
 spec:
-  strategy:
-    type: Recreate
+  serviceName: postgres
   selector:
     matchLabels:
       app: postgres
@@ -102,10 +83,14 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /var/lib/postgresql/data
-      volumes:
-        - name: data
-          persistentVolumeClaim:
-            claimName: postgres-data
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests:
+            storage: 1Gi
 ---
 apiVersion: v1
 kind: Service
@@ -118,7 +103,7 @@ spec:
   ports:
     - port: 5432
 ---
-# ── TEI: the reranker ──
+# ── TEI: the reranker. Its disk only keeps the downloaded model, so a Deployment is enough ──
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -137,7 +122,7 @@ metadata:
   namespace: depannia
 spec:
   strategy:
-    type: Recreate
+    type: Recreate   # the old pod stops first: they share the GPU and the disk
   selector:
     matchLabels:
       app: reranker

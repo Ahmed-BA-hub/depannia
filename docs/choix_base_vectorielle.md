@@ -2,7 +2,7 @@
 
 ## Notre besoin
 
-- La plupart des questions portent sur un appareil précis (« My Beko BDIN38540 shows E02 ») : la recherche doit rester dans la notice de ce modèle, grâce à un filtre sur les métadonnées : le champ `model` de la référence nommée. Sans référence, DépannIA ne cherche pas : il demande le modèle (« mon lave-linge Bosch » : il liste les 3 lave-linge Bosch qu'il connaît).
+- La plupart des questions portent sur un appareil précis (« My Beko BDIN38540 shows E02 ») : la recherche doit rester dans la notice de ce modèle, grâce à un filtre sur les métadonnées : le champ `model` de la référence nommée. Sans référence, DépannIA ne répond pas à partir d'une notice prise au hasard : il demande le modèle (« mon lave-linge Bosch » : il liste les 3 lave-linge Bosch qu'il connaît).
 - Volume : 13 notices en anglais (585 pages), moins de 1 000 chunks aujourd'hui, environ 150 000 en production (≈ 2 000 notices), avec des vecteurs bge-m3 de 1 024 dimensions.
 - Le système doit se lancer en local, simplement, avec Docker Compose.
 

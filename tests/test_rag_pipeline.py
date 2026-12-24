@@ -1,4 +1,4 @@
-"""Unit tests: the request's validation, the RRF formula, and each path of the RAG engine."""
+"""Unit tests: the request's validation, the RRF formula, and the paths of the RAG engine."""
 
 import pytest
 from pydantic import ValidationError
@@ -108,6 +108,12 @@ def test_low_reranker_score_refuses(engine, mock_cross_encoder, mock_ollama):
     result = engine.answer("How much is the salt for my Beko BDIS35030?")
     assert result["answer"] == REFUSAL and result["refused"] is True
     mock_ollama.chat.assert_not_called()
+
+
+def test_known_error_code_is_answered_despite_a_low_score(engine, mock_cross_encoder):
+    """The reranker scores French badly, so a code that the manual lists always goes to Gemma."""
+    mock_cross_encoder.scores = [0.01, 0.01, 0.01]
+    assert engine.answer(QUESTION)["refused"] is False
 
 
 async def test_leaving_early_stops_gemma(engine, mock_ollama):
