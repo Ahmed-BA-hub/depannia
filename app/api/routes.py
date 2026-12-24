@@ -58,7 +58,7 @@ class SSEResponse(EventSourceResponse):
 
 @router.post("/api/v1/chat/stream", response_class=SSEResponse, tags=["chat"],
              responses={200: {"model": StreamChunkDTO, "description": "Server-Sent Events: each data line is one "
-                              "StreamChunkDTO in JSON. Order: status, sources, token (many), done; or error.",
+                              "StreamChunkDTO in JSON. Order: status, sources, status, token (many), done; or error.",
                               "content": {"text/event-stream": {"schema": {"type": "object"}, "example": STREAM_EXAMPLE}}}})
 async def chat_stream(body: QueryRequest, request: Request, db: Db) -> SSEResponse:
     """Streams the answer token by token. All the slow work runs in the engine's worker threads (query_rag), so the
@@ -74,6 +74,7 @@ async def chat_stream(body: QueryRequest, request: Request, db: Db) -> SSERespon
                 if kind == "sources":
                     citations = [CitationDTO(**source) for source in value]  # n and category, not in CitationDTO, are ignored
                     yield event(type="sources", citations=citations)
+                    yield event(type="status", message="Search finished, writing the answer...")
                 elif kind == "token":
                     yield event(type="token", content=value)
                 elif kind == "done":  # the engine's timings, in ms: ttft = question -> first token, total = -> last token

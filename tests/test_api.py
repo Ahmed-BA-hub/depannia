@@ -68,7 +68,7 @@ def test_health_degraded_when_postgresql_down(client, db):
 def test_stream_sends_status_sources_tokens_done(client, db):
     with client.stream("POST", "/api/v1/chat/stream", json={"prompt": "My Beko DFN28R22B shows E:02"}) as response:
         events = [json.loads(line[5:]) for line in response.iter_lines() if line.startswith("data:")]
-    assert [e["type"] for e in events] == ["status", "sources", "token", "token", "token", "done"]
+    assert [e["type"] for e in events] == ["status", "sources", "status", "token", "token", "token", "done"]
     assert events[1]["citations"] == [CITATION]  # n and category are left out: CitationDTO has no such fields
     assert "".join(e["content"] for e in events if e["type"] == "token") == "The filter is blocked [1]."
     assert (events[-1]["ttft_ms"], events[-1]["total_latency_ms"]) == (400, 900)  # the engine's timings, passed on

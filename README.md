@@ -58,11 +58,12 @@ Rôles : Ahmed est Lead Data / Retrieval, Achref est Lead Backend / MLOps, et le
 - `scripts/search_test.py` : recherche de test (top 5 avec scores cosinus, filtrée sur le modèle nommé dans la question) ; avec `--benchmark` : Recall@5 et MRR pour 256 et 512 tokens sur `data/benchmark_questions.json` → `docs/benchmark_chunking.md`
 - `scripts/rag_hybrid_poc.py` : démo de l'audit 3 (top 5 avant et après reranking, temps de chaque étape, réponse) ; avec `--evaluate` : sur `data/benchmark_golden.json` (15 questions vérifiées, 3 pièges et 8 cas limites), Recall@5 et MRR, scores Ragas et latence de chaque étape face aux objectifs du cours (détail de chaque réponse dans `data/eval_results.json`) ; ces chiffres remplissent `docs/fiche_evaluation_ia.md`
 - `app/` : le backend de la séance 4 (voir « API backend (séance 4) ») ; `app/services/rag_engine.py` : le moteur RAG de la séance 3 (dense + BM25, RRF, reranker, réponse de Gemma en streaming, et `query_rag`, sa version asynchrone) ; `app/core/appliances.py` : ce que partagent le moteur et les scripts : les 13 appareils (fichier, marque, modèle, type), le modèle lu dans une question (`spot_filter`), la réponse quand il manque (`not_covered`) et les vecteurs bge-m3, demandés à Ollama (`embed_texts`)
+- `frontend/` : le site Next.js de la séance 5 (voir « Site web (séance 5) ») ; `docs/captures/` : ses captures d'écran
 - `tests/` et `pytest.ini` : les premiers tests de l'API ; `api_tests.http` : les requêtes de l'API, prêtes à envoyer
 
 ## Gabarits du cours → nos fichiers
 
-Chaque livrable part du gabarit de la séance (dossier `templates/` du cours), adapté à nos notices : les 3 scripts des gabarits, le module `app/services/rag_engine.py` demandé par la consigne de la séance 3, puis le backend `app/` de la séance 4.
+Chaque livrable part du gabarit de la séance (dossier `templates/` du cours), adapté à nos notices : les 3 scripts des gabarits, le module `app/services/rag_engine.py` demandé par la consigne de la séance 3, le backend `app/` de la séance 4, puis le site `frontend/` de la séance 5.
 
 | Gabarit du cours | Notre fichier | Ce qui change, et pourquoi |
 | :--- | :--- | :--- |
@@ -73,6 +74,7 @@ Chaque livrable part du gabarit de la séance (dossier `templates/` du cours), a
 | S3 `rag_hybrid_poc.py` | `app/services/rag_engine.py` + `scripts/rag_hybrid_poc.py` | Mêmes étapes et mêmes méthodes (`dense_search`, `sparse_search` avec `rank_bm25`, `reciprocal_rank_fusion`, `rerank`) ; même filtre de champs pour les deux recherches ; réponse de Gemma en streaming ; même cross-encoder, mais servi par TEI au lieu d'être chargé avec `CrossEncoder` ; `--evaluate` : l'évaluation sur les 15 questions de référence ; `query_rag`, la version asynchrone, sert l'API de la séance 4 |
 | S3 `fiche_evaluation_ia.md` | `docs/fiche_evaluation_ia.md` | Mêmes 5 sections, remplies avec les chiffres de `rag_hybrid_poc.py --evaluate` sur les 15 questions de référence, les 3 pièges et les 8 cas limites |
 | S4 `main.py`, `schemas.py`, `database.py`, `models.py`, `requirements.txt` | `app/main.py` + `app/api/routes.py`, `app/schemas/`, `app/core/config.py` + `app/core/database.py`, `app/models/chat.py`, `requirements.txt` | Le gabarit simule la réponse (`asyncio.sleep`) : ici le vrai moteur, par `query_rag`, dont les étapes lentes tournent dans des threads, donc rien ne bloque la boucle d'événements ; `/health` vérifie vraiment PostgreSQL, Qdrant, le reranker, Ollama et le moteur (le gabarit répond `True` en dur) ; aucun mot de passe dans le code (le gabarit en écrit un par défaut) ; les tables importées avant `create_all` (le gabarit n'importe jamais `models.py`, donc ne crée aucune table) ; citation sans limite de 500 caractères (le gabarit refuse un chunk entier) |
+| S5 `useChatStream.ts`, `ChatWindow.tsx`, `SourceDrawer.tsx`, `AnalyticsDashboard.tsx`, `package.json` | `frontend/hooks/useChatStream.ts`, `frontend/components/`, `frontend/package.json` | Mêmes composants, corrigés : `"use client"` ajouté ; adresse de l'API lue dans `NEXT_PUBLIC_API_URL` (le gabarit appelle le site lui-même) ; plus de `"default-session"` ni de `top_k`, que notre API refuse ; au plus un rendu par rafraîchissement d'écran, et les échanges terminés ne sont pas redessinés (`memo`) ; pastilles dans le texte ; changer d'onglet ne repose plus la question (`openWhenHidden`) ; TTFT et temps total sur la même horloge ; jauge sans vert ni rouge ; sans `react-markdown`, `recharts`, `clsx` ni `tailwind-merge`, inutiles ici |
 
 Test du reranker sur une paire fixe (étape de la consigne de la séance 3), dans PowerShell, une fois le conteneur lancé (étape 4 ci-dessous) :
 
@@ -150,6 +152,8 @@ Résultat attendu : la ligne `filter: model BDIN38540`, puis les 5 passages les 
 
 9. Séance 4 : l'API FastAPI, voir « API backend (séance 4) » ci-dessous.
 
+10. Séance 5 : le site, voir « Site web (séance 5) » ci-dessous.
+
 ## Le filtre : le modèle lu dans la question
 
 On tape la question comme on veut. `spot_filter()` (`app/core/appliances.py`) y cherche l'un de nos 13 modèles (`model`), même en minuscules ou avec des espaces (« bdin 38540 » → « bdin38540 ») : la recherche se fait alors dans sa seule notice (champ indexé dans Qdrant, filtre appliqué pendant la recherche HNSW ; BM25 garde la même notice). Codes d'erreur et étapes changent d'un modèle à l'autre : sans modèle reconnu, DépannIA ne devine pas. `not_covered()` répond alors comme le ferait une personne, sans appeler le LLM ni montrer de source : les 5 marques couvertes, les modèles de la marque ou du type nommés, ou l'absence de notice pour cette marque et ce type.
@@ -192,7 +196,7 @@ La lecture : sans accents ni majuscules, ponctuation ignorée ; marques et types
 | Méthode | Route | Entrée | Réponse |
 | :--- | :--- | :--- | :--- |
 | GET | `/health` | — | `HealthResponse` : PostgreSQL (`SELECT 1`), Qdrant (comptage de la collection), le reranker (son propre `/health`) et Ollama (qui sert bge-m3 et Gemma), vérifiés à chaque appel, et le moteur chargé au démarrage ; 200 si tout répond, 503 sinon |
-| POST | `/api/v1/chat/stream` | `QueryRequest` : `prompt` (3 à 1 000 caractères) et `session_id` (UUID, facultatif : celui d'un événement `status` ou `done`, pour ranger la question avec les précédentes de la même conversation) | flux SSE (`text/event-stream`) d'événements `StreamChunkDTO` ; 422 si l'entrée est invalide |
+| POST | `/api/v1/chat/stream` | `QueryRequest` : `prompt` (3 à 1 000 caractères) et `session_id` (UUID, facultatif : celui du premier événement `status` ou de `done`, pour ranger la question avec les précédentes de la même conversation) | flux SSE (`text/event-stream`) d'événements `StreamChunkDTO` ; 422 si l'entrée est invalide |
 | GET | `/docs` | — | Swagger : les routes, les DTO et un exemple de flux |
 
 `QueryRequest` n'a pas d'autre champ : le modèle est lu dans la question (`spot_filter`), qui limite les deux recherches à sa notice. Un champ inconnu (`top_k`, `filters`) ou un `session_id` qui n'est pas un UUID (le « test-123 » de la consigne, le « default-session » du gabarit de la séance 5) reçoit donc un 422 : première question sans `session_id`, puis renvoyer celui que donne l'API. Les routes `/api/v1/chat/sync` et `/api/v1/history` de la diapo 8 ne sont pas faites : la persistance se montre avec psql (ci-dessous).
@@ -203,7 +207,7 @@ Chaque événement est une ligne `data:` qui contient un `StreamChunkDTO` en JSO
 
 | `type` | Champs | Quand |
 | :--- | :--- | :--- |
-| `status` | `message`, `session_id` | tout de suite, avant la recherche |
+| `status` | `message`, et `session_id` pour le premier | deux fois : tout de suite, avant la recherche ; puis juste après `sources`, quand la rédaction commence |
 | `sources` | `citations` : pour chacun des 3 meilleurs extraits du reranker ([1], [2], [3] ; Gemma les lit quand il répond, et ils sont aussi envoyés quand DépannIA refuse ou demande de préciser ; liste vide si la question ne nomme aucun de nos 13 modèles, car DépannIA demande alors le modèle sans montrer de source), `chunk_id`, `document_id`, `appliance`, `page`, `section`, `score` (reranker, de 0 à 1) et `content` (le chunk entier) | après la recherche et le reranking |
 | `token` | `content` : le morceau de réponse suivant | un par morceau, pendant la génération |
 | `done` | `session_id`, `ttft_ms` (premier token), `total_latency_ms` | à la fin ; l'échange vient d'être enregistré dans PostgreSQL (si l'enregistrement échoue, par exemple PostgreSQL arrêté ou tout juste redémarré, l'échec est seulement journalisé) |
@@ -212,9 +216,11 @@ Chaque événement est une ligne `data:` qui contient un `StreamChunkDTO` en JSO
 Exemple réel, raccourci, pour « My Beko DFN28R22B dishwasher shows E:02 and stops washing. What is happening? » :
 
 ```text
-data: {"type":"status","message":"Searching the manuals: hybrid search, then reranking...","session_id":"27167c9b-2735-4826-beaf-5dca8d34bc6a"}
+data: {"type":"status","message":"Searching the manuals: hybrid search, then reranking...","session_id":"50cf0a9d-64a6-471f-a9e3-3a20797c39c9"}
 
 data: {"type":"sources","citations":[{"chunk_id":"beko_dfn28r22b_39","document_id":"beko_dfn28r22b.pdf","appliance":"Beko DFN28R22B","page":34,"section":"End of programme","score":0.992,"content":"## End of programme ..."}, ...]}
+
+data: {"type":"status","message":"Search finished, writing the answer..."}
 
 data: {"type":"token","content":"If"}
 
@@ -222,7 +228,7 @@ data: {"type":"token","content":" the"}
 
 ...
 
-data: {"type":"done","session_id":"27167c9b-2735-4826-beaf-5dca8d34bc6a","ttft_ms":644,"total_latency_ms":2129}
+data: {"type":"done","session_id":"50cf0a9d-64a6-471f-a9e3-3a20797c39c9","ttft_ms":455,"total_latency_ms":1825}
 ```
 
 Si le client se déconnecte (bouton Stop, Ctrl+C dans curl), le serveur ferme le moteur dès la fin de l'étape en cours : Gemma s'arrête d'écrire et rien n'est enregistré. Une réponse coupée ne se reprend pas (les événements n'ont donc pas d'`id`) : pour réessayer, le client renvoie la question, avec le même `session_id`, et reçoit une nouvelle réponse.
@@ -247,6 +253,57 @@ docker exec depannia-postgres sh -c 'psql -U $POSTGRES_USER -d $POSTGRES_DB -c '
 ```
 
 Swagger : http://127.0.0.1:8000/docs. Les mêmes requêtes sont dans `api_tests.http`. Les tests de `tests/test_api.py` remplacent le moteur, la base et Ollama par des doublures : ils tournent en 2 secondes environ, sans GPU, Qdrant, PostgreSQL ni Ollama.
+
+## Site web (séance 5)
+
+`frontend/` : Next.js 14 (App Router), TypeScript en mode strict, TailwindCSS, et `@microsoft/fetch-event-source` pour lire le flux (l'`EventSource` du navigateur n'envoie que des GET ; notre API attend un POST).
+
+- `hooks/useChatStream.ts` : envoie la question, lit les événements SSE, garde la conversation ; Stop et les erreurs.
+- `components/ChatWindow.tsx` : la page : les échanges, le champ de saisie, le bouton Send ou Stop.
+- `components/ExchangeView.tsx` : une question et sa réponse, avec le curseur clignotant et les pastilles [1] [2] [3].
+- `components/SourceDrawer.tsx` : le volet d'une source : document, page, section, score du reranker, texte exact du chunk, boutons copier et fermer.
+- `components/AnalyticsDashboard.tsx` : sous chaque réponse complète, le TTFT, le temps total et le score moyen des sources.
+
+### Lancer le site
+
+Avec Node.js 22, dans un second terminal, l'API étant lancée (ci-dessus) :
+
+```bash
+cd frontend
+npm ci
+copy .env.local.example .env.local
+npm run dev
+```
+
+Puis ouvrir http://localhost:3000 exactement : c'est la seule adresse que l'API accepte (règle CORS). `NEXT_PUBLIC_API_URL`, dans `.env.local`, est l'adresse de l'API vue du navigateur. `npm run lint` et `npm run build` passent sans aucun avertissement.
+
+### Comment ça marche
+
+- **Streaming :** chaque token arrive dans un tampon (`useRef`), qui n'affiche rien par lui-même ; la réponse est redessinée au plus une fois par rafraîchissement de l'écran (`requestAnimationFrame`). Les échanges déjà terminés ne sont pas redessinés (`memo`).
+- **Messages d'état :** ceux de l'API (recherche, puis rédaction), affichés jusqu'au premier mot.
+- **Stop :** `AbortController` coupe la connexion ; l'API le voit et arrête Gemma. Le texte déjà écrit reste, avec la mention « Stopped », sans message d'erreur.
+- **Pastilles :** seulement pour les numéros de vraies sources. Gemma écrit parfois un numéro qui n'existe pas, comme [5] : il reste du simple texte.
+- **Métriques :** le TTFT et le temps total sont mesurés dans le navigateur, de l'envoi de la question au premier mot, puis à l'événement `done`. Le score moyen est celui des 3 sources affichées. La jauge n'a qu'une couleur, sans vert ni rouge : une seule page suffit souvent, donc une bonne réponse peut avoir une moyenne basse (35 % pour la question sur le four EOB2100COX, dont la réponse est juste : 93 %, 8 % et 5 %).
+- **Erreurs :** API arrêtée, question refusée (422) ou panne en cours de réponse : un message clair, le texte déjà reçu reste, et la question n'est jamais renvoyée toute seule (`fetchEventSource` le ferait chaque seconde).
+- **Conversation :** aucun `session_id` à la première question, puis celui que l'API a donné ; recharger la page commence une nouvelle conversation.
+
+### Captures d'écran
+
+![Une réponse en cours d'écriture, avec le curseur et le bouton Stop](docs/captures/1_streaming.png)
+
+*1. Le streaming : la deuxième réponse s'écrit mot à mot (curseur bleu) et le bouton Stop remplace Send. Ses 3 sources sont affichées avant la fin du texte.*
+
+![Le volet d'une source, ouvert sur la page 28 de la notice](docs/captures/2_source_drawer.png)
+
+*2. Le volet d'une source, ouvert en cliquant sur la pastille [1] : la page 28 de la notice, le score du reranker et le texte exact du chunk, où l'on retrouve la phrase de la réponse.*
+
+![Une réponse complète avec ses sources et ses métriques](docs/captures/3_metrics.png)
+
+*3. Les métriques sous la réponse : TTFT, temps total et score moyen des 3 sources. Ici, 310 ms : la question avait déjà été posée, donc Ollama avait presque tout le prompt en cache. Sur les 15 questions de référence, le premier mot arrive en 421 ms en moyenne (`docs/fiche_evaluation_ia.md`).*
+
+### Next.js 14 et la sécurité
+
+Next.js 14, la version des gabarits du cours, ne reçoit plus de correctifs, et `npm audit` y signale des failles, dont une critique quand le serveur tourne sur Windows (CVE-2026-75604). Deux protections : `npm run dev` ne répond qu'à ce PC (`-H localhost`), et le service d'images, dont nous ne nous servons pas, est coupé (`images.unoptimized`). Avant une mise en ligne publique, il faudrait passer à la dernière version 15.5 ou 16.
 
 ## Ingestion : corpus et découpage
 

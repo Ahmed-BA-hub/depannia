@@ -8,12 +8,13 @@ from pydantic import BaseModel, ConfigDict, Field
 EXAMPLE = "My Beko DFN28R22B dishwasher shows E:02 and stops washing. What is happening?"
 STREAM_EXAMPLE = (  # what curl -N printed for EXAMPLE, shortened: one StreamChunkDTO per "data:" line
     'data: {"type":"status","message":"Searching the manuals: hybrid search, then reranking...",'
-    '"session_id":"27167c9b-2735-4826-beaf-5dca8d34bc6a"}\n\n'
+    '"session_id":"50cf0a9d-64a6-471f-a9e3-3a20797c39c9"}\n\n'
     'data: {"type":"sources","citations":[{"chunk_id":"beko_dfn28r22b_39","document_id":"beko_dfn28r22b.pdf",'
     '"appliance":"Beko DFN28R22B","page":34,"section":"End of programme","score":0.992,"content":"## End of programme ..."}]}\n\n'
+    'data: {"type":"status","message":"Search finished, writing the answer..."}\n\n'
     'data: {"type":"token","content":"If"}\n\n'
     'data: {"type":"token","content":" the"}\n\n'
-    'data: {"type":"done","session_id":"27167c9b-2735-4826-beaf-5dca8d34bc6a","ttft_ms":644,"total_latency_ms":2129}\n\n'
+    'data: {"type":"done","session_id":"50cf0a9d-64a6-471f-a9e3-3a20797c39c9","ttft_ms":455,"total_latency_ms":1825}\n\n'
 )
 
 
@@ -25,7 +26,7 @@ class QueryRequest(BaseModel):
 
     prompt: str = Field(min_length=3, max_length=1000, description="The question, about one of our 13 appliances")
     session_id: UUID | None = Field(default=None, description="Groups this exchange with the earlier ones of the same "
-                                    "conversation in PostgreSQL (send back the session_id of a status or done event); "
+                                    "conversation in PostgreSQL (send back the session_id of the first status event or of done); "
                                     "leave it out to start a new conversation")
 
 
@@ -43,12 +44,12 @@ class CitationDTO(BaseModel):
 
 class StreamChunkDTO(BaseModel):
     """One Server-Sent Event: its "data:" line is this object in JSON, with only the fields of its type.
-    Order: status, sources, token (one per piece of the answer), done; or error if the answer fails midway."""
+    Order: status, sources, status, token (one per piece of the answer), done; or error if the answer fails midway."""
     type: Literal["status", "sources", "token", "done", "error"]
     message: str | None = Field(default=None, description="status, error: a sentence for the user")
     citations: list[CitationDTO] | None = Field(default=None, description="sources: the reranker's best 3 excerpts, [1] "
                                                 "first (Gemma reads them when it answers)")
     content: str | None = Field(default=None, description="token: the next piece of the answer")
-    session_id: UUID | None = Field(default=None, description="status, done: send it back to continue the conversation")
+    session_id: UUID | None = Field(default=None, description="first status, done: send it back to continue the conversation")
     ttft_ms: int | None = Field(default=None, ge=0, description="done: question -> first token, in ms")
     total_latency_ms: int | None = Field(default=None, ge=0, description="done: question -> last token, in ms")

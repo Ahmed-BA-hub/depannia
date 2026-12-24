@@ -5,7 +5,7 @@
 ### Health: PostgreSQL, Qdrant, the reranker, Ollama and the RAG engine, each really checked (503 if one is down)
 GET {{base}}/health
 
-### Streamed question (Server-Sent Events): status, sources, tokens one by one, then done
+### Streamed question (Server-Sent Events): status, sources, status, tokens one by one, then done
 POST {{base}}/api/v1/chat/stream
 Content-Type: application/json
 
