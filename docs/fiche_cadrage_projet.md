@@ -12,7 +12,7 @@
   2. *Achref — Rôle : Lead Backend / MLOps (API FastAPI, streaming, tests, CI)*
   - *Frontend / Infra : partagé entre les deux membres*
 - **Lien du Dépôt GitHub :** `https://github.com/Ahmed-BA-hub/depannia`
-- **Branche de travail principale :** `main` (la protection par la CI s'active dans GitHub : README, séance 6) ; depuis la séance 4, chaque évolution passe par une branche, des Conventional Commits (`feat(ingest): …`, `docs(cadrage): …`) et une Pull Request.
+- **Branche de travail principale :** `main`, protégée : aucune fusion si la CI échoue (réglage : README, séance 6) ; depuis la séance 4, chaque évolution passe par une branche, des Conventional Commits (`feat(ingest): …`, `docs(cadrage): …`) et une Pull Request.
 
 ---
 
@@ -76,7 +76,7 @@ Une interface de discussion en streaming qui donne, en quelques secondes, la sol
 
 ### 6. Gestion des Risques & Garde-fous
 
-- **Prévention des Hallucinations :** Injection systématique de la directive : *"Si l'information n'est pas présente dans les extraits ci-dessus, répondez explicitement que le corpus ne permet pas de conclure."* De plus, si le meilleur score du reranker est sous un seuil, le système répond « The manuals don't allow me to conclude on this question. » sans appeler le modèle. Le modèle écrit lui-même les citations [1] à [3] ; le site n'affiche une pastille que si le numéro correspond à une vraie source.
+- **Prévention des Hallucinations :** Injection systématique de la directive : *"Si l'information n'est pas présente dans les extraits ci-dessus, répondez explicitement que le corpus ne permet pas de conclure."* De plus, si le meilleur score du reranker est sous un seuil, le système répond « The manuals don't allow me to conclude on this question. » sans appeler le modèle. Le modèle écrit lui-même les citations [1] à [3] ; le moteur retire celles dont le numéro n'est pas celui d'un extrait lu.
 - **Sécurité des conseils :** la réponse reprend les consignes de sécurité (DANGER, WARNING, CAUTION) de la page citée (eau jusqu'à 90 °C avant de nettoyer le filtre de la pompe, Beko BFLB1010W, p. 32 ; appareil à débrancher avant une intervention) et renvoie vers le service après-vente quand la notice le demande.
 - **Détection des hallucinations :** Faithfulness (Ragas) sur le jeu de référence, et taux de refus sur les questions pièges.
 - **Filtrage PII :** les notices sont publiques et tout reste en local (modèles et base). Téléphones et e-mails tapés dans une question ne sont pas masqués avant l'enregistrement dans PostgreSQL : à ajouter avant une vraie mise en service.

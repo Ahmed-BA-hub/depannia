@@ -45,10 +45,10 @@ def mock_cross_encoder(monkeypatch):
 
 @pytest.fixture
 def mock_ollama(monkeypatch):
-    """Ollama: a fixed vector for bge-m3, and ANSWER as Gemma's stream (a generator, like the real one)."""
-    mock = MagicMock()
+    """Ollama: a fixed vector for bge-m3, and Gemma's answer as a stream (a generator, like the real one). A test can change it."""
+    mock = MagicMock(answer=ANSWER)
     mock.embed.return_value.embeddings = [[0.1] * 1024]
-    mock.chat.side_effect = lambda **settings: (SimpleNamespace(message=SimpleNamespace(content=piece)) for piece in ANSWER)
+    mock.chat.side_effect = lambda **settings: (SimpleNamespace(message=SimpleNamespace(content=piece)) for piece in mock.answer)
     for name in ("embed", "chat", "ps"):
         monkeypatch.setattr(ollama, name, getattr(mock, name))
     return mock

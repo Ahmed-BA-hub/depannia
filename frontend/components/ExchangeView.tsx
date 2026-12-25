@@ -14,7 +14,7 @@ export const ExchangeView = memo(function ExchangeView({ exchange, status, onOpe
   const { question, answer, citations, ttftMs, totalMs, stopped, error } = exchange;
 
   // split() puts the text at the even places and the "[1]" or "[1, 3]" at the odd ones: each number becomes a badge.
-  // Gemma sometimes writes a number that is not a source: it stays plain text.
+  // The API already removed the numbers that are not sources; if one came anyway, it would stay plain text.
   const answerWithBadges = answer.split(/(\[\d+(?:, ?\d+)*\])/).map((part, i) =>
     i % 2 === 0
       ? part

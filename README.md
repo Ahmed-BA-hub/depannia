@@ -13,7 +13,7 @@ Projet Fédérateur BD-BI-3 · Axe RAG hybride · Équipe : Ahmed et Achref.
 - **Solution :** DépannIA repère l'appareil dans la question (n'importe où, sans champ à remplir), cherche dans sa notice (recherche hybride : par le sens et par les mots exacts), garde les 5 meilleurs passages, en fait lire les 3 premiers au modèle et rédige la solution en 5 étapes maximum, chaque étape citant sa page. Sans modèle nommé, il ne devine pas : il demande la marque et le modèle, car les codes changent d'un appareil à l'autre.
 - **Langue :** tout est en anglais : les notices (version officielle disponible pour les 13 modèles), les questions et les réponses. Le reranker du cours, `bge-reranker-base`, est fait pour l'anglais et le chinois : une question en français peut être refusée, sauf si elle cite un code E de la notice (« E06 »).
 - **Garde-fou :** si la notice ne contient pas la réponse, DépannIA répond « The manuals don't allow me to conclude on this question. » au lieu d'inventer ; pour une marque dont il n'a pas la notice, il le dit.
-- **Objectifs :** Recall@5 ≥ 80 %, Faithfulness ≥ 0,85, Answer Relevance ≥ 0,80, premier mot affiché en moins de 0,8 s. Tous atteints sauf Faithfulness, de très peu (0,84) : résultats dans `docs/fiche_evaluation_ia.md`.
+- **Objectifs :** Recall@5 ≥ 80 %, Faithfulness ≥ 0,85, Answer Relevance ≥ 0,80, premier mot affiché en moins de 0,8 s. Tous atteints sauf Faithfulness, de peu (0,82 ; 0,836 en moyenne sur 6 ordres de questions) : résultats dans `docs/fiche_evaluation_ia.md`.
 
 ## Schéma d'architecture
 
@@ -79,7 +79,7 @@ Chaque livrable part du gabarit de la séance (dossier `templates/` du cours), a
 | S4 `main.py`, `schemas.py`, `database.py`, `models.py`, `requirements.txt` | `app/main.py` + `app/api/routes.py`, `app/schemas/`, `app/core/config.py` + `app/core/database.py`, `app/models/chat.py`, `requirements.txt` | Le gabarit simule la réponse (`asyncio.sleep`) : ici le vrai moteur, par `query_rag`, dont les étapes lentes tournent dans des threads, donc rien ne bloque la boucle d'événements ; `/health` vérifie vraiment PostgreSQL, Qdrant, le reranker, Ollama et le moteur (le gabarit répond `True` en dur) ; aucun mot de passe dans le code (le gabarit en écrit un par défaut) ; les tables importées avant `create_all` (le gabarit n'importe jamais `models.py`, donc ne crée aucune table) ; citation sans limite de 500 caractères (le gabarit refuse un chunk entier) |
 | S5 `useChatStream.ts`, `ChatWindow.tsx`, `SourceDrawer.tsx`, `AnalyticsDashboard.tsx`, `package.json` | `frontend/hooks/useChatStream.ts`, `frontend/components/`, `frontend/package.json` | Mêmes composants, corrigés : `"use client"` ajouté ; adresse de l'API lue dans `NEXT_PUBLIC_API_URL` (le gabarit appelle le site lui-même) ; plus de `"default-session"` ni de `top_k`, que notre API refuse ; au plus un rendu par rafraîchissement d'écran, et les échanges terminés ne sont pas redessinés (`memo`) ; pastilles dans le texte ; changer d'onglet ne repose plus la question (`openWhenHidden`) ; TTFT et temps total sur la même horloge ; jauge sans vert ni rouge ; sans `react-markdown`, `recharts`, `clsx` ni `tailwind-merge`, inutiles ici |
 | S6 `conftest.py`, `test_rag_pipeline.py`, `test_api_endpoints.py`, `pytest.ini`, `ci.yml` | mêmes noms, dans `tests/`, à la racine et dans `.github/workflows/` | Le gabarit teste une réponse simulée et sa propre copie de la formule RRF ; ici, la vraie API et le vrai moteur, dont seuls les serveurs sont remplacés (Qdrant, TEI, Ollama, PostgreSQL) ; `top_k` refusé (422) au lieu d'être borné, car notre API n'en a pas ; pas de route `/chat/sync`, donc pas de test ; l'ordre exact des événements SSE, pas seulement leur présence ; 80 % de couverture exigés par la CI ; un seul job, pour n'installer les bibliothèques qu'une fois |
-| S7 `Dockerfile.backend`, `Dockerfile.frontend`, `docker-compose.prod.yml`, `k8s-manifests.yaml` | `Dockerfile.backend`, `frontend/Dockerfile.frontend`, `docker-compose.prod.yml`, `k8s/` | Mots de passe lus dans `.env` ou dans un Secret (le gabarit les écrit dans les fichiers) ; reranker ajouté, Ollama joint sur le PC ; seuls le site et l'API publiés, sur `127.0.0.1` ; sonde de santé du site ajoutée ; `NEXT_PUBLIC_API_URL` donnée à la compilation (le gabarit la donne au lancement, trop tard pour Next.js) ; un seul processus uvicorn : deux chargeraient deux fois le moteur, et l'API attend surtout le GPU ; ni compilateur ni `curl` dans l'image ; Kubernetes : tous les Services nommés par l'Ingress existent (il manquait celui du site), Qdrant et PostgreSQL ajoutés en StatefulSets, comme le demande la fiche de cadrage, et le reranker, chacun avec son disque, et `livenessProbe` sans `/health`, pour qu'une panne de PostgreSQL ne redémarre pas l'API |
+| S7 `Dockerfile.backend`, `Dockerfile.frontend`, `docker-compose.prod.yml`, `k8s-manifests.yaml` | `Dockerfile.backend`, `frontend/Dockerfile.frontend`, `docker-compose.prod.yml`, `k8s/` | Mots de passe lus dans `.env` ou dans un Secret (le gabarit les écrit dans les fichiers) ; reranker ajouté, Ollama joint sur le PC ; seuls le site et l'API publiés, sur `127.0.0.1` ; sonde de santé du site ajoutée ; `NEXT_PUBLIC_API_URL` donnée à la compilation (le gabarit la donne au lancement, trop tard pour Next.js) ; un seul processus uvicorn : deux chargeraient deux fois le moteur, et l'API attend surtout le GPU ; ni compilateur ni `curl` dans l'image ; Kubernetes : tous les Services nommés par l'Ingress existent (il manquait celui du site) ; Qdrant et PostgreSQL ajoutés en StatefulSets, chacun avec son disque, comme le demande la fiche de la séance 7 ; `livenessProbe` sans `/health`, pour qu'une panne de PostgreSQL ne redémarre pas l'API ; le contrôleur Ingress et la mesure du processeur, qui manquent à un cluster neuf, installés par `k8s/addons/` |
 
 Test du reranker sur une paire fixe (étape de la consigne de la séance 3), dans PowerShell, une fois le conteneur lancé (étape 4 ci-dessous) :
 
@@ -184,7 +184,7 @@ La lecture : sans accents ni majuscules, ponctuation ignorée ; marques et types
 - **Recherche par mots (BM25) :** `BM25Okapi` de `rank_bm25`, comme le gabarit du cours (k1 = 1,5, b = 0,75) ; mots sans accents ; codes recollés (« E:02 » = « E-02 » = « e02 ») ; références et marques laissées au filtre ; 20 chunks, même filtre.
 - **Fusion RRF :** score = 1 / (60 + rang dense) + 1 / (60 + rang BM25) : pas de biais d'échelle entre cosinus et BM25 ; top 20.
 - **Reranker :** `BAAI/bge-reranker-base` (cross-encoder, lit la question et le chunk ensemble), score de 0 à 1 ; top 20 → top 5 ; servi sur le GPU, en demi-précision, par TEI (Text Embeddings Inference de Hugging Face, un conteneur de `docker-compose.yml`) : le moteur lui envoie la question et les 20 chunks par HTTP (`POST /rerank`).
-- **Réponse :** Gemma 3 4B via Ollama, en streaming, en anglais ; il lit les 3 meilleurs extraits du reranker (essai à 2 extraits : premier mot plus rapide, mais fidélité Ragas tombée de 0,85 à 0,78, donc 3 retenus) ; température 0 (toujours le mot le plus probable ; quelques mots peuvent changer selon ce qu'Ollama garde en cache) ; 5 étapes au plus demandées dans le prompt (dépassées 2 fois sur 18 dans l'évaluation : G08 et E6), 300 tokens au plus, étapes et conditions recopiées comme la notice les écrit, chaque fait cité [1] à [3], consignes de sécurité reprises ; refus sans appeler le modèle si le meilleur score est sous le seuil (0,03 : à mi-chemin, sur l'échelle du reranker, entre la question piège qui nomme un de nos modèles, 0,009, et la plus faible bonne réponse, 0,093, mesurées par `rag_hybrid_poc.py --evaluate`), ou si la question ne nomme aucun de nos 13 modèles (voir le filtre ci-dessus). Avant d'appeler le modèle, un contrôle de couverture vérifie que la notice du modèle contient assez des mots de la question (les mots rares, pondérés par l'IDF de BM25, comptent plus) : sous 0,2, ou pour un code E absent de la notice (« E99 »), DépannIA répond par la phrase de refus suivie des sujets les plus proches et de « Is it one of these? », au lieu de laisser le modèle emprunter une procédure voisine (une fuite d'eau recevait les étapes du code E02 « filtre bouché »). Un code E présent dans la notice va toujours au modèle, même si le score du reranker est bas (question en français). La phrase de refus n'est jamais ajoutée à une vraie réponse.
+- **Réponse :** Gemma 3 4B via Ollama, en streaming, en anglais ; il lit les 3 meilleurs extraits du reranker (essai à 2 extraits : premier mot plus rapide, mais fidélité Ragas tombée de 0,85 à 0,78, donc 3 retenus) ; température 0 (toujours le mot le plus probable ; quelques mots peuvent changer selon ce qu'Ollama garde en cache) ; 5 étapes au plus demandées dans le prompt (dépassées 2 fois sur 18 dans l'évaluation : G08 et E6), 300 tokens au plus, étapes et conditions recopiées comme la notice les écrit, chaque fait cité [1] à [3], consignes de sécurité reprises ; un numéro cité qui n'est pas celui d'un extrait lu est retiré de la réponse, même en streaming (« [4] » ou « [14.1] » disparaît, « [2, 4] » devient « [2] ») ; refus sans appeler le modèle si le meilleur score est sous le seuil (0,03 : à mi-chemin, sur l'échelle du reranker, entre la question piège qui nomme un de nos modèles, 0,009, et la plus faible bonne réponse, 0,093, mesurées par `rag_hybrid_poc.py --evaluate`), ou si la question ne nomme aucun de nos 13 modèles (voir le filtre ci-dessus). Avant d'appeler le modèle, un contrôle de couverture vérifie que la notice du modèle contient assez des mots de la question (les mots rares, pondérés par l'IDF de BM25, comptent plus) : sous 0,2, ou pour un code E absent de la notice (« E99 »), DépannIA répond par la phrase de refus suivie des sujets les plus proches et de « Is it one of these? », au lieu de laisser le modèle emprunter une procédure voisine (une fuite d'eau recevait les étapes du code E02 « filtre bouché »). Un code E présent dans la notice va toujours au modèle, même si le score du reranker est bas (question en français). La phrase de refus n'est jamais ajoutée à une vraie réponse.
 - **Évaluation :** Recall@5 et MRR en dense seul, en hybride et après reranking ; Ragas (Faithfulness, Answer Relevancy, Context Recall) avec un juge local différent du générateur (`qwen2.5:7b`) ; latence de chaque étape ; résultats dans `docs/fiche_evaluation_ia.md`.
 
 ## API backend (séance 4)
@@ -287,7 +287,7 @@ Puis ouvrir http://localhost:3000 exactement : c'est la seule adresse que l'API 
 - **Streaming :** chaque token arrive dans un tampon (`useRef`), qui n'affiche rien par lui-même ; la réponse est redessinée au plus une fois par rafraîchissement de l'écran (`requestAnimationFrame`). Les échanges déjà terminés ne sont pas redessinés (`memo`).
 - **Messages d'état :** ceux de l'API (recherche, puis rédaction), affichés jusqu'au premier mot.
 - **Stop :** `AbortController` coupe la connexion ; l'API le voit et arrête Gemma. Le texte déjà écrit reste, avec la mention « Stopped », sans message d'erreur.
-- **Pastilles :** seulement pour les numéros de vraies sources. Gemma écrit parfois un numéro qui n'existe pas, comme [5] : il reste du simple texte.
+- **Pastilles :** une par numéro cité ; elle ouvre le volet de sa source. Gemma écrit parfois un numéro qui n'existe pas, comme [5] : le moteur le retire avant l'envoi.
 - **Métriques :** le TTFT et le temps total sont mesurés dans le navigateur, de l'envoi de la question au premier mot, puis à l'événement `done`. Le score moyen est celui des 3 sources affichées. La jauge n'a qu'une couleur, sans vert ni rouge : une seule page suffit souvent, donc une bonne réponse peut avoir une moyenne basse (35 % pour la question sur le four EOB2100COX, dont la réponse est juste : 93 %, 8 % et 5 %).
 - **Erreurs :** API arrêtée, question refusée (422) ou panne en cours de réponse : un message clair, le texte déjà reçu reste, et la question n'est jamais renvoyée toute seule (`fetchEventSource` le ferait chaque seconde).
 - **Conversation :** aucun `session_id` à la première question, puis celui que l'API a donné ; recharger la page commence une nouvelle conversation.
@@ -304,7 +304,7 @@ Puis ouvrir http://localhost:3000 exactement : c'est la seule adresse que l'API 
 
 ![Une réponse complète avec ses sources et ses métriques](docs/captures/3_metrics.png)
 
-*3. Les métriques sous la réponse : TTFT, temps total et score moyen des 3 sources. Ici, 310 ms : la question avait déjà été posée, donc Ollama avait presque tout le prompt en cache. Sur les 15 questions de référence, le premier mot arrive en 421 ms en moyenne (`docs/fiche_evaluation_ia.md`).*
+*3. Les métriques sous la réponse : TTFT, temps total et score moyen des 3 sources. Ici, 310 ms : la question avait déjà été posée, donc Ollama avait presque tout le prompt en cache. Sur les 15 questions de référence, le premier mot arrive en 425 ms en moyenne (`docs/fiche_evaluation_ia.md`).*
 
 ### Next.js 14 et la sécurité
 
@@ -320,12 +320,12 @@ Next.js 14, la version des gabarits du cours, ne reçoit plus de correctifs, et 
 .venv\Scripts\python -m mypy app --ignore-missing-imports
 ```
 
-Résultat : 27 tests réussis en 0,23 s, couverture de `app/` 97 % (sorties complètes : `docs/rapport_tests.md`). Ni Docker, ni Ollama, ni GPU, ni réseau : l'API et le moteur testés sont les vrais, seuls les serveurs qu'ils appellent sont remplacés par des doublures (*mocks*).
+Résultat : 28 tests réussis en 0,20 s, couverture de `app/` 96 % (sorties complètes : `docs/rapport_tests.md`). Ni Docker, ni Ollama, ni GPU, ni réseau : l'API et le moteur testés sont les vrais, seuls les serveurs qu'ils appellent sont remplacés par des doublures (*mocks*).
 
 - `tests/conftest.py` : les doublures `mock_qdrant_client` (4 chunks inventés), `mock_cross_encoder` (l'appel à TEI) et `mock_ollama` (vecteur fixe, réponse écrite en 3 morceaux) ; `engine`, notre moteur branché dessus ; `async_client`, qui appelle l'API en mémoire (`httpx.AsyncClient` et `ASGITransport`, qui ne lance pas le lifespan : la fixture donne donc le moteur à l'API).
-- `tests/test_rag_pipeline.py` : la question refusée (422 : vide, trop courte, trop longue, `top_k`), la formule RRF calculée à la main, le filtre sur le modèle nommé, et les chemins du moteur : réponse normale, aucun modèle nommé, sujet absent de la notice, code inconnu, score trop bas (mais un code de la notice reçoit toujours sa réponse), arrêt en cours de réponse.
+- `tests/test_rag_pipeline.py` : la question refusée (422 : vide, trop courte, trop longue, `top_k`), la formule RRF calculée à la main, le filtre sur le modèle nommé, et les chemins du moteur : réponse normale, numéros cités qui n'existent pas, aucun modèle nommé, sujet absent de la notice, code inconnu, score trop bas (mais un code de la notice reçoit toujours sa réponse), arrêt en cours de réponse.
 - `tests/test_api_endpoints.py` : le flux SSE (`status`, `sources`, `status`, `token`, `done`, dans cet ordre), l'enregistrement dans PostgreSQL, une panne en cours de réponse, `/health` en 200 et en 503, une erreur 500 sans détail interne.
-- `.github/workflows/ci.yml` : à chaque push et à chaque Pull Request, GitHub relance ces contrôles sur une machine neuve. Pour que `main` n'accepte une fusion que s'ils passent : sur GitHub, Settings → Branches → règle pour `main` → « Require status checks to pass before merging » → « Ruff, Mypy and Pytest », et cocher « Do not allow bypassing the above settings » (sinon la règle ne vaut pas pour le propriétaire du dépôt).
+- `.github/workflows/ci.yml` : à chaque push et à chaque Pull Request, GitHub relance ces contrôles sur une machine neuve. `main` n'accepte une fusion que s'ils passent ; ce réglage est actif sur notre dépôt : Settings → Branches → règle pour `main` → « Require status checks to pass before merging » → « Ruff, Mypy and Pytest », avec « Do not allow bypassing the above settings » coché (sinon la règle ne vaudrait pas pour le propriétaire du dépôt).
 
 Le modèle n'est pas testé ici : sa réponse change d'une formulation à l'autre. Les tests vérifient ce qui est déterministe (le code) ; la qualité des réponses se mesure à part, sur les 15 questions de référence, avec Ragas (`docs/fiche_evaluation_ia.md`).
 
@@ -392,24 +392,126 @@ Vérifié en arrêtant chaque partie pendant que l'application tournait :
 
 Dès que la partie revient, tout remarche, sans relancer le backend.
 
-**Plusieurs questions à la fois :** Ollama écrit jusqu'à 3 réponses en même temps (variable Windows `OLLAMA_NUM_PARALLEL=3` sur ce PC ; 1 par défaut), les suivantes attendent leur tour. Avec 8 questions envoyées ensemble, la dernière commence après 4,4 secondes et toutes sont finies en 5,8 secondes. La limite est le GPU, pas l'API : ajouter des backends n'accélérerait pas les réponses.
+**Plusieurs questions à la fois :** Ollama écrit jusqu'à 3 réponses en même temps (variable Windows `OLLAMA_NUM_PARALLEL=3` sur ce PC ; 1 par défaut), les suivantes attendent leur tour. Avec 8 questions envoyées ensemble, la dernière commence après 4,4 secondes et toutes sont finies en 5,8 secondes. La limite est le GPU, pas l'API : ajouter des backends n'accélère pas les réponses (mesuré sur Kubernetes, plus bas). Au-delà de 25 questions au même instant, le reranker refuse les suivantes (512 extraits au plus, son réglage d'usine) et le site affiche « Please try again ».
 
 ### Kubernetes (option d'excellence)
 
-`k8s/` décrit la même application pour un cluster (écrite et vérifiée, pas déployée) : `1-config.yaml` (namespace, ConfigMap), `2-servers.yaml` (Qdrant et PostgreSQL en StatefulSets, et le reranker, chacun avec son disque) et `3-app.yaml` (backend, frontend, autoscaling et Ingress).
+La même application, déployée et testée sur le cluster de Docker Desktop (Settings → Kubernetes, type Kubeadm ; ici, Kubernetes 1.32). Docker Compose reste la démonstration principale. Dans `k8s/` :
 
-- **Secret :** aucun mot de passe dans le dépôt : une commande, en tête de `1-config.yaml`, crée le Secret à partir de `.env`, et les pods l'attendent pour démarrer.
-- **Autoscaling (HPA) :** 2 backends au moins, pour que l'un puisse tomber ou être mis à jour sans couper le service ; jusqu'à 4 selon le processeur utilisé (seuil : 70 %). Pas davantage : tous attendent le même GPU, la vraie limite.
-- **Sondes :** si PostgreSQL tombe, Kubernetes n'envoie plus de requêtes aux backends (`readinessProbe` sur `/health`), mais ne les redémarre pas (`livenessProbe` sur le port) : ce ne serait pas eux, le problème.
-- **Ingress :** `/api` va au backend, le reste au site ; la mise en tampon de nginx est coupée, pour que chaque mot parte aussitôt (c'est déjà le réglage par défaut de cet Ingress).
+- `1-config.yaml` : le namespace et la ConfigMap ;
+- `2-servers.yaml` : Qdrant et PostgreSQL en StatefulSets, chacun avec son disque ;
+- `3-app.yaml` : le backend et le site, 2 copies chacun, l'autoscaling (HPA) et l'Ingress ;
+- `addons/` : les deux outils qui manquent à un cluster neuf, en versions fixées : ingress-nginx v1.15.1, l'entrée du site (sa dernière version : il n'est plus maintenu depuis mars 2026), et metrics-server v0.8.1, qui mesure le processeur pour l'HPA.
 
-Vérification, sur un cluster démarré (`--dry-run` ne crée rien) :
+Ollama et le reranker restent sur le PC, avec le GPU : les pods les joignent à l'adresse `host.docker.internal`.
 
-```bash
-kubectl apply --dry-run=client -f k8s/
+- **Adresse :** http://depannia.localhost. Les navigateurs et `curl.exe` envoient à ce PC tout nom qui finit par `.localhost` : aucun fichier `hosts` à modifier. `/api` va au backend, le reste au site ; la mise en tampon de nginx est coupée, pour que chaque mot parte aussitôt (c'est déjà le réglage par défaut de cet Ingress).
+- **Secret :** aucun mot de passe dans le dépôt : une commande crée le Secret à partir de `.env`, et les pods l'attendent pour démarrer.
+- **Autoscaling (HPA) :** 2 backends au moins, pour que l'un puisse tomber ou être mis à jour sans couper le service (un backend supprimé pendant 78 questions : aucune perdue) ; jusqu'à 4 quand ils dépassent 70 % du processeur demandé (50m). Cette demande est mesurée : un backend attend surtout le GPU et ne prend que 60 à 70m quand 20 questions arrivent ensemble ; avec les 250m du gabarit, la même charge s'arrête à 28 %, loin du seuil. Pas plus de 4 : tous attendent le même GPU, la vraie limite.
+- **Sondes :** si PostgreSQL tombe, Kubernetes n'envoie plus de questions aux backends au bout de 30 secondes (`readinessProbe` sur `/health` ; le site affiche alors « HTTP 503 »), mais ne les redémarre pas (`livenessProbe` sur le port) : le problème ne vient pas d'eux. Dès que PostgreSQL revient, tout repart seul.
+
+**La première fois** (PowerShell, dans le dossier du projet ; étapes 1 à 3 de « Lancer le projet » faites, Ollama ouvert, Docker Compose arrêté) :
+
+```powershell
+kubectl config use-context docker-desktop
+kubectl apply -k k8s/addons
+docker compose -f docker-compose.prod.yml build backend
+docker build -f frontend/Dockerfile.frontend --build-arg NEXT_PUBLIC_API_URL=http://depannia.localhost -t depannia-frontend:k8s frontend
+kubectl apply -f k8s/1-config.yaml -f k8s/2-servers.yaml
+kubectl -n depannia create secret generic postgres-secret --from-env-file=.env
+kubectl -n depannia rollout status statefulset/qdrant
+kubectl -n depannia port-forward svc/qdrant 6333
 ```
 
-Sur un cluster neuf, Qdrant est vide : ouvrir l'accès avec `kubectl -n depannia port-forward svc/qdrant 6333`, puis lancer une fois `scripts\ingest.py`.
+La dernière commande ouvre l'accès au Qdrant du cluster, encore vide, et garde le terminal. Dans un autre terminal, y indexer les 13 notices (7 à 11 minutes), puis fermer l'accès avec Ctrl+C :
+
+```powershell
+.venv\Scripts\python scripts\ingest.py
+```
+
+**Démarrer**, puis ouvrir http://depannia.localhost. Une seule version à la fois, car elles partagent le reranker : la première commande arrête Docker Compose (jamais avec `-v`).
+
+```powershell
+docker compose -f docker-compose.prod.yml down
+docker compose up -d --wait reranker
+kubectl apply -f k8s/
+kubectl -n depannia rollout status deployment/backend
+```
+
+**Montrer** (juste après le démarrage, l'HPA peut afficher `<unknown>` : sa première mesure prend une à deux minutes) :
+
+```powershell
+kubectl -n depannia get pods,svc,ingress,hpa
+```
+
+```text
+NAME                            READY   STATUS    RESTARTS   AGE
+pod/backend-9c964bcd7-bcrcx     1/1     Running   0          8m12s
+pod/backend-9c964bcd7-kq78w     1/1     Running   0          8m5s
+pod/frontend-5c57c44766-67pmv   1/1     Running   0          15m
+pod/frontend-5c57c44766-dqzcn   1/1     Running   0          15m
+pod/postgres-0                  1/1     Running   0          94s
+pod/qdrant-0                    1/1     Running   0          33m
+
+NAME               TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)    AGE
+service/backend    ClusterIP   10.101.191.99    <none>        8000/TCP   15m
+service/frontend   ClusterIP   10.107.83.226    <none>        3000/TCP   15m
+service/postgres   ClusterIP   10.108.88.246    <none>        5432/TCP   33m
+service/qdrant     ClusterIP   10.106.169.224   <none>        6333/TCP   33m
+
+NAME                                 CLASS   HOSTS                ADDRESS     PORTS   AGE
+ingress.networking.k8s.io/depannia   nginx   depannia.localhost   localhost   80      15m
+
+NAME                                          REFERENCE            TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/backend   Deployment/backend   cpu: 6%/70%   2         4         2          15m
+```
+
+**Charger :** 500 questions, 20 à la fois (le reranker refuse au-delà de 25), pendant environ 3 minutes :
+
+```powershell
+curl.exe -s -Z --parallel-max 20 -o NUL "http://depannia.localhost/api/v1/chat/stream?n=[1-500]" --json '{\"prompt\": \"How do I activate the child lock on my Beko BFLB1010W washing machine?\"}'
+```
+
+Pendant ce temps, dans un autre terminal, la même commande `kubectl get` montre 2 backends de plus (sur Docker Desktop, l'HPA ne regarde la charge qu'une fois par minute : compter 1 à 2 minutes) :
+
+```text
+NAME                            READY   STATUS    RESTARTS   AGE
+pod/backend-9c964bcd7-bcrcx     1/1     Running   0          10m
+pod/backend-9c964bcd7-kq78w     1/1     Running   0          10m
+pod/backend-9c964bcd7-mgxf4     1/1     Running   0          62s
+pod/backend-9c964bcd7-rbkxp     1/1     Running   0          62s
+pod/frontend-5c57c44766-67pmv   1/1     Running   0          17m
+pod/frontend-5c57c44766-dqzcn   1/1     Running   0          17m
+pod/postgres-0                  1/1     Running   0          3m35s
+pod/qdrant-0                    1/1     Running   0          35m
+
+NAME               TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)    AGE
+service/backend    ClusterIP   10.101.191.99    <none>        8000/TCP   17m
+service/frontend   ClusterIP   10.107.83.226    <none>        3000/TCP   17m
+service/postgres   ClusterIP   10.108.88.246    <none>        5432/TCP   35m
+service/qdrant     ClusterIP   10.106.169.224   <none>        6333/TCP   35m
+
+NAME                                 CLASS   HOSTS                ADDRESS     PORTS   AGE
+ingress.networking.k8s.io/depannia   nginx   depannia.localhost   localhost   80      17m
+
+NAME                                          REFERENCE            TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/backend   Deployment/backend   cpu: 64%/70%   2         4         4          17m
+```
+
+Le travail se répartit : chaque backend passe de 122 % à 64 % du processeur demandé. Les 500 questions ont toutes eu leur réponse, mais pas plus vite, 2,5 par seconde avec 2 comme avec 4 backends : la limite est le GPU. Cinq minutes après la charge, l'HPA revient seul à 2 backends.
+
+![Le site servi par le cluster, à l'adresse depannia.localhost](docs/captures/4_kubernetes.png)
+
+*4. Le site servi par le cluster, à l'adresse depannia.localhost : une réponse complète, ses sources et ses métriques. Ici, 235 ms : la question avait déjà été posée, donc presque tout le prompt était en cache.*
+
+**Arrêter :** les pods s'arrêtent, les disques gardent les notices et les conversations.
+
+```powershell
+kubectl -n depannia scale deployment,statefulset --all --replicas=0
+docker compose stop reranker
+```
+
+« Démarrer » relance tout, sans rien réindexer. Ne jamais lancer `kubectl delete -f k8s/` : les disques partiraient avec le namespace, comme avec `down -v`.
 
 ## Checklist de la démonstration
 
@@ -428,6 +530,7 @@ Pendant la démonstration :
 3. Les garde-fous : « My dishwasher shows E02 » (DépannIA demande le modèle), « How much does a new Beko BDIN38540 dishwasher cost? » (refus sans inventer).
 4. La persistance : la commande `psql` de « Lancer et tester l'API ».
 5. `pytest -v`, puis la Pull Request et son workflow vert.
+6. En option, à la fin, car cela arrête Docker Compose : Kubernetes, « Démarrer » puis « Montrer » (section Kubernetes).
 
 ## Ingestion : corpus et découpage
 

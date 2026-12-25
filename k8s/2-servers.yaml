@@ -1,6 +1,6 @@
-# The three servers the backend needs, each with its disk and its Service.
-# Qdrant and PostgreSQL hold data, so they are StatefulSets: each pod keeps its name (qdrant-0) and its own disk, which
-# Kubernetes creates from volumeClaimTemplates and gives back to it after a restart.
+# The two servers that hold data, each with its disk and its Service (Ollama and the reranker stay outside the cluster).
+# They are StatefulSets: each pod keeps its name (qdrant-0) and its own disk, which Kubernetes creates from
+# volumeClaimTemplates and gives back to it after a restart, or after a stop (0 replicas).
 
 # ── Qdrant: the chunks and their vectors ──
 apiVersion: apps/v1
@@ -10,6 +10,7 @@ metadata:
   namespace: depannia
 spec:
   serviceName: qdrant
+  replicas: 1
   selector:
     matchLabels:
       app: qdrant
@@ -58,6 +59,7 @@ metadata:
   namespace: depannia
 spec:
   serviceName: postgres
+  replicas: 1
   selector:
     matchLabels:
       app: postgres
@@ -102,63 +104,3 @@ spec:
     app: postgres
   ports:
     - port: 5432
----
-# ── TEI: the reranker. Its disk only keeps the downloaded model, so a Deployment is enough ──
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: reranker-data
-  namespace: depannia
-spec:
-  accessModes: [ReadWriteOnce]
-  resources:
-    requests:
-      storage: 5Gi
----
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: reranker
-  namespace: depannia
-spec:
-  strategy:
-    type: Recreate   # the old pod stops first: they share the GPU and the disk
-  selector:
-    matchLabels:
-      app: reranker
-  template:
-    metadata:
-      labels:
-        app: reranker
-    spec:
-      containers:
-        - name: reranker
-          image: ghcr.io/huggingface/text-embeddings-inference:89-1.10
-          args: [--model-id, BAAI/bge-reranker-base, --tokenization-workers, "4"]
-          ports:
-            - containerPort: 80
-          readinessProbe:
-            httpGet:
-              path: /health
-              port: 80
-          resources:
-            limits:
-              nvidia.com/gpu: 1   # Kubernetes puts this pod on a machine with a free NVIDIA card
-          volumeMounts:
-            - name: data
-              mountPath: /data
-      volumes:
-        - name: data
-          persistentVolumeClaim:
-            claimName: reranker-data
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: reranker
-  namespace: depannia
-spec:
-  selector:
-    app: reranker
-  ports:
-    - port: 80
