@@ -74,6 +74,15 @@ def test_normal_answer(engine, mock_ollama):
     assert "[1] Notice Beko BDIS35030 (dishwasher), page 43" in prompt and prompt.endswith(f"Question: {QUESTION}")
 
 
+def test_only_the_excerpts_numbers_are_cited(engine, mock_ollama):
+    """Gemma read 3 excerpts: any other number disappears, even when the stream cuts the citation in two."""
+    mock_ollama.answer = ["Tap O [4].", " Select the freezer [2,", " 4]. It", " shows “[ ]” [14.", "1] for 3 s", " [1, 3]."]
+    events = list(engine.stream(QUESTION))
+    sent = [value for kind, value in events if kind == "token"]
+    assert sent == ["Tap O.", " Select the freezer", " [2]. It", " shows “[ ]”", " for 3 s", " [1, 3]."]
+    assert events[-1][1]["answer"] == "".join(sent)  # what is saved is what was shown
+
+
 @pytest.mark.parametrize(
     ("question", "reply"),
     [

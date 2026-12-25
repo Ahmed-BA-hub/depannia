@@ -37,6 +37,8 @@ CODE = r"e\d{2,3}"  # an E-code (the error codes of our manuals) once tokens() g
 # Ollama would otherwise choose it (1,024 with Gemma alone, 512 next to bge-m3), and another size changes the wording
 OPTIONS = {"temperature": 0, "num_ctx": 4096, "num_predict": 300, "num_batch": 1024}
 REFUSAL = "The manuals don't allow me to conclude on this question."
+CITATION = re.compile(r"(\s*)\[(\d[\d., ]*)\]")  # "[2]", "[2, 4]" or "[14.1]" in Gemma's answer, and the space before it
+UNFINISHED = re.compile(r"\s*(\[[\d., ]*)?$")  # the end of a text, if a citation may be arriving there: " ", " [", " [2,"
 STOPWORDS = {"a", "an", "the", "my", "i", "is", "are", "to", "of", "in", "for", "and", "or", "it", "do", "does", "how"}
 STOPWORDS |= {"what", "when", "where", "can", "with", "this", "that", "you", "your", "be"}
 # Our model and brand names pick the manual (the filter), so the BM25 word search leaves them out
@@ -187,19 +189,28 @@ class RagEngine:
             yield "token", text
             yield "done", {"answer": text, "refused": True, "timings": timings, "retrieval": found}
             return
-        cites = " or ".join(", ".join(f"[{n}]" for n in range(1, len(used) + 1)).rsplit(", ", 1))  # "[1], [2] or [3]"
+        numbers = [str(n) for n in range(1, len(used) + 1)]  # the excerpts Gemma reads: "1", "2", "3"
+        cites = " or ".join(", ".join(f"[{n}]" for n in numbers).rsplit(", ", 1))  # "[1], [2] or [3]"
         messages = [
             {"role": "system", "content": SYSTEM.format(refusal=REFUSAL, cites=cites)},
             {"role": "user", "content": self.prompt(question, used)},
         ]
-        pieces, first = [], None
+
+        def clean(citation):
+            """Gemma sometimes cites a number that is no excerpt: "[4]" and "[14.1]" disappear, "[2, 4]" becomes "[2]"."""
+            kept = ",".join(n for n in citation[2].split(",") if n.strip() in numbers).strip()
+            return f"{citation[1]}[{kept}]" if kept else ""
+
+        pieces, held, first = [], "", None  # held: the end of the text, not sent yet: it may be a citation cut in two pieces
         # closing(): if stream() is closed mid-answer (the client left), Ollama's stream is closed too, so Gemma stops
         with closing(ollama.chat(model=LLM_MODEL, messages=messages, stream=True, keep_alive="1h", options=OPTIONS)) as parts:
             for part in parts:
-                if part.message.content:
+                held = CITATION.sub(clean, held + (part.message.content or ""))
+                if ready := UNFINISHED.search(held).start():
                     first = first or ms(start)  # TTFT: question -> first word, search included
-                    pieces.append(part.message.content)
-                    yield "token", part.message.content
+                    pieces.append(held[:ready])
+                    yield "token", held[:ready]
+                    held = held[ready:]
         text = "".join(pieces).strip()
         timings["ttft"], timings["total"] = first, ms(start)
         refused = re.sub(r"^\W*(?:\d+\W+)?", "", text).startswith(REFUSAL.rstrip("."))  # ignore a leading "1." or "-"
