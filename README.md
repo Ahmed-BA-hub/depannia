@@ -192,11 +192,11 @@ La lecture : sans accents ni majuscules, ponctuation ignorée ; marques et types
 `app/` est notre dossier backend (le dossier `backend/` de la fiche de la séance 4), découpé comme le demande la consigne :
 
 - `app/main.py` : l'application FastAPI. Son lifespan, au démarrage, crée les tables si besoin, charge Gemma dans le GPU, puis le moteur RAG une seule fois ; ses gestionnaires d'erreurs renvoient un JSON propre pour 422 et 500 (jamais de trace Python envoyée au client) ; seul le site de la séance 5 (`http://localhost:3000`) peut l'appeler depuis un navigateur (CORS, jamais `*`).
-- `app/api/routes.py` : les routes `GET /health` et `POST /api/v1/chat/stream`.
-- `app/schemas/` : les DTO Pydantic v2 (`QueryRequest`, `CitationDTO`, `StreamChunkDTO`, `HealthResponse`) et leurs contraintes.
+- `app/api/routes.py` : les routes `GET /health`, `POST /api/v1/chat/stream` et `POST /api/v1/feedback`.
+- `app/schemas/` : les DTO Pydantic v2 (`QueryRequest`, `CitationDTO`, `StreamChunkDTO`, `FeedbackRequest`, `HealthResponse`) et leurs contraintes.
 - `app/core/` : `config.py` (réglages lus dans l'environnement, que remplit `.env`), `database.py` (SQLAlchemy 2.0 async avec asyncpg, une session par requête par `Depends`) et `appliances.py` (partagé avec les scripts).
-- `app/models/chat.py` : les tables `chat_sessions` (une conversation) et `chat_messages` (question, réponse, chunks cités et leurs pages, premier token et latence).
-- `app/services/` : `rag_engine.py` (le moteur de la séance 3 et `query_rag`) et `history.py` (enregistre chaque échange terminé).
+- `app/models/chat.py` : les tables `chat_sessions` (une conversation), `chat_messages` (question, réponse, chunks cités et leurs pages, premier token et latence) et `chat_feedback` (l'avis de l'utilisateur sur une réponse).
+- `app/services/` : `rag_engine.py` (le moteur de la séance 3 et `query_rag`) et `history.py` (enregistre chaque échange terminé, et chaque avis).
 
 ### Les routes
 
@@ -204,6 +204,7 @@ La lecture : sans accents ni majuscules, ponctuation ignorée ; marques et types
 | :--- | :--- | :--- | :--- |
 | GET | `/health` | — | `HealthResponse` : PostgreSQL (`SELECT 1`), Qdrant (comptage de la collection), le reranker (son propre `/health`) et Ollama (qui sert bge-m3 et Gemma), vérifiés à chaque appel, et le moteur chargé au démarrage ; 200 si tout répond, 503 sinon |
 | POST | `/api/v1/chat/stream` | `QueryRequest` : `prompt` (3 à 1 000 caractères) et `session_id` (UUID, facultatif : celui du premier événement `status` ou de `done`, pour ranger la question avec les précédentes de la même conversation) | flux SSE (`text/event-stream`) d'événements `StreamChunkDTO` ; 422 si l'entrée est invalide |
+| POST | `/api/v1/feedback` | `FeedbackRequest` : `message_id` (celui de l'événement `done`) et `helpful` (`true` : pouce levé, `false` : pouce baissé) | 204 ; un second avis sur la même réponse remplace le premier ; 404 si la réponse n'existe pas |
 | GET | `/docs` | — | Swagger : les routes, les DTO et un exemple de flux |
 
 `QueryRequest` n'a pas d'autre champ : le modèle est lu dans la question (`spot_filter`), qui limite les deux recherches à sa notice. Un champ inconnu (`top_k`, `filters`) ou un `session_id` qui n'est pas un UUID (le « test-123 » de la consigne, le « default-session » du gabarit de la séance 5) reçoit donc un 422 : première question sans `session_id`, puis renvoyer celui que donne l'API. Les routes `/api/v1/chat/sync` et `/api/v1/history` de la diapo 8 ne sont pas faites : la persistance se montre avec psql (ci-dessous).
@@ -217,7 +218,7 @@ Chaque événement est une ligne `data:` qui contient un `StreamChunkDTO` en JSO
 | `status` | `message`, et `session_id` pour le premier | deux fois : tout de suite, avant la recherche ; puis juste après `sources`, quand la rédaction commence |
 | `sources` | `citations` : pour chacun des 3 meilleurs extraits du reranker ([1], [2], [3] ; Gemma les lit quand il répond, et ils sont aussi envoyés quand DépannIA refuse ou demande de préciser ; liste vide si la question ne nomme aucun de nos 13 modèles, car DépannIA demande alors le modèle sans montrer de source), `chunk_id`, `document_id`, `appliance`, `page`, `section`, `score` (reranker, de 0 à 1) et `content` (le chunk entier) | après la recherche et le reranking |
 | `token` | `content` : le morceau de réponse suivant | un par morceau, pendant la génération |
-| `done` | `session_id`, `ttft_ms` (premier token), `total_latency_ms` | à la fin ; l'échange vient d'être enregistré dans PostgreSQL (si l'enregistrement échoue, par exemple PostgreSQL arrêté ou tout juste redémarré, l'échec est seulement journalisé) |
+| `done` | `session_id`, `message_id` (la réponse enregistrée, pour donner son avis ; absent si l'enregistrement échoue), `ttft_ms` (premier token), `total_latency_ms` | à la fin ; l'échange vient d'être enregistré dans PostgreSQL (si l'enregistrement échoue, par exemple PostgreSQL arrêté ou tout juste redémarré, l'échec est seulement journalisé) |
 | `error` | `message` | à la place de `done`, si la réponse échoue en cours de route (le code HTTP 200 est déjà parti) |
 
 Exemple réel, raccourci, pour « My Beko DFN28R22B dishwasher shows E:02 and stops washing. What is happening? » :
@@ -235,7 +236,7 @@ data: {"type":"token","content":" the"}
 
 ...
 
-data: {"type":"done","session_id":"50cf0a9d-64a6-471f-a9e3-3a20797c39c9","ttft_ms":455,"total_latency_ms":1825}
+data: {"type":"done","session_id":"50cf0a9d-64a6-471f-a9e3-3a20797c39c9","message_id":72,"ttft_ms":455,"total_latency_ms":1825}
 ```
 
 Si le client se déconnecte (bouton Stop, Ctrl+C dans curl), le serveur ferme le moteur dès la fin de l'étape en cours : Gemma s'arrête d'écrire et rien n'est enregistré. Une réponse coupée ne se reprend pas (les événements n'ont donc pas d'`id`) : pour réessayer, le client renvoie la question, avec le même `session_id`, et reçoit une nouvelle réponse.
@@ -266,8 +267,9 @@ Swagger : http://127.0.0.1:8000/docs. Les mêmes requêtes sont dans `api_tests.
 - `hooks/useChatStream.ts` : envoie la question, lit les événements SSE, garde la conversation ; Stop et les erreurs.
 - `components/ChatWindow.tsx` : la page : les échanges, le champ de saisie, le bouton Send ou Stop.
 - `components/ExchangeView.tsx` : une question et sa réponse, avec le curseur clignotant et les pastilles [1] [2] [3].
-- `components/SourceDrawer.tsx` : le volet d'une source : document, page, section, score du reranker, texte exact du chunk, boutons copier et fermer.
+- `components/SourceDrawer.tsx` : le volet d'une source : document, page, section, score du reranker, texte exact du chunk avec le passage repris surligné, boutons copier et fermer.
 - `components/AnalyticsDashboard.tsx` : sous chaque réponse complète, le TTFT, le temps total et le score moyen des sources.
+- `components/Feedback.tsx` : à côté des métriques, l'avis de l'utilisateur : pouce levé ou baissé.
 
 ### Lancer le site
 
@@ -288,6 +290,8 @@ Puis ouvrir http://localhost:3000 exactement : c'est la seule adresse que l'API 
 - **Messages d'état :** ceux de l'API (recherche, puis rédaction), affichés jusqu'au premier mot.
 - **Stop :** `AbortController` coupe la connexion ; l'API le voit et arrête Gemma. Le texte déjà écrit reste, avec la mention « Stopped », sans message d'erreur.
 - **Pastilles :** une par numéro cité ; elle ouvre le volet de sa source. Gemma écrit parfois un numéro qui n'existe pas, comme [5] : le moteur le retire avant l'envoi.
+- **Surlignage :** dans le volet, ce que la réponse a repris mot pour mot de l'extrait (au moins 4 mots de suite) est en jaune : on vérifie d'un coup d'œil d'où vient la réponse. Vérifié sur les 15 questions de référence.
+- **Avis :** un clic sur un pouce enregistre l'avis dans la table `chat_feedback` ; il remplace l'avis précédent sur la même réponse.
 - **Métriques :** le TTFT et le temps total sont mesurés dans le navigateur, de l'envoi de la question au premier mot, puis à l'événement `done`. Le score moyen est celui des 3 sources affichées. La jauge n'a qu'une couleur, sans vert ni rouge : une seule page suffit souvent, donc une bonne réponse peut avoir une moyenne basse (35 % pour la question sur le four EOB2100COX, dont la réponse est juste : 93 %, 8 % et 5 %).
 - **Erreurs :** API arrêtée, question refusée (422) ou panne en cours de réponse : un message clair, le texte déjà reçu reste, et la question n'est jamais renvoyée toute seule (`fetchEventSource` le ferait chaque seconde).
 - **Conversation :** aucun `session_id` à la première question, puis celui que l'API a donné ; recharger la page commence une nouvelle conversation.
@@ -298,13 +302,13 @@ Puis ouvrir http://localhost:3000 exactement : c'est la seule adresse que l'API 
 
 *1. Le streaming : la deuxième réponse s'écrit mot à mot (curseur bleu) et le bouton Stop remplace Send. Ses 3 sources sont affichées avant la fin du texte.*
 
-![Le volet d'une source, ouvert sur la page 28 de la notice](docs/captures/2_source_drawer.png)
+![Le volet d'une source, ouvert sur la page 28 de la notice, avec les mots repris en jaune](docs/captures/2_source_drawer.png)
 
-*2. Le volet d'une source, ouvert en cliquant sur la pastille [1] : la page 28 de la notice, le score du reranker et le texte exact du chunk, où l'on retrouve la phrase de la réponse.*
+*2. Le volet d'une source, ouvert en cliquant sur la pastille [1] : la page 28 de la notice, le score du reranker et le texte exact du chunk. En jaune, les mots repris par la réponse ; la notice répète cette phrase pour la désactivation, où elle est donc jaune aussi.*
 
-![Une réponse complète avec ses sources et ses métriques](docs/captures/3_metrics.png)
+![Une réponse complète avec ses sources, ses métriques et les deux pouces](docs/captures/3_metrics.png)
 
-*3. Les métriques sous la réponse : TTFT, temps total et score moyen des 3 sources. Ici, 310 ms : la question avait déjà été posée, donc Ollama avait presque tout le prompt en cache. Sur les 15 questions de référence, le premier mot arrive en 425 ms en moyenne (`docs/fiche_evaluation_ia.md`).*
+*3. Les métriques sous la réponse : TTFT, temps total et score moyen des 3 sources, puis les deux pouces pour donner son avis. Ici, 298 ms : la question avait déjà été posée, donc Ollama avait presque tout le prompt en cache. Sur les 15 questions de référence, le premier mot arrive en 425 ms en moyenne (`docs/fiche_evaluation_ia.md`).*
 
 ### Next.js 14 et la sécurité
 
@@ -320,11 +324,11 @@ Next.js 14, la version des gabarits du cours, ne reçoit plus de correctifs, et 
 .venv\Scripts\python -m mypy app --ignore-missing-imports
 ```
 
-Résultat : 28 tests réussis en 0,20 s, couverture de `app/` 96 % (sorties complètes : `docs/rapport_tests.md`). Ni Docker, ni Ollama, ni GPU, ni réseau : l'API et le moteur testés sont les vrais, seuls les serveurs qu'ils appellent sont remplacés par des doublures (*mocks*).
+Résultat : 30 tests réussis en 0,25 s, couverture de `app/` 97 % (sorties complètes : `docs/rapport_tests.md`). Ni Docker, ni Ollama, ni GPU, ni réseau : l'API et le moteur testés sont les vrais, seuls les serveurs qu'ils appellent sont remplacés par des doublures (*mocks*).
 
 - `tests/conftest.py` : les doublures `mock_qdrant_client` (4 chunks inventés), `mock_cross_encoder` (l'appel à TEI) et `mock_ollama` (vecteur fixe, réponse écrite en 3 morceaux) ; `engine`, notre moteur branché dessus ; `async_client`, qui appelle l'API en mémoire (`httpx.AsyncClient` et `ASGITransport`, qui ne lance pas le lifespan : la fixture donne donc le moteur à l'API).
 - `tests/test_rag_pipeline.py` : la question refusée (422 : vide, trop courte, trop longue, `top_k`), la formule RRF calculée à la main, le filtre sur le modèle nommé, et les chemins du moteur : réponse normale, numéros cités qui n'existent pas, aucun modèle nommé, sujet absent de la notice, code inconnu, score trop bas (mais un code de la notice reçoit toujours sa réponse), arrêt en cours de réponse.
-- `tests/test_api_endpoints.py` : le flux SSE (`status`, `sources`, `status`, `token`, `done`, dans cet ordre), l'enregistrement dans PostgreSQL, une panne en cours de réponse, `/health` en 200 et en 503, une erreur 500 sans détail interne.
+- `tests/test_api_endpoints.py` : le flux SSE (`status`, `sources`, `status`, `token`, `done`, dans cet ordre), l'enregistrement dans PostgreSQL, l'avis de l'utilisateur (enregistré, ou 404 si la réponse n'existe pas), une panne en cours de réponse, `/health` en 200 et en 503, une erreur 500 sans détail interne.
 - `.github/workflows/ci.yml` : à chaque push et à chaque Pull Request, GitHub relance ces contrôles sur une machine neuve. `main` n'accepte une fusion que s'ils passent ; ce réglage est actif sur notre dépôt : Settings → Branches → règle pour `main` → « Require status checks to pass before merging » → « Ruff, Mypy and Pytest », avec « Do not allow bypassing the above settings » coché (sinon la règle ne vaudrait pas pour le propriétaire du dépôt).
 
 Le modèle n'est pas testé ici : sa réponse change d'une formulation à l'autre. Les tests vérifient ce qui est déterministe (le code) ; la qualité des réponses se mesure à part, sur les 15 questions de référence, avec Ragas (`docs/fiche_evaluation_ia.md`).

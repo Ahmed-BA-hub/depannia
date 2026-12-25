@@ -22,3 +22,9 @@ POST {{base}}/api/v1/chat/stream
 Content-Type: application/json
 
 {"prompt": "My Beko BDIN38540 shows E02", "session_id": "test-123"}
+
+### Feedback: thumb up (true) or down (false) on an answer; message_id is in its done event (404 if no answer has it)
+POST {{base}}/api/v1/feedback
+Content-Type: application/json
+
+{"message_id": 1, "helpful": true}

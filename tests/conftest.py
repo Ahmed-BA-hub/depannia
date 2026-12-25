@@ -62,8 +62,10 @@ def engine(mock_qdrant_client, mock_cross_encoder, mock_ollama):
 
 @pytest.fixture
 def db():
-    """A database session that records what the API executes, adds and commits."""
-    return MagicMock(execute=AsyncMock(), commit=AsyncMock())
+    """A database session that records what the API executes, adds, merges and commits. A saved answer gets the id 7."""
+    session = MagicMock(execute=AsyncMock(), commit=AsyncMock(), get=AsyncMock(), merge=AsyncMock())
+    session.add.side_effect = lambda row: setattr(row, "id", 7)
+    return session
 
 
 @pytest.fixture

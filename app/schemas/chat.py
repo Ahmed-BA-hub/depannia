@@ -15,7 +15,7 @@ STREAM_EXAMPLE = (  # what curl -N printed for EXAMPLE, shortened: one StreamChu
     'data: {"type":"status","message":"Search finished, writing the answer..."}\n\n'
     'data: {"type":"token","content":"If"}\n\n'
     'data: {"type":"token","content":" the"}\n\n'
-    'data: {"type":"done","session_id":"50cf0a9d-64a6-471f-a9e3-3a20797c39c9","ttft_ms":455,"total_latency_ms":1825}\n\n'
+    'data: {"type":"done","session_id":"50cf0a9d-64a6-471f-a9e3-3a20797c39c9","message_id":72,"ttft_ms":455,"total_latency_ms":1825}\n\n'
 )
 
 
@@ -63,5 +63,18 @@ class StreamChunkDTO(BaseModel):
     )
     content: str | None = Field(default=None, description="token: the next piece of the answer")
     session_id: UUID | None = Field(default=None, description="first status, done: send it back to continue the conversation")
+    message_id: int | None = Field(
+        default=None, description="done: the saved answer, to send with a feedback; absent if not saved"
+    )
     ttft_ms: int | None = Field(default=None, ge=0, description="done: question -> first token, in ms")
     total_latency_ms: int | None = Field(default=None, ge=0, description="done: question -> last token, in ms")
+
+
+class FeedbackRequest(BaseModel):
+    """What the client sends to POST /api/v1/feedback: the user's opinion on one answer."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    # At most PostgreSQL's largest integer: beyond it, the search for the answer would fail (500)
+    message_id: int = Field(ge=1, le=2**31 - 1, description="The message_id of the answer's done event")
+    helpful: bool = Field(description="true: thumb up, false: thumb down")

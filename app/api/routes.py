@@ -1,4 +1,4 @@
-"""The endpoints: GET /health and POST /api/v1/chat/stream (Server-Sent Events)."""
+"""The endpoints: GET /health, POST /api/v1/chat/stream (Server-Sent Events) and POST /api/v1/feedback."""
 
 import asyncio
 import logging
@@ -7,15 +7,15 @@ from collections.abc import Awaitable
 from typing import Annotated
 
 import ollama
-from fastapi import APIRouter, Depends, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 from sse_starlette.sse import EventSourceResponse
 
 from app.core.database import get_db
-from app.schemas.chat import STREAM_EXAMPLE, CitationDTO, QueryRequest, StreamChunkDTO
+from app.schemas.chat import STREAM_EXAMPLE, CitationDTO, FeedbackRequest, QueryRequest, StreamChunkDTO
 from app.schemas.health import HealthResponse
-from app.services.history import save_exchange
+from app.services.history import save_exchange, save_feedback
 
 router = APIRouter()
 logger = logging.getLogger("uvicorn.error")  # uvicorn's own logger: our lines appear in its console
@@ -95,15 +95,21 @@ async def chat_stream(body: QueryRequest, request: Request, db: Db) -> SSERespon
                 elif kind == "token":
                     yield event(type="token", content=value)
                 elif kind == "done":  # the engine's timings, in ms: ttft = question -> first token, total = -> last token
-                    timings = value["timings"]
+                    timings, message_id = value["timings"], None
                     logger.info("Answered, engine timings in ms: %s", timings)
                     try:  # the answer is complete: a failed save is logged, and the client still gets done
-                        await save_exchange(
+                        message_id = await save_exchange(
                             db, session_id, body.prompt, value["answer"], citations, timings["ttft"], timings["total"]
                         )
                     except Exception:
                         logger.exception("The exchange could not be saved in PostgreSQL")
-                    yield event(type="done", session_id=session_id, ttft_ms=timings["ttft"], total_latency_ms=timings["total"])
+                    yield event(
+                        type="done",
+                        session_id=session_id,
+                        message_id=message_id,
+                        ttft_ms=timings["ttft"],
+                        total_latency_ms=timings["total"],
+                    )
         except asyncio.CancelledError:  # the client closed the connection (Stop button, Ctrl+C in curl)
             logger.info("Client left: closing the engine, Gemma stops writing")
             raise
@@ -114,3 +120,10 @@ async def chat_stream(body: QueryRequest, request: Request, db: Db) -> SSERespon
             await pieces.aclose()  # runs query_rag's finally, which closes stream() and so Ollama's stream
 
     return SSEResponse(events())
+
+
+@router.post("/api/v1/feedback", status_code=204, tags=["chat"], responses={404: {"description": "No answer has this id"}})
+async def feedback(body: FeedbackRequest, db: Db) -> None:
+    """Saves the user's opinion on an answer (thumb up or down)."""
+    if not await save_feedback(db, body.message_id, body.helpful):
+        raise HTTPException(404, "No answer has this id")

@@ -1,4 +1,5 @@
-"""The two tables: a conversation (chat_sessions) and its exchanges, one question and its answer (chat_messages)."""
+"""The three tables: a conversation (chat_sessions), its exchanges, one question and its answer (chat_messages), and what the
+user thought of an answer (chat_feedback)."""
 
 import uuid
 from datetime import datetime
@@ -26,3 +27,9 @@ class ChatMessage(Base):
     ttft_ms: Mapped[int | None]  # question -> first token (None if no token came)
     latency_ms: Mapped[int]  # question -> last token
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class ChatFeedback(Base):
+    __tablename__ = "chat_feedback"
+    message_id: Mapped[int] = mapped_column(ForeignKey("chat_messages.id"), primary_key=True)  # one opinion per answer
+    helpful: Mapped[bool]  # thumb up or thumb down
