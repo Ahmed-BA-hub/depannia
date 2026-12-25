@@ -6,7 +6,8 @@ kind: Deployment
 metadata:
   name: backend
   namespace: depannia
-spec:   # no "replicas": the HorizontalPodAutoscaler below chooses it
+spec:
+  replicas: 2   # what "kubectl apply" starts; then the HorizontalPodAutoscaler below chooses, from 2 to 4
   selector:
     matchLabels:
       app: backend
@@ -19,7 +20,7 @@ spec:   # no "replicas": the HorizontalPodAutoscaler below chooses it
         runAsNonRoot: true   # the image runs as user 10001: Kubernetes checks it
       containers:
         - name: backend
-          image: depannia-backend:latest   # built by docker-compose.prod.yml; on a real cluster, push it to a registry first
+          image: depannia-backend:latest   # built by docker-compose.prod.yml; Docker Desktop's cluster sees the PC's images, another one needs a registry
           imagePullPolicy: IfNotPresent
           envFrom:
             - secretRef:
@@ -43,7 +44,7 @@ spec:   # no "replicas": the HorizontalPodAutoscaler below chooses it
               port: 8000
           resources:
             requests:
-              cpu: 250m
+              cpu: 50m   # measured: 3m at rest, 60 to 70m with 20 questions at a time (the backend mostly waits for the GPU)
               memory: 512Mi
             limits:
               memory: 1Gi
@@ -59,7 +60,7 @@ spec:
   ports:
     - port: 8000
 ---
-# 2 backends, so one can stop without cutting the service; up to 4 when they use over 70% of the CPU they asked for (250m).
+# 2 backends, so one can stop without cutting the service; up to 4 when they use over 70% of the CPU they asked for (50m).
 # The cluster needs metrics-server to measure it
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
@@ -101,8 +102,7 @@ spec:
         runAsNonRoot: true
       containers:
         - name: frontend
-          # Not the image of docker-compose.prod.yml: this one calls the API at the Ingress's address. From frontend/:
-          #   docker build -f Dockerfile.frontend --build-arg NEXT_PUBLIC_API_URL=http://depannia.local -t depannia-frontend:k8s .
+          # Not the image of docker-compose.prod.yml: this one is built to call the API at the Ingress's address (command: README)
           image: depannia-frontend:k8s
           imagePullPolicy: IfNotPresent
           ports:
@@ -123,7 +123,8 @@ spec:
   ports:
     - port: 3000
 ---
-# ── The entry point: http://depannia.local/api goes to the backend, everything else to the frontend ──
+# ── The entry point: http://depannia.localhost/api goes to the backend, everything else to the frontend ──
+# A browser sends every name in .localhost to its own PC: no hosts file to change
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -134,7 +135,7 @@ metadata:
 spec:
   ingressClassName: nginx
   rules:
-    - host: depannia.local
+    - host: depannia.localhost
       http:
         paths:
           - path: /api

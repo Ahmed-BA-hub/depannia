@@ -1,0 +1,27 @@
+# The two add-ons that our files need, in fixed versions. Once per cluster:  kubectl apply -k k8s/addons
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  # The Ingress controller. This is its last version: the project was retired in March 2026, enough for a local cluster
+  - https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v1.15.1/deploy/static/provider/cloud/deploy.yaml
+  # Measures the CPU of the pods, for the HorizontalPodAutoscaler. Not v0.9: it needs Kubernetes 1.34 (the Docker Desktop of this PC: 1.32)
+  - https://github.com/kubernetes-sigs/metrics-server/releases/download/v0.8.1/components.yaml
+patches:
+  # Docker Desktop's node signs its own certificate, in its own name: metrics-server must call it by that name and trust that
+  # certificate. The usual shortcut, --kubelet-insecure-tls, would stop checking it
+  - target:
+      kind: Deployment
+      name: metrics-server
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/args/2
+        value: --kubelet-preferred-address-types=Hostname
+      - op: add
+        path: /spec/template/spec/containers/0/args/-
+        value: --kubelet-certificate-authority=/node/kubelet.crt
+      - op: add
+        path: /spec/template/spec/containers/0/volumeMounts/-
+        value: {name: node-certificate, mountPath: /node/kubelet.crt, readOnly: true}
+      - op: add
+        path: /spec/template/spec/volumes/-
+        value: {name: node-certificate, hostPath: {path: /var/lib/kubelet/pki/kubelet.crt, type: File}}
