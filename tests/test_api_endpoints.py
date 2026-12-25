@@ -1,4 +1,4 @@
-"""Integration tests: the two endpoints, called in memory through httpx (ASGITransport)."""
+"""Integration tests: the three endpoints, called in memory through httpx (ASGITransport)."""
 
 import json
 import uuid
@@ -54,6 +54,22 @@ async def test_failed_save_does_not_lose_the_answer(async_client, db):
     db.commit.side_effect = ConnectionRefusedError
     events = await ask(async_client)
     assert events[-1]["type"] == "done"
+    assert "message_id" not in events[-1]  # nothing saved: the site shows no thumbs
+
+
+async def test_feedback_is_saved(async_client, db):
+    message_id = (await ask(async_client))[-1]["message_id"]
+    response = await async_client.post("/api/v1/feedback", json={"message_id": message_id, "helpful": True})
+    assert response.status_code == 204
+    opinion = db.merge.call_args.args[0]  # the chat_feedback row
+    assert (opinion.message_id, opinion.helpful) == (7, True)
+
+
+async def test_feedback_on_an_unknown_answer_gives_404(async_client, db):
+    db.get.return_value = None
+    response = await async_client.post("/api/v1/feedback", json={"message_id": 99, "helpful": False})
+    assert response.status_code == 404
+    db.merge.assert_not_called()
 
 
 async def test_failure_midway_ends_with_an_error_event(async_client, mock_cross_encoder):

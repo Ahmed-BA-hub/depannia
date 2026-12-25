@@ -1,6 +1,7 @@
 import { Loader2 } from "lucide-react";
 import { memo } from "react";
 import { AnalyticsDashboard } from "@/components/AnalyticsDashboard";
+import { Feedback } from "@/components/Feedback";
 import type { Citation, Exchange } from "@/hooks/useChatStream";
 
 interface ExchangeViewProps {
@@ -11,7 +12,7 @@ interface ExchangeViewProps {
 
 /** One question and its answer. memo: React skips the earlier exchanges while the last one is being written. */
 export const ExchangeView = memo(function ExchangeView({ exchange, status, onOpen }: ExchangeViewProps) {
-  const { question, answer, citations, ttftMs, totalMs, stopped, error } = exchange;
+  const { question, answer, citations, ttftMs, totalMs, messageId, stopped, error } = exchange;
 
   // split() puts the text at the even places and the "[1]" or "[1, 3]" at the odd ones: each number becomes a badge.
   // The API already removed the numbers that are not sources; if one came anyway, it would stay plain text.
@@ -73,7 +74,10 @@ export const ExchangeView = memo(function ExchangeView({ exchange, status, onOpe
         )}
 
         {ttftMs !== undefined && totalMs !== undefined && (
-          <AnalyticsDashboard ttftMs={ttftMs} totalMs={totalMs} scores={citations.map((citation) => citation.score)} />
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-500">
+            <AnalyticsDashboard ttftMs={ttftMs} totalMs={totalMs} scores={citations.map((citation) => citation.score)} />
+            {messageId && <Feedback messageId={messageId} />}
+          </div>
         )}
       </div>
     </article>

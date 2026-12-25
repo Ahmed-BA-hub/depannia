@@ -56,5 +56,5 @@
 | Priorité | Fait | Pas fait |
 | :--- | :--- | :--- |
 | **Must** | US-01 à US-10. Un point à connaître : Faithfulness (US-09) reste juste sous son seuil de 0.85 : 0.82 dans la mesure publiée, 0.836 en moyenne sur 6 ordres de questions (`docs/fiche_evaluation_ia.md`) | — |
-| **Should** | US-14 : déployé sur le cluster de Docker Desktop ; en charge, l'HPA passe de 2 à 4 backends (sorties de `kubectl` dans le `README.md`). US-11, en partie : TTFT et latence de chaque question dans PostgreSQL, temps de chaque étape dans le journal de l'API | US-11 : prompt envoyé et tokens ; US-12 (surlignage, avis) ; US-13 (mémoire : chaque question doit nommer son modèle) |
+| **Should** | US-14 : déployé sur le cluster de Docker Desktop ; en charge, l'HPA passe de 2 à 4 backends (sorties de `kubectl` dans le `README.md`). US-11, en partie : TTFT et latence de chaque question dans PostgreSQL, temps de chaque étape dans le journal de l'API. US-12 : passage repris surligné dans le volet, avis enregistré dans PostgreSQL | US-11 : prompt envoyé et tokens ; US-13 (mémoire : chaque question doit nommer son modèle) |
 | **Could** | — | US-15 (cache Redis), US-16 (tableaux en image) |

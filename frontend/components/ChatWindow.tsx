@@ -80,7 +80,13 @@ export function ChatWindow() {
         </form>
       </footer>
 
-      {selected && <SourceDrawer citation={selected} onClose={() => setSelected(null)} />}
+      {selected && (
+        <SourceDrawer
+          citation={selected}
+          answer={exchanges.find((exchange) => exchange.citations.includes(selected))!.answer} // it may still be growing
+          onClose={() => setSelected(null)}
+        />
+      )}
     </div>
   );
 }

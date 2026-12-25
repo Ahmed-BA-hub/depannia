@@ -4,11 +4,29 @@ import type { Citation } from "@/hooks/useChatStream";
 
 interface SourceDrawerProps {
   citation: Citation;
+  answer: string;
   onClose: () => void;
 }
 
+const COPIED = 4; // words in a row: with fewer, ordinary phrases would be marked too
+const WORD = /(\b(?!\d+\.\s|br>)[a-z0-9]+)/i; // a word or a number, but not the "2." of a list nor the <br> of a table
+
+/** The excerpt, with the words that the answer copied from it in yellow. */
+function highlight(excerpt: string, answer: string) {
+  // split() puts the words at the odd places and what separates them at the even ones
+  const words = (parts: string[], first: number) => parts.filter((_, i) => i % 2 === first).join(" ").toLowerCase();
+  const said = ` ${words(answer.replace(/\[[\d, ]+\]/g, "").split(WORD), 1)} `; // the answer, without its [1], [2]
+  const parts = excerpt.split(WORD);
+  const marked = new Set<number>();
+  for (let i = 1; i + 2 * COPIED - 2 < parts.length; i += 2) {
+    const run = parts.slice(i, i + 2 * COPIED - 1); // 4 words, and what separates them
+    if (said.includes(` ${words(run, 0)} `)) run.forEach((_, j) => marked.add(i + j));
+  }
+  return parts.map((part, i) => (marked.has(i) ? <mark key={i} className="bg-yellow-200">{part}</mark> : part));
+}
+
 /** The panel that slides in from the right and shows the exact text of one source, with its reranker score. */
-export function SourceDrawer({ citation, onClose }: SourceDrawerProps) {
+export function SourceDrawer({ citation, answer, onClose }: SourceDrawerProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [copied, setCopied] = useState(false);
 
@@ -58,7 +76,7 @@ export function SourceDrawer({ citation, onClose }: SourceDrawerProps) {
             ))}
           </dl>
           <p className="whitespace-pre-wrap rounded-xl border border-slate-200 bg-slate-50 p-4 font-mono text-xs leading-relaxed">
-            {citation.content}
+            {highlight(citation.content, answer)}
           </p>
         </div>
 

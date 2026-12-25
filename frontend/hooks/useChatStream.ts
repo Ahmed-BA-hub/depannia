@@ -1,7 +1,7 @@
 import { fetchEventSource } from "@microsoft/fetch-event-source";
 import { useRef, useState } from "react";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
+export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
 
 /** One excerpt of a manual (CitationDTO in app/schemas/chat.py) */
 export interface Citation {
@@ -19,7 +19,7 @@ type StreamEvent =
   | { type: "status"; message: string; session_id?: string }
   | { type: "sources"; citations: Citation[] }
   | { type: "token"; content: string }
-  | { type: "done" }
+  | { type: "done"; message_id?: number }
   | { type: "error"; message: string };
 
 /** One question and its answer, like a row of the table chat_messages */
@@ -29,6 +29,7 @@ export interface Exchange {
   citations: Citation[];
   ttftMs?: number; // question sent -> first token received, measured here, in the browser
   totalMs?: number; // question sent -> done, only for a complete answer
+  messageId?: number; // the answer's row in PostgreSQL; none if it could not be saved
   stopped?: boolean;
   error?: string;
 }
@@ -86,7 +87,7 @@ export function useChatStream() {
             if (!frame.current) frame.current = requestAnimationFrame(showBuffer);
           } else if (event.type === "done") {
             finished = true;
-            update({ totalMs: elapsed() });
+            update({ totalMs: elapsed(), messageId: event.message_id });
           } else {
             throw new Error(event.message);
           }
