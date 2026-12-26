@@ -11,6 +11,7 @@ import pytest
 from app.core.database import get_db
 from app.main import app
 from app.services import rag_engine
+from app.services.conversation import IN_A_MANUAL, REWRITE
 
 BEKO = {"source": "beko_bdis35030.pdf", "brand": "Beko", "model": "BDIS35030", "category": "dishwasher"}
 BOSCH = {"source": "bosch_wau28460my.pdf", "brand": "Bosch", "model": "WAU28460MY", "category": "washing machine"}
@@ -45,10 +46,18 @@ def mock_cross_encoder(monkeypatch):
 
 @pytest.fixture
 def mock_ollama(monkeypatch):
-    """Ollama: a fixed vector for bge-m3, and Gemma's answer as a stream (a generator, like the real one). A test can change it."""
-    mock = MagicMock(answer=ANSWER)
+    """Ollama: a fixed vector for bge-m3; Gemma's answer as a stream (a generator, like the real one); and its two short replies,
+    "can a manual answer this?" (yes) and the question completed with the conversation. A test can change them."""
+    mock = MagicMock(answer=ANSWER, short={IN_A_MANUAL: "yes", REWRITE: "What does E06 mean on my Beko BDIS35030?"})
     mock.embed.return_value.embeddings = [[0.1] * 1024]
-    mock.chat.side_effect = lambda **settings: (SimpleNamespace(message=SimpleNamespace(content=piece)) for piece in mock.answer)
+
+    def reply(content):
+        return SimpleNamespace(message=SimpleNamespace(content=content))
+
+    def chat(messages=(), stream=False, **settings):
+        return (reply(piece) for piece in mock.answer) if stream else reply(mock.short[messages[0]["content"]])
+
+    mock.chat.side_effect = chat
     for name in ("embed", "chat", "ps"):
         monkeypatch.setattr(ollama, name, getattr(mock, name))
     return mock
@@ -62,8 +71,11 @@ def engine(mock_qdrant_client, mock_cross_encoder, mock_ollama):
 
 @pytest.fixture
 def db():
-    """A database session that records what the API executes, adds, merges and commits. A saved answer gets the id 7."""
-    session = MagicMock(execute=AsyncMock(), commit=AsyncMock(), get=AsyncMock(), merge=AsyncMock())
+    """A database session that records what the API executes, adds, merges and commits. A saved answer gets the id 7.
+    past: the exchanges of the conversation that it reads back, latest first. A test can fill it."""
+    session = MagicMock(execute=AsyncMock(), commit=AsyncMock(), get=AsyncMock(), merge=AsyncMock(), close=AsyncMock())
+    session.past = []
+    session.execute.return_value = MagicMock(all=lambda: session.past)
     session.add.side_effect = lambda row: setattr(row, "id", 7)
     return session
 

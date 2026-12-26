@@ -163,7 +163,7 @@ Résultat attendu : la ligne `filter: model BDIN38540`, puis les 5 passages les 
 
 ## Le filtre : le modèle lu dans la question
 
-On tape la question comme on veut. `spot_filter()` (`app/core/appliances.py`) y cherche l'un de nos 13 modèles (`model`), même en minuscules ou avec des espaces (« bdin 38540 » → « bdin38540 ») : la recherche se fait alors dans sa seule notice (champ indexé dans Qdrant, filtre appliqué pendant la recherche HNSW ; BM25 garde la même notice). Codes d'erreur et étapes changent d'un modèle à l'autre : sans modèle reconnu, DépannIA ne devine pas. `not_covered()` répond alors comme le ferait une personne, sans appeler le LLM ni montrer de source : les 5 marques couvertes, les modèles de la marque ou du type nommés, ou l'absence de notice pour cette marque et ce type.
+On tape la question comme on veut. `spot_filter()` (`app/core/appliances.py`) y cherche l'un de nos 13 modèles (`model`), même en minuscules ou avec des espaces (« bdin 38540 » → « bdin38540 ») : la recherche se fait alors dans sa seule notice (champ indexé dans Qdrant, filtre appliqué pendant la recherche HNSW ; BM25 garde la même notice). Codes d'erreur et étapes changent d'un modèle à l'autre : pour un code, ou pour « my dishwasher », DépannIA ne devine pas le modèle. `not_covered()` le demande comme le ferait une personne, sans appeler le LLM ni montrer de source : les modèles de la marque ou du type nommés, ou l'absence de notice pour cette marque et ce type.
 
 | Question tapée | Ce que fait DépannIA |
 | :--- | :--- |
@@ -172,11 +172,24 @@ On tape la question comme on veut. `spot_filter()` (`app/core/appliances.py`) y 
 | « my Bosch washing machine won't drain » | demande le modèle et liste les 3 lave-linge Bosch qu'il connaît |
 | « my Beko shows E02 » | demande le modèle et liste les 6 notices Beko |
 | « my dishwasher shows E02 » | rappelle les 5 marques couvertes et ses 3 lave-vaisselle, puis demande marque et modèle |
-| « how do I descale? » | rappelle les 5 marques couvertes, puis demande marque et modèle |
+| « what does E18 mean? » | liste ses 13 appareils et demande lequel |
+| « Beko BDIN38540 » (rien d'autre) | « What is the problem with your Beko BDIN38540? » |
+| « how do I clean an oven? » (question générale) | cherche dans ses 2 notices de four, répond avec ses sources, puis propose de chercher dans la bonne notice |
 | « my Samsung oven won't heat » | « DépannIA has no Samsung oven manual », puis cite sa seule notice Samsung (le réfrigérateur) |
 | « my Whirlpool washer shows F05 » | rappelle les 5 marques couvertes (pas Whirlpool) et ses 6 lave-linge, puis demande marque et modèle |
 
-La lecture : sans accents ni majuscules, ponctuation ignorée ; marques et types en mots entiers (« washer » n'est pas pris dans « dishwasher »). Une référence mal tapée n'est pas reconnue : DépannIA demande alors le modèle. La mémoire de conversation (garder le modèle d'une question à l'autre) n'est pas encore faite : en séance 4, `session_id` regroupe seulement les échanges d'une conversation dans PostgreSQL, et chaque question doit nommer son modèle.
+La lecture : sans accents ni majuscules, ponctuation ignorée ; marques et types en mots entiers (« washer » n'est pas pris dans « dishwasher »). Une référence mal tapée n'est pas reconnue : DépannIA demande alors le modèle.
+
+## La conversation et les questions générales
+
+Une question qui nomme son modèle est cherchée telle quelle, dans sa notice : c'est le cas des 15 questions de l'évaluation. Pour les autres, `app/services/conversation.py` se sert des 10 derniers échanges, relus dans PostgreSQL grâce au `session_id` :
+
+1. **De quel appareil parle-t-on ?** « how do I lock it for my kids? » garde le dernier modèle nommé, jusqu'à ce qu'un autre appareil le soit. « LG F4V309WNW » tout seul reprend le problème décrit juste avant.
+2. **Une notice peut-elle répondre ?** Gemma dit oui ou non, en 0,1 s. Non pour « which oven is the best? », un prix ou le sport.
+3. **La recherche.** D'abord avec les mots de l'utilisateur, dans la notice de son appareil. Si elle ne trouve rien, Gemma complète la question : après une question sur le tambour, « how often should I do that? » devient « How often should I clean the tub of my LG F4V309WNW washing machine? » (0,3 s). Une question générale est cherchée dans toutes les notices, ou dans celles du type et de la marque nommés.
+4. **Sinon,** Gemma répond en une ou deux phrases, sans source, avec les seuls faits écrits dans son prompt : ce que DépannIA sait faire, et la conversation. Il ne répond à aucun autre sujet.
+
+Les essais des trois prompts sont dans `docs/fiche_evaluation_ia.md`. Recharger la page commence une nouvelle conversation.
 
 ## RAG hybride (séance 3)
 
@@ -184,7 +197,7 @@ La lecture : sans accents ni majuscules, ponctuation ignorée ; marques et types
 - **Recherche par mots (BM25) :** `BM25Okapi` de `rank_bm25`, comme le gabarit du cours (k1 = 1,5, b = 0,75) ; mots sans accents ; codes recollés (« E:02 » = « E-02 » = « e02 ») ; références et marques laissées au filtre ; 20 chunks, même filtre.
 - **Fusion RRF :** score = 1 / (60 + rang dense) + 1 / (60 + rang BM25) : pas de biais d'échelle entre cosinus et BM25 ; top 20.
 - **Reranker :** `BAAI/bge-reranker-base` (cross-encoder, lit la question et le chunk ensemble), score de 0 à 1 ; top 20 → top 5 ; servi sur le GPU, en demi-précision, par TEI (Text Embeddings Inference de Hugging Face, un conteneur de `docker-compose.yml`) : le moteur lui envoie la question et les 20 chunks par HTTP (`POST /rerank`).
-- **Réponse :** Gemma 3 4B via Ollama, en streaming, en anglais ; il lit les 3 meilleurs extraits du reranker (essai à 2 extraits : premier mot plus rapide, mais fidélité Ragas tombée de 0,85 à 0,78, donc 3 retenus) ; température 0 (toujours le mot le plus probable ; quelques mots peuvent changer selon ce qu'Ollama garde en cache) ; 5 étapes au plus demandées dans le prompt (dépassées 2 fois sur 18 dans l'évaluation : G08 et E6), 300 tokens au plus, étapes et conditions recopiées comme la notice les écrit, chaque fait cité [1] à [3], consignes de sécurité reprises ; un numéro cité qui n'est pas celui d'un extrait lu est retiré de la réponse, même en streaming (« [4] » ou « [14.1] » disparaît, « [2, 4] » devient « [2] ») ; refus sans appeler le modèle si le meilleur score est sous le seuil (0,03 : à mi-chemin, sur l'échelle du reranker, entre la question piège qui nomme un de nos modèles, 0,009, et la plus faible bonne réponse, 0,093, mesurées par `rag_hybrid_poc.py --evaluate`), ou si la question ne nomme aucun de nos 13 modèles (voir le filtre ci-dessus). Avant d'appeler le modèle, un contrôle de couverture vérifie que la notice du modèle contient assez des mots de la question (les mots rares, pondérés par l'IDF de BM25, comptent plus) : sous 0,2, ou pour un code E absent de la notice (« E99 »), DépannIA répond par la phrase de refus suivie des sujets les plus proches et de « Is it one of these? », au lieu de laisser le modèle emprunter une procédure voisine (une fuite d'eau recevait les étapes du code E02 « filtre bouché »). Un code E présent dans la notice va toujours au modèle, même si le score du reranker est bas (question en français). La phrase de refus n'est jamais ajoutée à une vraie réponse.
+- **Réponse :** Gemma 3 4B via Ollama, en streaming, en anglais ; il lit les 3 meilleurs extraits du reranker (essai à 2 extraits : premier mot plus rapide, mais fidélité Ragas tombée de 0,85 à 0,78, donc 3 retenus) ; température 0 (toujours le mot le plus probable ; quelques mots peuvent changer selon ce qu'Ollama garde en cache) ; 5 étapes au plus demandées dans le prompt (dépassées 2 fois sur 18 dans l'évaluation : G08 et E6), 300 tokens au plus, étapes et conditions recopiées comme la notice les écrit, chaque fait cité [1] à [3], consignes de sécurité reprises ; un numéro cité qui n'est pas celui d'un extrait lu est retiré de la réponse, même en streaming (« [4] » ou « [14.1] » disparaît, « [2, 4] » devient « [2] ») ; refus sans appeler le modèle si le meilleur score est sous le seuil (0,03 : à mi-chemin, sur l'échelle du reranker, entre la question piège qui nomme un de nos modèles, 0,009, et la plus faible bonne réponse, 0,093, mesurées par `rag_hybrid_poc.py --evaluate`), ou s'il faut d'abord demander le modèle (voir le filtre ci-dessus). Avant d'appeler le modèle, un contrôle de couverture vérifie que la notice du modèle contient assez des mots de la question (les mots rares, pondérés par l'IDF de BM25, comptent plus) : sous 0,2, ou pour un code E absent de la notice (« E99 »), DépannIA répond par la phrase de refus suivie des sujets les plus proches et de « Is it one of these? », au lieu de laisser le modèle emprunter une procédure voisine (une fuite d'eau recevait les étapes du code E02 « filtre bouché »). Un code E présent dans la notice va toujours au modèle, même si le score du reranker est bas (question en français). La phrase de refus n'est jamais ajoutée à une vraie réponse.
 - **Évaluation :** Recall@5 et MRR en dense seul, en hybride et après reranking ; Ragas (Faithfulness, Answer Relevancy, Context Recall) avec un juge local différent du générateur (`qwen2.5:7b`) ; latence de chaque étape ; résultats dans `docs/fiche_evaluation_ia.md`.
 
 ## API backend (séance 4)
@@ -196,14 +209,14 @@ La lecture : sans accents ni majuscules, ponctuation ignorée ; marques et types
 - `app/schemas/` : les DTO Pydantic v2 (`QueryRequest`, `CitationDTO`, `StreamChunkDTO`, `FeedbackRequest`, `HealthResponse`) et leurs contraintes.
 - `app/core/` : `config.py` (réglages lus dans l'environnement, que remplit `.env`), `database.py` (SQLAlchemy 2.0 async avec asyncpg, une session par requête par `Depends`) et `appliances.py` (partagé avec les scripts).
 - `app/models/chat.py` : les tables `chat_sessions` (une conversation), `chat_messages` (question, réponse, chunks cités et leurs pages, premier token et latence) et `chat_feedback` (l'avis de l'utilisateur sur une réponse).
-- `app/services/` : `rag_engine.py` (le moteur de la séance 3 et `query_rag`) et `history.py` (enregistre chaque échange terminé, et chaque avis).
+- `app/services/` : `rag_engine.py` (le moteur de la séance 3 et `query_rag`), `conversation.py` (ce que Gemma fait de la conversation) et `history.py` (enregistre chaque échange terminé et chaque avis, relit les derniers échanges).
 
 ### Les routes
 
 | Méthode | Route | Entrée | Réponse |
 | :--- | :--- | :--- | :--- |
 | GET | `/health` | — | `HealthResponse` : PostgreSQL (`SELECT 1`), Qdrant (comptage de la collection), le reranker (son propre `/health`) et Ollama (qui sert bge-m3 et Gemma), vérifiés à chaque appel, et le moteur chargé au démarrage ; 200 si tout répond, 503 sinon |
-| POST | `/api/v1/chat/stream` | `QueryRequest` : `prompt` (3 à 1 000 caractères) et `session_id` (UUID, facultatif : celui du premier événement `status` ou de `done`, pour ranger la question avec les précédentes de la même conversation) | flux SSE (`text/event-stream`) d'événements `StreamChunkDTO` ; 422 si l'entrée est invalide |
+| POST | `/api/v1/chat/stream` | `QueryRequest` : `prompt` (3 à 1 000 caractères) et `session_id` (UUID, facultatif : celui du premier événement `status` ou de `done`, pour ranger la question avec les précédentes de la même conversation, et la comprendre grâce à elles) | flux SSE (`text/event-stream`) d'événements `StreamChunkDTO` ; 422 si l'entrée est invalide |
 | POST | `/api/v1/feedback` | `FeedbackRequest` : `message_id` (celui de l'événement `done`) et `helpful` (`true` : pouce levé, `false` : pouce baissé) | 204 ; un second avis sur la même réponse remplace le premier ; 404 si la réponse n'existe pas |
 | GET | `/docs` | — | Swagger : les routes, les DTO et un exemple de flux |
 
@@ -324,10 +337,10 @@ Next.js 14, la version des gabarits du cours, ne reçoit plus de correctifs, et 
 .venv\Scripts\python -m mypy app --ignore-missing-imports
 ```
 
-Résultat : 30 tests réussis en 0,25 s, couverture de `app/` 97 % (sorties complètes : `docs/rapport_tests.md`). Ni Docker, ni Ollama, ni GPU, ni réseau : l'API et le moteur testés sont les vrais, seuls les serveurs qu'ils appellent sont remplacés par des doublures (*mocks*).
+Résultat : 50 tests réussis en moins d'une seconde, couverture de `app/` 97 % (sorties complètes : `docs/rapport_tests.md`). Ni Docker, ni Ollama, ni GPU, ni réseau : l'API et le moteur testés sont les vrais, seuls les serveurs qu'ils appellent sont remplacés par des doublures (*mocks*).
 
 - `tests/conftest.py` : les doublures `mock_qdrant_client` (4 chunks inventés), `mock_cross_encoder` (l'appel à TEI) et `mock_ollama` (vecteur fixe, réponse écrite en 3 morceaux) ; `engine`, notre moteur branché dessus ; `async_client`, qui appelle l'API en mémoire (`httpx.AsyncClient` et `ASGITransport`, qui ne lance pas le lifespan : la fixture donne donc le moteur à l'API).
-- `tests/test_rag_pipeline.py` : la question refusée (422 : vide, trop courte, trop longue, `top_k`), la formule RRF calculée à la main, le filtre sur le modèle nommé, et les chemins du moteur : réponse normale, numéros cités qui n'existent pas, aucun modèle nommé, sujet absent de la notice, code inconnu, score trop bas (mais un code de la notice reçoit toujours sa réponse), arrêt en cours de réponse.
+- `tests/test_rag_pipeline.py` : la question refusée (422 : vide, trop courte, trop longue, `top_k`), la formule RRF calculée à la main, le filtre sur le modèle nommé, et les chemins du moteur : réponse normale, numéros cités qui n'existent pas, modèle à demander, sujet absent de la notice, code inconnu, score trop bas (mais un code de la notice reçoit toujours sa réponse), arrêt en cours de réponse ; puis la conversation (modèle et sujet gardés, jamais la notice d'un autre appareil) et les questions générales.
 - `tests/test_api_endpoints.py` : le flux SSE (`status`, `sources`, `status`, `token`, `done`, dans cet ordre), l'enregistrement dans PostgreSQL, l'avis de l'utilisateur (enregistré, ou 404 si la réponse n'existe pas), une panne en cours de réponse, `/health` en 200 et en 503, une erreur 500 sans détail interne.
 - `.github/workflows/ci.yml` : à chaque push et à chaque Pull Request, GitHub relance ces contrôles sur une machine neuve. `main` n'accepte une fusion que s'ils passent ; ce réglage est actif sur notre dépôt : Settings → Branches → règle pour `main` → « Require status checks to pass before merging » → « Ruff, Mypy and Pytest », avec « Do not allow bypassing the above settings » coché (sinon la règle ne vaudrait pas pour le propriétaire du dépôt).
 
