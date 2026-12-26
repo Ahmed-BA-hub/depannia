@@ -1,6 +1,6 @@
 # Rapport de tests (séance 6)
 
-Le 26/12/2026, sur le PC de démo : **50 tests réussis sur 50 en 0,38 s** (limite du cours : 3 s) et **97 % de couverture** (minimum : 80 %). Aucun appel réseau et aucun modèle chargé : Qdrant, le reranker, Ollama et PostgreSQL sont remplacés par des doublures (`tests/conftest.py`).
+Le 26/12/2026, sur le PC de démo : **50 tests réussis sur 50 en 0,37 s** (limite du cours : 3 s) et **97 % de couverture** (minimum : 80 %). Aucun appel réseau et aucun modèle chargé : Qdrant, le reranker, Ollama et PostgreSQL sont remplacés par des doublures (`tests/conftest.py`).
 
 ## `pytest -v`
 
@@ -66,7 +66,7 @@ tests/test_rag_pipeline.py::test_it_never_means_another_appliance PASSED        
 tests/test_rag_pipeline.py::test_other_manuals_can_answer_a_general_question PASSED                             [ 98%]
 tests/test_rag_pipeline.py::test_gemma_cannot_invent_a_brand PASSED                                             [100%]
 
-================================================= 50 passed in 0.38s =================================================
+================================================= 50 passed in 0.37s =================================================
 ```
 
 ## `pytest --cov=app --cov-report=term-missing --cov-fail-under=80`
@@ -78,7 +78,7 @@ app\__init__.py                    0      0   100%
 app\api\__init__.py                0      0   100%
 app\api\routes.py                 69      2    97%   115-116
 app\core\__init__.py               0      0   100%
-app\core\appliances.py            76      0   100%
+app\core\appliances.py            84      0   100%
 app\core\config.py                 6      0   100%
 app\core\database.py              10      2    80%   21-22
 app\main.py                       33      8    76%   28-44
@@ -88,13 +88,13 @@ app\schemas\__init__.py            0      0   100%
 app\schemas\chat.py               30      0   100%
 app\schemas\health.py             10      0   100%
 app\services\__init__.py           0      0   100%
-app\services\conversation.py      45      1    98%   97
+app\services\conversation.py      49      1    98%   110
 app\services\history.py           29      0   100%
-app\services\rag_engine.py       172      1    99%   138
+app\services\rag_engine.py       173      1    99%   139
 ------------------------------------------------------------
-TOTAL                            504     14    97%
-Required test coverage of 80% reached. Total coverage: 97.22%
-================================================= 50 passed in 0.65s =================================================
+TOTAL                            517     14    97%
+Required test coverage of 80% reached. Total coverage: 97.29%
+================================================= 50 passed in 0.71s =================================================
 ```
 
 Ce qui n'est pas couvert, et pourquoi : le démarrage réel de l'API (`app/main.py`, qui charge les vrais modèles) et l'ouverture d'une vraie session PostgreSQL (`app/core/database.py`), vérifiés en lançant l'application (`/health`) ; le client qui part en pleine réponse (`app/api/routes.py`), vérifié avec le bouton Stop, car le client de test attend toujours la réponse complète ; une recherche sans aucun résultat (`app/services/rag_engine.py`) ; « how do I clean it? » posé en premier, sans conversation pour compléter la question (`app/services/conversation.py`).

@@ -6,7 +6,20 @@ import os
 
 import ollama
 
-from app.core.appliances import BRANDS, LISTS, OTHER_BRANDS, fitting, has, last_appliance, named, names, plain, topic
+from app.core.appliances import (
+    BRANDS,
+    LISTS,
+    NOT_OURS,
+    fitting,
+    has,
+    last_appliance,
+    named,
+    names,
+    not_covered,
+    not_ours,
+    plain,
+    topic,
+)
 
 LLM_MODEL = os.getenv("LLM_MODEL", "gemma3:4b")
 # No random choice of words; context size; answer budget; tokens of the prompt read at a time. This last one is fixed because
@@ -85,7 +98,7 @@ def ask_gemma(system, message, length):
 
 def in_a_manual(question):
     """Can a manual answer this at all? "How do I clean an oven?": yes. "Which oven is the best?": no (0.1 s)."""
-    if not topic(question) or has(plain(question), OTHER_BRANDS):
+    if not topic(question) or not_ours(question):
         return False  # "hello", "my Siemens is leaking": no need to ask Gemma
     return ask_gemma(IN_A_MANUAL, question, 2).lower().startswith("yes")
 
@@ -98,7 +111,7 @@ def rewrite(question, history, models):
     known = "\n".join([*said, f"Appliance: {names(models) or 'brand and model unknown'}"])
     full = ask_gemma(REWRITE, f"Conversation, oldest first:\n{known}\n\nLast message: {question}", 80)
     invented = [
-        b for b in [*BRANDS, *OTHER_BRANDS] if has(plain(full), [b.lower()]) and not has(plain(known + question), [b.lower()])
+        b for b in [*BRANDS, *NOT_OURS] if has(plain(full), [b.lower()]) and not has(plain(known + question), [b.lower()])
     ]
     return question if invented else full
 
@@ -106,6 +119,10 @@ def rewrite(question, history, models):
 def searches(question, history, models):
     """What to search and in which manuals, one try after the other: the engine stops at the first that finds something."""
     refers = REFERS & set(plain(question).split())
+    theirs = next((asked for asked, _ in reversed(history) if any(named(asked)) or not_ours(asked)), "")
+    if refers and not models and (not_ours(theirs) or not_covered(theirs)):
+        yield question, []  # "it" is their Siemens, or an appliance whose model we asked for: no manual to search
+        return
     if models:  # the appliance of the conversation, first with the user's own words
         yield question, models
     if refers:  # "how often should I do that?": Gemma completes it

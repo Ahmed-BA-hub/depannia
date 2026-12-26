@@ -28,6 +28,7 @@ from app.core.appliances import (
     complete,
     describe,
     embed_texts,
+    error_code,
     not_covered,
     qdrant_filter,
     spot_filter,
@@ -199,6 +200,7 @@ class RagEngine:
         start = time.perf_counter()
         named = bool(spot_filter(question))  # it names its model: searched as it is, in this manual only
         question, models = complete(question, [asked for asked, _ in reversed(history)])
+        named = named or bool(models and error_code(question))  # an E-code too: only their own manual can explain it
         missing = not_covered(question, models)
         chat = not missing and not named and not in_a_manual(question)
         refusal, general = None, False

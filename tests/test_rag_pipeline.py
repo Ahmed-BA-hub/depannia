@@ -156,7 +156,7 @@ def last_call(mock_ollama):
 @pytest.mark.parametrize(
     ("earlier", "question", "expected"),
     [
-        ([OE], "How do I clean it?", ("How do I clean it?", ["F4V309WNW"])),
+        (["And on my LG, how do I stop the beeps?", OE], "How do I clean it?", ("How do I clean it?", ["F4V309WNW"])),
         (["My washing machine won't drain"], "LG F4V309WNW", ("My washing machine won't drain", ["F4V309WNW"])),
         ([OE], "My Bosch shows E18", ("My Bosch shows E18", [])),
         ([OE], "My Siemens is leaking", ("My Siemens is leaking", [])),
@@ -202,6 +202,12 @@ def test_it_never_means_another_appliance(engine, mock_ollama):
     events = list(engine.stream("Why does it leak from the door?", [E06]))
     assert events[0][1]["filter"] == ["BDIS35030"] and events[1][1] == []
     assert last_call(mock_ollama)[0] == CHAT
+    for question in ("My Siemens is leaking", "My dryer is leaking", "My BDIN3854 is leaking", "My washer is leaking"):
+        assert complete(question, [E06[0]]) == (question, [])  # not theirs: another brand or type, a mistyped model
+        events = list(engine.stream("How do I reset it?", [E06, (question, "Which model is it?")]))
+        assert events[1][1] == [] and events[-1][1]["refused"] is True  # no manual is used for it
+    events = list(engine.stream("What does E18 mean?", [E06]))  # nor for a code that their own manual doesn't list
+    assert events[0][1]["filter"] == ["BDIS35030"] and "the codes E02, E06" in events[-1][1]["answer"]
 
 
 def test_other_manuals_can_answer_a_general_question(engine):
