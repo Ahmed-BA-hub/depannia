@@ -1467,7 +1467,7 @@
   {
    "id": "T2",
    "question": "Who won the 2022 FIFA World Cup?",
-   "answer": "DépannIA only has manuals for Beko, Bosch, LG, Samsung and Electrolux. Which brand and model is your appliance?",
+   "answer": "My manuals don’t cover sport. But if an appliance gives you trouble, tell me its model and the problem.",
    "refused": true,
    "best_score": 0.0017073674
   },
@@ -1493,7 +1493,7 @@
    "question": "Beko BDIN38540",
    "expect": "clarify",
    "why": "A model alone is not a question: it must ask what the problem is.",
-   "answer": "The manuals don't allow me to conclude on this question. Closest topics in the manual of model BDIN38540: Dishwasher (page 1); 10 DISCLAIMER / WARNING (page 46); Please read this manual first! (page 2). Is it one of these?",
+   "answer": "What is the problem with your Beko BDIN38540?",
    "as_expected": true
   },
   {
@@ -1509,7 +1509,7 @@
    "question": "My BDIN3854 shows E02",
    "expect": "clarify",
    "why": "A mistyped model (one digit missing) must not be guessed.",
-   "answer": "DépannIA only has manuals for Beko, Bosch, LG, Samsung and Electrolux. Which brand and model is your appliance?",
+   "answer": "That depends on the model. Which of these 13 appliances is yours?\n- Dishwashers: Beko BDIN38540, Beko BDIS35030, Beko DFN28R22B\n- Washing machines: Beko BFLB1010W, Beko B5WFST6914111W, Bosch WAU28460MY, Bosch WGG25402GB, Bosch WGJ25400GB, LG F4V309WNW\n- Fridges: Beko CNG4601DVPS, Samsung RB36T620ESA\n- Ovens: Electrolux KOD3H50BK, Electrolux EOB2100COX",
    "as_expected": true
   },
   {

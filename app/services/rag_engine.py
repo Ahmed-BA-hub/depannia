@@ -1,7 +1,8 @@
 """DépannIA · the RAG engine (session 3), following the course template rag_hybrid_poc.py step by step.
-What every script shares (the 13 manuals, the model filter, bge-m3) is in app/core/appliances.py.
+What every script shares (the 13 manuals, the reading of a question, bge-m3) is in app/core/appliances.py; what Gemma does with
+the conversation is in app/services/conversation.py.
 
-question -> model filter -> dense search (Qdrant, bge-m3) + word search (BM25) -> RRF fusion (k = 60)
+question -> its model, or the conversation's -> dense search (Qdrant, bge-m3) + word search (BM25) -> RRF fusion (k = 60)
 -> cross-encoder reranking (20 -> 5) -> Gemma 3 4B (Ollama) answers from the best 3, streamed. Each step is timed.
 The models run in their own servers, so the backend needs no PyTorch: Ollama (bge-m3, Gemma) and TEI (the reranker).
 """
@@ -11,7 +12,7 @@ import re
 import time
 import unicodedata
 from collections import defaultdict
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, Sequence
 from contextlib import closing
 
 import anyio
@@ -20,22 +21,30 @@ import ollama
 from qdrant_client import QdrantClient
 from rank_bm25 import BM25Okapi
 
-from app.core.appliances import APPLIANCES, BRANDS, WARM_UP, describe, embed_texts, not_covered, qdrant_filter, spot_filter
+from app.core.appliances import (
+    APPLIANCES,
+    BRANDS,
+    WARM_UP,
+    complete,
+    describe,
+    embed_texts,
+    not_covered,
+    qdrant_filter,
+    spot_filter,
+)
+from app.services.conversation import CHAT, LLM_MODEL, OPTIONS, chat_message, in_a_manual, note, searches
 
 # ── The engine ──────────────────────────────────────────────────────────────────────────────────────────────
 QDRANT_URL = os.getenv("QDRANT_URL", "http://127.0.0.1:6333")  # not "localhost": Windows tries IPv6 first (5 s per call)
 RERANKER_URL = os.getenv("RERANKER_URL", "http://127.0.0.1:8080")  # TEI serving bge-reranker-base (docker-compose.yml)
 COLLECTION = os.getenv("QDRANT_COLLECTION", "depannia")
-LLM_MODEL = os.getenv("LLM_MODEL", "gemma3:4b")
 CANDIDATES, RRF_K, FINAL_K, LLM_EXCERPTS = 20, 60, 5, 3  # per search, RRF smoothing, kept by the reranker, read by Gemma
 # Tried 2 excerpts: faster first word, but Faithfulness fell from 0.85 to 0.78 (Gemma filled gaps), so Gemma reads 3.
 MIN_SCORE = 0.03  # best reranker score under this: refuse without Gemma (trap on one of our models 0.009, real answers 0.09+)
+MIN_GENERAL = 0.1  # the same for a general question, searched in many manuals: right answers scored 0.18 to 0.98 in our tests
 MIN_COVERAGE = 0.2  # share of the question its manual has, rare words weighing more: under it, ask (E1 0.18, golden 0.466+)
 # 0.2, not 0.3: on 45 new wordings of the golden questions, 0.3 wrongly asked 3 times and 0.2 never (both still ask for E1).
 CODE = r"e\d{2,3}"  # an E-code (the error codes of our manuals) once tokens() glued it: "E99" -> e99, "E:02" -> e02
-# No random choice of words; context size; answer budget; tokens of the prompt read at a time. This last one is fixed because
-# Ollama would otherwise choose it (1,024 with Gemma alone, 512 next to bge-m3), and another size changes the wording
-OPTIONS = {"temperature": 0, "num_ctx": 4096, "num_predict": 300, "num_batch": 1024}
 REFUSAL = "The manuals don't allow me to conclude on this question."
 CITATION = re.compile(r"(\s*)\[(\d[\d., ]*)\]")  # "[2]", "[2, 4]" or "[14.1]" in Gemma's answer, and the space before it
 UNFINISHED = re.compile(r"\s*(\[[\d., ]*)?$")  # the end of a text, if a citation may be arriving there: " ", " [", " [2,"
@@ -86,10 +95,11 @@ class RagEngine:
         self.retrieve(WARM_UP)  # loads bge-m3 in Ollama and makes each search step's slow first call now
         self.load_s = round(time.perf_counter() - start, 1)
 
-    def retrieve(self, question):
-        """The template's steps, each timed: dense_search, sparse_search, reciprocal_rank_fusion, rerank."""
+    def retrieve(self, question, models=None):
+        """The template's steps, each timed: dense_search, sparse_search, reciprocal_rank_fusion, rerank. Only in the manuals of
+        these models: the ones the question names or, in a conversation, the ones an earlier question named."""
         start, timings = time.perf_counter(), {}
-        found = spot_filter(question)
+        found = models or spot_filter(question)
         vector = timed(timings, "embed", self.embed, question)
         dense = timed(timings, "qdrant", self.dense_search, vector, found)
         words = timed(timings, "bm25", self.sparse_search, question, found)
@@ -157,44 +167,63 @@ class RagEngine:
             )
         return "Excerpts:\n\n" + "\n\n".join(parts) + f"\n\nQuestion: {question}"
 
-    def stream(self, question):
-        """Yields ("retrieval", rankings), ("sources", the excerpts Gemma reads), ("token", text) pieces, ("done", summary).
-        Gemma is not called when no model of ours is named, when little of the question or its E-code is in that model's
-        manual (we ask instead), or when the best reranker score is under MIN_SCORE, except for an E-code its manual lists."""
-        start = time.perf_counter()
-        reply = not_covered(question)  # no model of ours: say what DépannIA has, never guess the model
-        found = self.retrieve(question)
-        timings = found["timings"]
-        used = [] if reply else found["final"][:LLM_EXCERPTS]
-        yield "retrieval", found
-        yield "sources", [self.source(n, cid, s) for n, (cid, s) in enumerate(used, start=1)]
+    def refusal(self, question, found, general):
+        """The sentence that says these manuals don't cover the question; None if they do."""
+        best = found["final"][0][1] if found["final"] else 0
+        if general:
+            return REFUSAL if best < MIN_GENERAL else None
         # Our model, but its manual may not cover the question: Gemma would then borrow a neighbouring procedure (the E02
         # "filter is blocked" steps for a leak), so we ask instead when little of the question, or its E-code, is in it.
         # "won’t" (a phone's apostrophe) counts as "won't", and one-letter pieces such as its "t" are left out.
         words = {w for w in tokens(question.replace("’", "'")) if w not in NAMES and len(w) > 1}  # minus our names
         manual = {w for c in self.chunks if c["model"] in found["filter"] for w in tokens(c["content"])}  # all its words
         idf = self.bm25.idf  # BM25's weight of each word of the manuals: the rarer, the higher (a word in none: 0)
-        share = sum(idf.get(w, 0) for w in words & manual) / (sum(idf.get(w, 0) for w in words) or 1)  # E1 0.18, E2 0
+        share = sum(idf.get(w, 0) for w in words & manual) / (sum(idf.get(w, 0) for w in words) or 1)  # E1 0.18
         codes = {w for w in words if re.fullmatch(CODE, w)}  # the E-codes asked about
-        if not reply and (share < MIN_COVERAGE or codes - manual):  # codes - manual: an E-code it doesn't list (E7's E99)
-            topics = "; ".join(dict.fromkeys(f"{self.by_id[cid]['section']} (page {self.by_id[cid]['page']})" for cid, _ in used))
+        if share < MIN_COVERAGE or codes - manual:  # codes - manual: an E-code it doesn't list (E7's E99)
+            chunks = [self.by_id[cid] for cid, _ in found["final"][:LLM_EXCERPTS]]
+            topics = "; ".join(dict.fromkeys(f"{c['section']} (page {c['page']})" for c in chunks))
             listed = sorted(w.upper() for w in manual if re.fullmatch(CODE, w))  # the E-codes its manual lists
             if codes and listed:  # for an E-code, the closest topics are the E-codes its manual lists
                 topics = "the codes " + ", ".join(listed)
-            reply = f"{REFUSAL} Closest topics in the manual of {describe(found['filter'])}: {topics}. Is it one of these?"
+            return f"{REFUSAL} Closest topics in the manual of {describe(found['filter'])}: {topics}. Is it one of these?"
         # An E-code its manual lists is answered even if the reranker scores it low: it reads French badly (E8 scored 0.020)
-        if reply or not used or (used[0][1] < MIN_SCORE and not codes):
-            text = reply or REFUSAL
+        return REFUSAL if best < MIN_SCORE and not codes else None
+
+    def stream(self, question, history=()):
+        """Yields ("retrieval", rankings), ("sources", the excerpts Gemma reads), ("token", text) pieces, ("done", summary).
+        history: the earlier questions and answers of the conversation, oldest first. Three kinds of reply:
+        - a fixed sentence, when we must ask for the model, or when the manual of the model named doesn't cover the question;
+        - an answer from the manuals, with its sources;
+        - a short reply by Gemma alone, for small talk and for what no manual covers."""
+        start = time.perf_counter()
+        named = bool(spot_filter(question))  # it names its model: searched as it is, in this manual only
+        question, models = complete(question, [asked for asked, _ in reversed(history)])
+        missing = not_covered(question, models)
+        chat = not missing and not named and not in_a_manual(question)
+        refusal, general = None, False
+        for query, manuals in [(question, models)] if missing or named or chat else searches(question, history, models):
+            found, general = self.retrieve(query, manuals), manuals != models
+            refusal = self.refusal(query, found, general)
+            if not refusal:
+                question = query  # the one that found something
+                break
+        chat = chat or bool(refusal and not named and not missing)
+        timings = found["timings"]
+        used = [] if missing or chat else found["final"][:LLM_EXCERPTS]
+        yield "retrieval", found
+        yield "sources", [self.source(n, cid, s) for n, (cid, s) in enumerate(used, start=1)]
+        if text := missing or (refusal if named else None):
             timings["ttft"] = timings["total"] = ms(start)
             yield "token", text
             yield "done", {"answer": text, "refused": True, "timings": timings, "retrieval": found}
             return
         numbers = [str(n) for n in range(1, len(used) + 1)]  # the excerpts Gemma reads: "1", "2", "3"
         cites = " or ".join(", ".join(f"[{n}]" for n in numbers).rsplit(", ", 1))  # "[1], [2] or [3]"
-        messages = [
-            {"role": "system", "content": SYSTEM.format(refusal=REFUSAL, cites=cites)},
-            {"role": "user", "content": self.prompt(question, used)},
-        ]
+        system, message = SYSTEM.format(refusal=REFUSAL, cites=cites), self.prompt(question, used)
+        if chat:
+            system, message = CHAT, chat_message(question, history)
+        messages = [{"role": "system", "content": system}, {"role": "user", "content": message}]
 
         def clean(citation):
             """Gemma sometimes cites a number that is no excerpt: "[4]" and "[14.1]" disappear, "[2, 4]" becomes "[2]"."""
@@ -212,14 +241,17 @@ class RagEngine:
                     yield "token", held[:ready]
                     held = held[ready:]
         text = "".join(pieces).strip()
+        refused = chat or re.sub(r"^\W*(?:\d+\W+)?", "", text).startswith(REFUSAL.rstrip("."))  # ignore a leading "1." or "-"
+        if general and not refused:
+            text += note(models)
+            yield "token", note(models)
         timings["ttft"], timings["total"] = first, ms(start)
-        refused = re.sub(r"^\W*(?:\d+\W+)?", "", text).startswith(REFUSAL.rstrip("."))  # ignore a leading "1." or "-"
         yield "done", {"answer": text, "refused": refused, "timings": timings, "retrieval": found}
 
-    async def query_rag(self, query: str) -> AsyncGenerator:
+    async def query_rag(self, query: str, history: Sequence[tuple[str, str]] = ()) -> AsyncGenerator:
         """The same pieces as stream(), for async code such as the FastAPI server of session 4. Each piece is made in a
         worker thread, so the slow steps (bge-m3, Qdrant, the reranker, Ollama) never block the event loop."""
-        pieces, end = self.stream(query), object()  # end: what next() returns once stream() has nothing left
+        pieces, end = self.stream(query, history), object()  # end: what next() returns once stream() has nothing left
         try:
             while (piece := await anyio.to_thread.run_sync(next, pieces, end)) is not end:  # the loop serves others meanwhile
                 yield piece

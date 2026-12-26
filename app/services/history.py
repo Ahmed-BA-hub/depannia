@@ -1,13 +1,31 @@
 """Saves in PostgreSQL each finished exchange (the conversation row the first time, then one message row) and the user's
-opinion on an answer."""
+opinion on an answer; reads back the last exchanges of a conversation."""
 
+import logging
 import uuid
 
+from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.chat import ChatFeedback, ChatMessage, ChatSession
 from app.schemas.chat import CitationDTO
+
+logger = logging.getLogger("uvicorn.error")
+
+
+async def last_exchanges(db: AsyncSession, session_id: uuid.UUID) -> list[tuple[str, str]]:
+    """The last 10 questions and answers of this conversation, oldest first. None if PostgreSQL is down: the new question is
+    then answered alone."""
+    try:
+        query = select(ChatMessage.prompt, ChatMessage.answer).where(ChatMessage.session_id == session_id)
+        rows = (await db.execute(query.order_by(ChatMessage.id.desc()).limit(10))).all()
+        return [(prompt, answer) for prompt, answer in reversed(rows)]
+    except Exception:
+        logger.exception("The conversation could not be read in PostgreSQL")
+        return []
+    finally:
+        await db.close()  # gives the connection back while Gemma writes; save_exchange will take one again
 
 
 async def save_exchange(

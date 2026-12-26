@@ -32,9 +32,8 @@ class QueryRequest(BaseModel):
     prompt: str = Field(min_length=3, max_length=1000, description="The question, about one of our 13 appliances")
     session_id: UUID | None = Field(
         default=None,
-        description="Groups this exchange with the earlier ones of the same "
-        "conversation in PostgreSQL (send back the session_id of the first status event or of done); "
-        "leave it out to start a new conversation",
+        description="Groups this exchange with the earlier ones of the same conversation in PostgreSQL, so a question can refer "
+        "to the earlier ones (send back the session_id of the first status event or of done); leave it out to start a new conversation",
     )
 
 

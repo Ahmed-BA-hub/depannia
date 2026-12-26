@@ -11,6 +11,12 @@ Content-Type: application/json
 
 {"prompt": "My Beko DFN28R22B dishwasher shows E:02 and stops washing. What is happening?"}
 
+### Follow-up in the same conversation (put here the session_id of the first answer): the model is kept
+POST {{base}}/api/v1/chat/stream
+Content-Type: application/json
+
+{"prompt": "And how do I fill the salt?", "session_id": "50cf0a9d-64a6-471f-a9e3-3a20797c39c9"}
+
 ### 422: an empty prompt is refused by the QueryRequest DTO, before any search
 POST {{base}}/api/v1/chat/stream
 Content-Type: application/json

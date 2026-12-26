@@ -3,7 +3,9 @@
 import pytest
 from pydantic import ValidationError
 
+from app.core.appliances import complete
 from app.schemas.chat import QueryRequest
+from app.services.conversation import CHAT, IN_A_MANUAL, REWRITE
 from app.services.rag_engine import REFUSAL
 
 URL = "/api/v1/chat/stream"
@@ -89,10 +91,13 @@ def test_only_the_excerpts_numbers_are_cited(engine, mock_ollama):
         ("My dishwasher shows E06", "Which brand and model is your appliance?"),
         ("My Bosch washing machine won't drain", "Which model is your Bosch washing machine?"),
         ("My Samsung oven won't heat", "DépannIA has no Samsung oven manual."),
+        ("What does E06 mean?", "That depends on the model."),
+        ("Which washing machines do you have?", "LG F4V309WNW"),
+        ("Beko BDIS35030", "What is the problem with your Beko BDIS35030?"),
     ],
-    ids=["no brand", "brand only", "no such manual"],
+    ids=["no brand", "brand only", "no such manual", "code only", "what it covers", "model only"],
 )
-def test_no_model_named_asks_for_it(engine, mock_ollama, question, reply):
+def test_a_missing_piece_is_asked_for(engine, mock_ollama, question, reply):
     result = engine.answer(question)
     assert reply in result["answer"] and result["sources"] == []
     mock_ollama.chat.assert_not_called()  # Gemma is not needed
@@ -127,7 +132,7 @@ def test_known_error_code_is_answered_despite_a_low_score(engine, mock_cross_enc
 
 async def test_leaving_early_stops_gemma(engine, mock_ollama):
     """The Stop button: closing query_rag closes Ollama's stream."""
-    stream = mock_ollama.chat()
+    stream = mock_ollama.chat(stream=True)
     mock_ollama.chat.side_effect = lambda **settings: stream
     pieces = engine.query_rag(QUESTION)
     async for kind, _ in pieces:
@@ -135,3 +140,77 @@ async def test_leaving_early_stops_gemma(engine, mock_ollama):
             break
     await pieces.aclose()
     assert list(stream) == []  # closed: the last two pieces were never read
+
+
+# ── The conversation and the general questions ──
+
+OE = "What does OE mean on my LG F4V309WNW?"
+E06 = ("What does E06 mean on my Beko BDIS35030?", "The temperature sensor is faulty [1].")
+
+
+def last_call(mock_ollama):
+    """What Gemma was asked last: the rules (system) and the message."""
+    return [message["content"] for message in mock_ollama.chat.call_args.kwargs["messages"]]
+
+
+@pytest.mark.parametrize(
+    ("earlier", "question", "expected"),
+    [
+        ([OE], "How do I clean it?", ("How do I clean it?", ["F4V309WNW"])),
+        (["My washing machine won't drain"], "LG F4V309WNW", ("My washing machine won't drain", ["F4V309WNW"])),
+        ([OE], "My Bosch shows E18", ("My Bosch shows E18", [])),
+        ([OE], "My Siemens is leaking", ("My Siemens is leaking", [])),
+        ([OE], "My washer is leaking", ("My washer is leaking", [])),
+        (["My dishwasher shows E02", OE], "How do I reset it?", ("How do I reset it?", [])),
+    ],
+    ids=["model kept", "problem kept", "another of our brands", "another brand", "brand not told", "another appliance since"],
+)
+def test_the_conversation_gives_what_is_missing(earlier, question, expected):
+    assert complete(question, earlier) == expected  # earlier: latest first
+
+
+def test_a_general_question_searches_every_manual_of_its_type(engine, mock_qdrant_client):
+    result = engine.answer("How do I fill the salt of a dishwasher?")
+    query_filter = mock_qdrant_client.query_points.call_args.kwargs["query_filter"]
+    assert query_filter.must[0].match.any == ["BDIN38540", "BDIS35030", "DFN28R22B"]
+    assert len(result["sources"]) == 3 and result["answer"].endswith("Tell me your model, and I'll look in its own manual.")
+
+
+@pytest.mark.parametrize("question", ["Who are you?", "Which oven is the best?", "My Siemens is leaking"])
+def test_what_no_manual_covers_gets_a_short_reply_without_source(engine, mock_ollama, question):
+    mock_ollama.short[IN_A_MANUAL] = "no"
+    result = engine.answer(question)
+    assert result["sources"] == [] and result["refused"] is True
+    assert last_call(mock_ollama) == [CHAT, f"Message: {question}\nReply:"]
+
+
+def test_the_short_reply_knows_the_conversation(engine, mock_ollama):
+    list(engine.stream("Thanks! What did I ask you first?", [E06]))
+    system, message = last_call(mock_ollama)
+    assert system == CHAT and E06[0] in message and "The user's appliance: Beko BDIS35030" in message
+
+
+def test_a_follow_up_is_completed_only_if_nothing_is_found(engine, mock_ollama):
+    list(engine.stream("Where do I fill the salt in it?", [E06]))  # its manual answers the user's own words
+    assert REWRITE not in [call.kwargs["messages"][0]["content"] for call in mock_ollama.chat.call_args_list]
+    list(engine.stream("Is that serious?", [E06]))  # it doesn't answer these
+    assert last_call(mock_ollama)[1].endswith(f"Question: {mock_ollama.short[REWRITE]}")
+
+
+def test_it_never_means_another_appliance(engine, mock_ollama):
+    mock_ollama.short[REWRITE] = "Why does the Beko BDIS35030 leak from the door?"  # only the Bosch manual tells it
+    events = list(engine.stream("Why does it leak from the door?", [E06]))
+    assert events[0][1]["filter"] == ["BDIS35030"] and events[1][1] == []
+    assert last_call(mock_ollama)[0] == CHAT
+
+
+def test_other_manuals_can_answer_a_general_question(engine):
+    events = list(engine.stream("What is a rubber seal?", [E06]))  # not in the manual of the BDIS35030
+    assert len(events[0][1]["filter"]) == 13
+    assert "I found nothing about this in the manual of your Beko BDIS35030" in events[-1][1]["answer"]
+
+
+def test_gemma_cannot_invent_a_brand(engine, mock_ollama):
+    mock_ollama.short[REWRITE] = "How often should I clean my Whirlpool WDF620?"
+    list(engine.stream("How often should I do that?", [("How do I clean a dishwasher?", "Clean the filter [1].")]))
+    assert last_call(mock_ollama)[1].endswith("Question: How often should I do that?")

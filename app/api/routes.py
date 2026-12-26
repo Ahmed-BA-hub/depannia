@@ -15,7 +15,7 @@ from sse_starlette.sse import EventSourceResponse
 from app.core.database import get_db
 from app.schemas.chat import STREAM_EXAMPLE, CitationDTO, FeedbackRequest, QueryRequest, StreamChunkDTO
 from app.schemas.health import HealthResponse
-from app.services.history import save_exchange, save_feedback
+from app.services.history import last_exchanges, save_exchange, save_feedback
 
 router = APIRouter()
 logger = logging.getLogger("uvicorn.error")  # uvicorn's own logger: our lines appear in its console
@@ -81,11 +81,12 @@ async def chat_stream(body: QueryRequest, request: Request, db: Db) -> SSERespon
     """Streams the answer token by token. All the slow work runs in the engine's worker threads (query_rag), so the
     event loop keeps serving other requests; if the client leaves, the engine is closed and Gemma stops writing."""
     rag, session_id = request.app.state.engine, body.session_id or uuid.uuid4()
+    history = await last_exchanges(db, session_id)  # so that "how often should I do that?" can be understood
 
     async def events():
         citations = []
         yield event(type="status", message="Searching the manuals: hybrid search, then reranking...", session_id=session_id)
-        pieces = rag.query_rag(body.prompt)
+        pieces = rag.query_rag(body.prompt, history)
         try:
             async for kind, value in pieces:  # also a "retrieval" piece (the rankings, for the scripts): ignored here
                 if kind == "sources":

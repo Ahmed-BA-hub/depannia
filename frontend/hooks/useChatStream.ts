@@ -70,6 +70,7 @@ export function useChatStream() {
         signal,
         openWhenHidden: true, // otherwise, changing tabs cuts the answer, and coming back asks the question again
         async onopen(response) {
+          if (response.status === 422) throw new Error("Please write a question of 3 to 1,000 characters."); // "hi", for example
           if (!response.ok) throw new Error(`The API refused the question (HTTP ${response.status}).`);
         },
         onmessage({ data }) {

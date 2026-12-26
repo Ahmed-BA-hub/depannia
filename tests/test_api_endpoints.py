@@ -42,6 +42,21 @@ async def test_session_id_is_kept(async_client):
     assert events[-1]["session_id"] == session_id
 
 
+async def test_a_follow_up_uses_the_conversation(async_client, db, mock_qdrant_client):
+    db.past = [("Thanks!", "You're welcome!"), (QUESTION, "The temperature sensor is faulty [1].")]  # latest first
+    events = await ask(async_client, prompt="And how do I fill the salt?")
+    assert events[1]["citations"][0]["appliance"] == "Beko BDIS35030"
+    query_filter = mock_qdrant_client.query_points.call_args.kwargs["query_filter"]
+    assert query_filter.must[0].match.any == ["BDIS35030"]
+    assert db.add.call_args.args[0].prompt == "And how do I fill the salt?"  # saved as the user wrote it
+
+
+async def test_unreadable_conversation_does_not_block_the_answer(async_client, db):
+    db.execute.side_effect = ConnectionRefusedError
+    events = await ask(async_client)
+    assert events[-1]["type"] == "done"
+
+
 async def test_answer_is_saved(async_client, db):
     await ask(async_client)
     message = db.add.call_args.args[0]  # the chat_messages row
