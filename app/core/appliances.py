@@ -25,7 +25,9 @@ APPLIANCES = {
     "electrolux_eob2100cox.pdf": ("Electrolux", "EOB2100COX", "oven"),
 }
 BRANDS = ["Beko", "Bosch", "LG", "Samsung", "Electrolux"]
-OTHER_BRANDS = ["whirlpool", "siemens", "miele", "aeg", "candy", "hoover", "indesit", "hotpoint", "haier", "hisense", "brandt"]
+# Appliances we have no manual for: other brands, other types
+NOT_OURS = ["whirlpool", "siemens", "miele", "aeg", "candy", "hoover", "indesit", "hotpoint", "haier", "hisense", "brandt"]
+NOT_OURS += ["zanussi", "dryer", "microwave", "hob", "hood", "kettle", "toaster", "coffee machine", "vacuum cleaner", "boiler"]
 TYPES = {  # type -> words people use
     "dishwasher": ["dishwasher"],
     "washing machine": ["washing machine", "washer"],
@@ -72,6 +74,17 @@ def named(question):
     return brands, [kind for kind, words in TYPES.items() if has(text, words)], spot_filter(question)
 
 
+def not_ours(question):
+    """It speaks of an appliance we have no manual for: "my Siemens", "my dryer", or a mistyped model ("BDIN3854")."""
+    mistyped = re.search(r"\b(?=\w{6})[a-z]+\d", plain(question)) and not spot_filter(question)
+    return bool(mistyped) or has(plain(question), NOT_OURS)
+
+
+def error_code(question):
+    """An E-code: "E02", "E:18", "f 21"."""
+    return re.search(r"\b[ef][ :-]?\d{2,3}\b", question, re.IGNORECASE)
+
+
 def fitting(brands, types):
     """Our appliances of these brands and types; all 13 if none is given."""
     return [a for a in APPLIANCES.values() if (not brands or a[0] in brands) and (not types or a[2] in types)]
@@ -91,8 +104,12 @@ def topic(question):
 
 
 def last_appliance(earlier):
-    """The model of the last appliance named in the conversation (earlier: its questions, latest first); [] if we don't know it."""
-    return next(filter(any, map(named, earlier)), ([], [], []))[2]
+    """The model of the last appliance the conversation speaks of (earlier: its questions, latest first), as it was understood
+    then: "my LG" is still the F4V309WNW named before. [] if we don't know it."""
+    for n, question in enumerate(earlier, start=1):
+        if any(named(question)) or not_ours(question):
+            return complete(question, earlier[n:])[1]
+    return []
 
 
 def complete(question, earlier):
@@ -104,7 +121,7 @@ def complete(question, earlier):
         question = question if spot_filter(before) else before
     elif topic(question) and not found:  # "how do I clean it?": still the last appliance named, if we know its model
         last = last_appliance(earlier)
-        unsure = has(plain(question), OTHER_BRANDS) or (types and not brands)  # "my Siemens", "my washer": we ask
+        unsure = not_ours(question) or (types and not brands)  # "my Siemens", "my washer": we ask
         found = [model for _, model, _ in fitting(brands, types) if model in last and not unsure]
     return question, found
 
@@ -125,9 +142,8 @@ def not_covered(question, found=None):
         return None if topic(question) else f"What is the problem with your {names(found)}?"
     brands, types, _ = named(question)
     ours = fitting(brands, types)
-    code = re.search(r"\b[ef][ :-]?\d{2,3}\b", question, re.IGNORECASE)
     mine = {"my", "our"} & set(plain(question).split())
-    if not code and not ((brands or types) and (mine or not ours or not topic(question))):
+    if not error_code(question) and not ((brands or types) and (mine or not ours or not topic(question))):
         return None
     if not brands and not types:
         return f"That depends on the model. Which of these 13 appliances is yours?\n{LISTS}"
